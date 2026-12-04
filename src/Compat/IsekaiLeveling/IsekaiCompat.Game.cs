@@ -58,6 +58,9 @@ namespace RimWorldAccess
         private static PropertyInfo mobIsEliteProperty;
         private static PropertyInfo mobXpToNextProperty;
 
+        private static MethodInfo isMageCreatureMethod;
+        private static PropertyInfo tamedRetentionProperty;
+
         private static MethodInfo formatNumMethod;
         private static MethodInfo currentTitleNameMethod;
         private static PropertyInfo weaponMasteryEnabledProperty;
@@ -106,8 +109,11 @@ namespace RimWorldAccess
                 MethodInfo statDescription = statType == null ? null : surface.Method(statInfo, "GetStatDescription", new[] { statType });
                 MethodInfo statEffects = statType == null ? null : surface.Method(statInfo, "GetStatEffects", new[] { statType, typeof(int) });
                 MethodInfo creatureName = statType == null ? null : surface.Method(statInfo, "GetCreatureStatName", new[] { statType });
-                MethodInfo creatureDescription = statType == null ? null : surface.Method(statInfo, "GetCreatureStatDescription", new[] { statType });
-                MethodInfo creatureEffects = statType == null ? null : surface.Method(statInfo, "GetCreatureStatEffects", new[] { statType, typeof(int), typeof(float) });
+                MethodInfo creatureDescription = statType == null ? null : surface.Method(statInfo, "GetCreatureStatDescription", new[] { statType, typeof(bool) });
+                MethodInfo creatureEffects = statType == null ? null
+                    : surface.Method(statInfo, "GetCreatureStatEffects", new[] { statType, typeof(int), typeof(float), typeof(bool), typeof(bool), typeof(bool) });
+                MethodInfo isMageCreature = surface.Method(surface.Type("IsekaiLeveling.Compatibility.ManaOdysseyLinks"), "IsMageCreature", new[] { typeof(Pawn) });
+                PropertyInfo tamedRetention = surface.Property(surface.Type("IsekaiLeveling.MobRanking.PlayerCreatureScaling"), "Retention");
 
                 MethodInfo rankFromLevel = surface.Method(rankUtility, "RankStringFromLevel", new[] { typeof(int) });
                 MethodInfo progressionTitle = surface.Method(rankUtility, "GetProgressionTitle", new[] { typeof(string) });
@@ -158,6 +164,8 @@ namespace RimWorldAccess
                 creatureStatNameMethod = creatureName;
                 creatureStatDescriptionMethod = creatureDescription;
                 creatureStatEffectsMethod = creatureEffects;
+                isMageCreatureMethod = isMageCreature;
+                tamedRetentionProperty = tamedRetention;
                 rankStringFromLevelMethod = rankFromLevel;
                 progressionTitleMethod = progressionTitle;
                 rankStringMethod = rankString;
@@ -246,8 +254,21 @@ namespace RimWorldAccess
         internal static string StatDescription(int ordinal) => statDescriptionMethod.Invoke(null, new[] { StatEnum(ordinal) }) as string;
         internal static string StatEffects(int ordinal, int value) => statEffectsMethod.Invoke(null, new[] { StatEnum(ordinal), value }) as string;
         internal static string CreatureStatName(int ordinal) => creatureStatNameMethod.Invoke(null, new[] { StatEnum(ordinal) }) as string;
-        internal static string CreatureStatDescription(int ordinal) => creatureStatDescriptionMethod.Invoke(null, new[] { StatEnum(ordinal) }) as string;
-        internal static string CreatureStatEffects(int ordinal, int value) => creatureStatEffectsMethod.Invoke(null, new object[] { StatEnum(ordinal), value, 1f }) as string;
+        internal static string CreatureStatDescription(int ordinal, Pawn pawn)
+        {
+            return creatureStatDescriptionMethod.Invoke(null, new[] { StatEnum(ordinal), IsMageCreature(pawn) }) as string;
+        }
+
+        internal static string CreatureStatEffects(int ordinal, int value, Pawn pawn)
+        {
+            float retention = pawn?.Faction != null && pawn.Faction.IsPlayer ? (float)tamedRetentionProperty.GetValue(null, null) : 1f;
+            object rank = MobRankOf(pawn);
+            bool elite = rank != null && MobIsElite(rank);
+            bool mechanoid = pawn?.RaceProps != null && pawn.RaceProps.IsMechanoid;
+            return creatureStatEffectsMethod.Invoke(null, new object[] { StatEnum(ordinal), value, retention, elite, mechanoid, IsMageCreature(pawn) }) as string;
+        }
+
+        private static object IsMageCreature(Pawn pawn) => isMageCreatureMethod.Invoke(null, new object[] { pawn });
 
         // ---- Ranks ----
 

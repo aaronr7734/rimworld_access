@@ -1,0 +1,1 @@
+Fixed Isekai Leveling support after the mod's latest update. Its screens are readable again, the skill tree window no longer throws an error when it opens, and tamed animals' stat effects now read the same numbers the mod's own window shows.

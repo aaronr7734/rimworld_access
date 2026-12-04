@@ -82,9 +82,9 @@ namespace RimWorldAccess
                             stats, delegate (InspectionTreeItem statSection)
                             {
                                 InspectNodeFactory.DetailLine(statSection, IsekaiCompat.CreatureStatName(captured));
-                                InspectNodeFactory.DetailLines(statSection, IsekaiCompat.CreatureStatDescription(captured));
+                                InspectNodeFactory.DetailLines(statSection, IsekaiCompat.CreatureStatDescription(captured, pawn));
                                 InspectNodeFactory.LiveDetailLine(statSection,
-                                    () => CompatText.Flatten(IsekaiCompat.CreatureStatEffects(captured, IsekaiCompat.StatValue(stats, captured))));
+                                    () => CompatText.Flatten(IsekaiCompat.CreatureStatEffects(captured, IsekaiCompat.StatValue(stats, captured), pawn)));
                             });
                     }
                 });

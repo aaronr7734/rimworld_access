@@ -219,7 +219,7 @@ namespace RimWorldAccess.Shell
 
         private string StatEffects(int ordinal, int value)
         {
-            return adapter.IsCreature ? IsekaiCompat.CreatureStatEffects(ordinal, value) : IsekaiCompat.StatEffects(ordinal, value);
+            return adapter.IsCreature ? IsekaiCompat.CreatureStatEffects(ordinal, value, adapter.PawnOf(window)) : IsekaiCompat.StatEffects(ordinal, value);
         }
 
         protected override IReadOnlyList<ScreenAction> DeclaredActions

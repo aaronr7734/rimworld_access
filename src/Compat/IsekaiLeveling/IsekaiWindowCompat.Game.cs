@@ -161,7 +161,7 @@ namespace RimWorldAccess
         internal static readonly LazyReflectionGate SkillTreeGate =
             new LazyReflectionGate("Isekai constellation window", surface =>
             {
-                if (!IsekaiTreeCompat.Gate.Ensure())
+                if (!IsekaiCompat.CoreGate.Ensure() || !IsekaiTreeCompat.Gate.Ensure())
                     return false;
                 Type window = surface.Type("IsekaiLeveling.UI.Window_SkillTree");
                 FieldInfo pawn = surface.Field(window, "pawn");
