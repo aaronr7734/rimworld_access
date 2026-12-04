@@ -169,6 +169,12 @@ Com o VFE Tribals ou o Tech Advancing, a pesquisa passa a estar agrupada por ní
 Podes reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
 Pressiona Escape, ou escolhe Fechar, quando terminares. Obrigado por jogares, e diverte-te!</RimWorldAccess.WhatsNew.Message.2_0_rc8>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc9>Desta vez, só uma pequena correcção.\n
+Correcções.\n
+Corrigido o suporte ao Isekai Leveling, que deixou de funcionar com a última actualização desse mod. Os seus ecrãs voltam a ser legíveis e as estatísticas dos animais domesticados mostram agora os mesmos valores que a própria janela do mod.\n
+Podes reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
+Pressiona Escape, ou escolhe Fechar, quando terminares. Obrigado por jogares, e diverte-te!</RimWorldAccess.WhatsNew.Message.2_0_rc9>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>O RimWorld Access foi actualizado. Escolhe Abrir changelog para leres o que mudou no site.</RimWorldAccess.WhatsNew.Message.Default>
 
