@@ -6,6 +6,13 @@ Older changes (before version 2.0) are in the [pre-2.0 changelog archive](change
 
 <!-- BUILD_CHANGELOG_INSERT: do not remove this marker. -->
 
+## [2.0 RC 9] - 2026-12-04
+
+### Fixed
+
+- Fixed Isekai Leveling support after the mod's latest update. Its screens are readable again, the skill tree window no longer throws an error when it opens, and tamed animals' stat effects now read the same numbers the mod's own window shows.
+
+
 ## [2.0 RC 8] - 2026-11-22
 
 ### Added
