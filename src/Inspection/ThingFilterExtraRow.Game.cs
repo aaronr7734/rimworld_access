@@ -16,7 +16,8 @@ namespace RimWorldAccess
 
         public Func<bool> IsChecked;
 
-        public Action Toggle;
+        /// <summary>Flips the row; false when it refuses.</summary>
+        public Func<bool> Toggle;
 
         /// <summary>The thing the row's own info button opens, or null.</summary>
         public Thing InfoCardThing;

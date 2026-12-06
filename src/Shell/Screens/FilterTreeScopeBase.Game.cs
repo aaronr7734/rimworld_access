@@ -561,7 +561,7 @@ namespace RimWorldAccess.Shell
             }
             else
             {
-                // Unreachable in practice; re-announce rather than stay silent.
+                // A refused mod row: re-announce its unchanged state.
                 AnnounceCurrentItem();
             }
         }

@@ -147,14 +147,14 @@ namespace RimWorldAccess
             return null;
         }
 
-        private void Toggle(CompAnimalPenMarker marker, ThingComp assignments, Pawn animal)
+        private bool Toggle(CompAnimalPenMarker marker, ThingComp assignments, Pawn animal)
         {
             // The mod only draws, and so only toggles, rows for animals still passing RowsUnder's filter.
             if (!animal.Spawned || animal.Map != marker.parent.Map || animal.Faction != Faction.OfPlayer
                 || !AnimalPenUtility.NeedsToBeManagedByRope(animal))
             {
                 SoundDefOf.ClickReject.PlayOneShotOnCamera();
-                return;
+                return false;
             }
             var included = (HashSet<Pawn>)forceIncludedField.GetValue(assignments);
             var excluded = (HashSet<Pawn>)forceExcludedField.GetValue(assignments);
@@ -176,6 +176,7 @@ namespace RimWorldAccess
                     excluded.Add(animal);
                 }
             }
+            return true;
         }
 
         public static void RowPainterPrefix(Listing_TreeThingFilter __0)

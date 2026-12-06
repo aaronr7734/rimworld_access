@@ -332,7 +332,7 @@ namespace RimWorldAccess
 
         /// <summary>
         /// Toggles a tree node and reports the resulting state; speech and sound are the caller's.
-        /// Returns false without acting for a screen's own row kinds.
+        /// Returns false without acting for a screen's own row kinds or a refused mod row.
         /// </summary>
         public static bool TryToggleCommonNode(FilterContext ctx, InspectionTreeItem item,
             FilterNodeData data, InspectionTreeItem rootItem, out Shell.CheckState resultState)
@@ -382,7 +382,11 @@ namespace RimWorldAccess
                     break;
 
                 case NodeKind.ExtraRow:
-                    data.Extra.Toggle();
+                    if (!data.Extra.Toggle())
+                    {
+                        resultState = data.State;
+                        return false;
+                    }
                     break;
 
                 default:
