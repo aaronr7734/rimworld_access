@@ -203,7 +203,7 @@ namespace RimWorldAccess.Shell
             // OS key repeat re-delivers KeyDown events; a held digit must not re-announce, and
             // must stay consumed so vanilla never sees it. Injected events carry no hardware key
             // state, so the dev-harness override bypasses the check.
-            if (!Input.GetKeyDown(e.Key) && !KeyboardHelper.InjectionOverrideActive)
+            if (!Input.GetKeyDown(e.RawKey) && !KeyboardHelper.InjectionOverrideActive)
             {
                 return;
             }
@@ -224,7 +224,7 @@ namespace RimWorldAccess.Shell
 
         private static void SetTimeSpeed(TimeSpeed speed, KeyEventSnapshot e)
         {
-            if (!Input.GetKeyDown(e.Key) && !KeyboardHelper.InjectionOverrideActive)
+            if (!Input.GetKeyDown(e.RawKey) && !KeyboardHelper.InjectionOverrideActive)
             {
                 return;
             }

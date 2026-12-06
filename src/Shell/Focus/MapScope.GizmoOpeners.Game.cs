@@ -62,7 +62,7 @@ namespace RimWorldAccess.Shell
 
         private static void OnActivateGizmoHotkey(KeyEventSnapshot e)
         {
-            GizmoNavigationState.TryHotkeyActivate(e.Key);
+            GizmoNavigationState.TryHotkeyActivate(e.RawKey);
         }
 
         /// <summary>The G gate; placement and review are live states for gizmos (see class remarks).</summary>

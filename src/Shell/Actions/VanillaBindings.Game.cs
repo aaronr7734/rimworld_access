@@ -52,7 +52,10 @@ namespace RimWorldAccess.Shell
         internal static string ReachableHotkeyLabel(KeyBindingDef def)
         {
             KeyCode key = BoundKey(def);
-            return key == KeyCode.None || FocusStack.ClaimedBelowModals(KeyChord.Of(key)) ? null : key.ToStringReadable();
+            if (key == KeyCode.None)
+                return null;
+            KeyCode chordKey = ChordLayout.ToChordKey(key);
+            return chordKey != KeyCode.None && FocusStack.ClaimedBelowModals(KeyChord.Of(chordKey)) ? null : key.ToStringReadable();
         }
     }
 }

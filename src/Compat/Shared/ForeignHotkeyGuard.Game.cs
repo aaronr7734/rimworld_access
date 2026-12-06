@@ -37,7 +37,7 @@ namespace RimWorldAccess
             [HarmonyPostfix]
             public static void Postfix(KeyBindingDef __instance, ref bool __result)
             {
-                if (__result && IsForeign(__instance) && ShellOwnsPress(Event.current.keyCode, Event.current.shift))
+                if (__result && IsForeign(__instance) && ShellOwnsPress(Event.current.keyCode, Event.current.shift, KeyboardHelper.WasCharacterRemapped))
                 {
                     __result = false;
                 }
@@ -58,7 +58,7 @@ namespace RimWorldAccess
             return pack != ownContent;
         }
 
-        private static bool ShellOwnsPress(KeyCode key, bool shift)
+        private static bool ShellOwnsPress(KeyCode key, bool shift, bool keyFromCharacter = false)
         {
             if (ShellGuards.MenuOwnsInput() || TextInputManager.IsActive)
             {
@@ -68,8 +68,8 @@ namespace RimWorldAccess
             {
                 return false;
             }
-            KeyEventSnapshot pressed = ShellDispatcherPatch.Snapshot(key, shift);
-            return FocusStack.ClaimedLiveBelowModals(KeyChord.Of(pressed.Key, pressed.Ctrl, pressed.Shift, pressed.Alt));
+            KeyEventSnapshot pressed = ShellDispatcherPatch.Snapshot(key, shift, keyFromCharacter: keyFromCharacter);
+            return pressed.Key != KeyCode.None && FocusStack.ClaimedLiveBelowModals(KeyChord.Of(pressed.Key, pressed.Ctrl, pressed.Shift, pressed.Alt));
         }
 
         private static KeyCode DownSlotKey(KeyBindingDef def)

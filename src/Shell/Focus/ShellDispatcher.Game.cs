@@ -259,7 +259,11 @@ namespace RimWorldAccess.Shell
                     return;
                 }
 
-                KeyEventSnapshot snapshot = Snapshot(e.keyCode, e.shift, e.character);
+                KeyEventSnapshot snapshot = Snapshot(e.keyCode, e.shift, e.character, KeyboardHelper.WasCharacterRemapped);
+                if (trace != null && snapshot.Key != snapshot.RawKey)
+                {
+                    trace += " chord=" + snapshot.Key;
+                }
 
                 ScreenReturn.Point mapReturn = e.keyCode != KeyCode.None ? ScreenReturn.BeforeKey() : null;
                 string consumedActionId;
@@ -299,12 +303,11 @@ namespace RimWorldAccess.Shell
         private static int lastCursorTickFrame = -1;
 
         /// <summary>
-        /// Plays vanilla's mouseover click on a keyboard cursor move; purely additive, no
-        /// existing sound is suppressed. The frame stamp is a local "already ticked this
-        /// frame" counter for key repeat, not cross-component frame coordination.
+        /// The chord the dispatcher would match for <paramref name="key"/> pressed now.
+        /// <paramref name="keyFromCharacter"/>: the key came from the typed character
+        /// (<see cref="KeyboardHelper.WasCharacterRemapped"/>), so it is already a chord key.
         /// </summary>
-        /// <summary>The chord the dispatcher would match for <paramref name="key"/> pressed now.</summary>
-        internal static KeyEventSnapshot Snapshot(KeyCode key, bool shift, char character = '\0')
+        internal static KeyEventSnapshot Snapshot(KeyCode key, bool shift, char character = '\0', bool keyFromCharacter = false)
         {
             // Tab-chord platform normalization. IsCtrlHeld substitutes Option for Ctrl on
             // macOS when the key is Tab, but Option is also Alt, so Option+Tab snapshots as
@@ -317,9 +320,15 @@ namespace RimWorldAccess.Shell
             {
                 altHeld = false;
             }
-            return new KeyEventSnapshot(key, ctrlHeld, shift, altHeld, character);
+            KeyCode chordKey = keyFromCharacter ? key : ChordLayout.ToChordKey(key);
+            return new KeyEventSnapshot(chordKey, key, ctrlHeld, shift, altHeld, character);
         }
 
+        /// <summary>
+        /// Plays vanilla's mouseover click on a keyboard cursor move; purely additive, no
+        /// existing sound is suppressed. The frame stamp is a local "already ticked this
+        /// frame" counter for key repeat, not cross-component frame coordination.
+        /// </summary>
         private static void PlayCursorMoveTick(string actionId)
         {
             if (!SharedMenuGrammar.IsCursorMove(actionId))

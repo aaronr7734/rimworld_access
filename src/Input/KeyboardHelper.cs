@@ -189,7 +189,7 @@ namespace RimWorldAccess
                 // Record real letter/digit keyCodes so the twin character event isn't double-remapped.
                 if ((key >= KeyCode.A && key <= KeyCode.Z) || (key >= KeyCode.Alpha0 && key <= KeyCode.Alpha9))
                 {
-                    lastAlphaNumKeyCode = key;
+                    lastAlphaNumKeyCode = Shell.ChordLayout.ToChordKey(key);
                     lastAlphaNumFrame = Time.frameCount;
                 }
                 return key;

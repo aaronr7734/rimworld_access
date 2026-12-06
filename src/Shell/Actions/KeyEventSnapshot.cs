@@ -3,11 +3,10 @@ using UnityEngine;
 namespace RimWorldAccess.Shell
 {
     /// <summary>
-    /// The dispatcher's one immutable read of a keyboard event: the (already
-    /// layout-remapped) key, the effective modifier states, and the typed
-    /// character for text/typeahead sinks. Built once per KeyDown by the shell
-    /// dispatcher from Event.current + KeyboardHelper's platform-aware modifier
-    /// reads; handlers and chords only ever see this, never Event.current.
+    /// The dispatcher's one immutable read of a keyboard event: the key a chord names
+    /// (<see cref="ChordLayout"/>), the effective modifiers, and the typed character for
+    /// text/typeahead sinks. Built once per KeyDown from Event.current + KeyboardHelper's
+    /// modifier reads; handlers and chords only ever see this, never Event.current.
     ///
     /// PURE: links into the test project, where tests construct snapshots
     /// directly to drive dispatch without a game.
@@ -15,6 +14,10 @@ namespace RimWorldAccess.Shell
     public readonly struct KeyEventSnapshot
     {
         public readonly KeyCode Key;
+
+        /// <summary>The positional key the event reported; vanilla bindings and Input polls compare against it.</summary>
+        public readonly KeyCode RawKey;
+
         public readonly bool Ctrl;
         public readonly bool Shift;
         public readonly bool Alt;
@@ -27,8 +30,14 @@ namespace RimWorldAccess.Shell
         public readonly char Character;
 
         public KeyEventSnapshot(KeyCode key, bool ctrl = false, bool shift = false, bool alt = false, char character = '\0')
+            : this(key, key, ctrl, shift, alt, character)
+        {
+        }
+
+        public KeyEventSnapshot(KeyCode key, KeyCode rawKey, bool ctrl, bool shift, bool alt, char character)
         {
             Key = key;
+            RawKey = rawKey;
             Ctrl = ctrl;
             Shift = shift;
             Alt = alt;

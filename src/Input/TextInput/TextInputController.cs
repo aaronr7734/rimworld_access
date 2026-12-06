@@ -504,10 +504,11 @@ namespace RimWorldAccess
 
             if (ctrl && !shift)
             {
-                if (evt.keyCode == KeyCode.C) { HandleCopy(); return true; }
-                if (evt.keyCode == KeyCode.V) { HandlePaste(); return true; }
-                if (evt.keyCode == KeyCode.X) { HandleCut(); return true; }
-                if (evt.keyCode == KeyCode.A) { HandleSelectAll(); return true; }
+                KeyCode key = KeyboardHelper.WasCharacterRemapped ? evt.keyCode : Shell.ChordLayout.ToChordKey(evt.keyCode);
+                if (key == KeyCode.C) { HandleCopy(); return true; }
+                if (key == KeyCode.V) { HandlePaste(); return true; }
+                if (key == KeyCode.X) { HandleCut(); return true; }
+                if (key == KeyCode.A) { HandleSelectAll(); return true; }
             }
 
             switch (evt.keyCode)

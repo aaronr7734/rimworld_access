@@ -146,12 +146,12 @@ namespace RimWorldAccess
             // callback, so IMGUI events are invalid here.
             bool shiftHeldForMapSwitch = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 
-            if (shiftHeldForMapSwitch && Input.GetKeyDown(KeyCode.Period))
+            if (shiftHeldForMapSwitch && Input.GetKeyDown(Shell.ChordLayout.ToPositional(KeyCode.Period)))
             {
                 HandleMapSwitching(forward: true);
                 return true;
             }
-            else if (shiftHeldForMapSwitch && Input.GetKeyDown(KeyCode.Comma))
+            else if (shiftHeldForMapSwitch && Input.GetKeyDown(Shell.ChordLayout.ToPositional(KeyCode.Comma)))
             {
                 HandleMapSwitching(forward: false);
                 return true;
