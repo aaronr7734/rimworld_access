@@ -6,6 +6,17 @@ Older changes (before version 2.0) are in the [pre-2.0 changelog archive](https:
 
 <!-- BUILD_CHANGELOG_INSERT: release notes are compiled here from changelog.d/ fragments by scripts/build_changelog.py. Do not remove this marker. -->
 
+## [2.0 RC 10] - 2026-12-06
+
+### Added
+
+- Added support for Vanilla Ranching Expanded. In a pen marker's Pen Animals list, Right Arrow on a species now opens a checkbox for each of your animals of that species. Use them to let one animal into the pen or keep it out, as the mod's own per-animal checkboxes do. Alt+I on an animal opens its info card. The feeding trough's nutrition slider now reads "Target: 10" instead of "Target: 10%, 10".
+
+### Fixed
+
+- Fixed RimWorld Access hotkeys landing on the wrong keys with AZERTY, QWERTZ and other non-US keyboard layouts on RimWorld 1.7. Letter hotkeys follow the letter printed on the key again, so Z opens the search on a French keyboard. Number keys and vanilla's own hotkeys stay where the game puts them.
+
+
 ## [2.0 RC 9] - 2026-12-04
 
 ### Fixed

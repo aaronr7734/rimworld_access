@@ -1,1 +1,0 @@
-Fixed RimWorld Access hotkeys landing on the wrong keys with AZERTY, QWERTZ and other non-US keyboard layouts on RimWorld 1.7. Letter hotkeys follow the letter printed on the key again, so Z opens the search on a French keyboard. Number keys and vanilla's own hotkeys stay where the game puts them.
