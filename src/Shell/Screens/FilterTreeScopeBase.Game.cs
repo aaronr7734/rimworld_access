@@ -520,9 +520,17 @@ namespace RimWorldAccess.Shell
                     d.Expanded = item.IsExpanded;
                     d.Extras = ThingFilterSessionCore.CategoryExtras(BuildFilterContext(DescribingRegion), item, data);
                     break;
-                case ThingFilterSessionCore.NodeKind.SpecialFilter:
                 case ThingFilterSessionCore.NodeKind.ThingDef:
+                    d.Check = data.State;
+                    d.Extras = item.Description;
+                    if (item.IsExpandable)
+                    {
+                        d.Expanded = item.IsExpanded;
+                    }
+                    break;
+                case ThingFilterSessionCore.NodeKind.SpecialFilter:
                 case ThingFilterSessionCore.NodeKind.UndiscoveredGroup:
+                case ThingFilterSessionCore.NodeKind.ExtraRow:
                     d.Check = data.State;
                     d.Extras = item.Description;
                     break;
@@ -561,7 +569,8 @@ namespace RimWorldAccess.Shell
         protected override bool ShouldAutoExpandForSearch(InspectionTreeItem item)
         {
             var data = item.Data as ThingFilterSessionCore.FilterNodeData;
-            return data != null && data.Type == ThingFilterSessionCore.NodeKind.Category;
+            return data != null
+                && (data.Type == ThingFilterSessionCore.NodeKind.Category || data.RowSource != null);
         }
 
         /// <summary>Page Up/Down sections are the top-level tree rows: the root special filters and the
@@ -578,6 +587,12 @@ namespace RimWorldAccess.Shell
             if (current != null && current.LinkedDef != null)
             {
                 InfoCardState.OpenInfoCardForDef(current.LinkedDef);
+                return;
+            }
+            Thing infoThing = (current?.Data as ThingFilterSessionCore.FilterNodeData)?.Extra?.InfoCardThing;
+            if (infoThing != null)
+            {
+                Find.WindowStack.Add(new Dialog_InfoCard(infoThing));
                 return;
             }
             SoundDefOf.ClickReject.PlayOneShotOnCamera();

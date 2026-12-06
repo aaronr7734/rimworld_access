@@ -137,9 +137,7 @@ namespace RimWorldAccess.Shell
         }
 
         /// <summary>
-        /// Writes each category's open bit into vanilla's own <see cref="TreeNode"/> when, and
-        /// only when, the model's expansion changed since the last write. Hand-rolled recursion
-        /// rather than an enumerator: this runs for every drawn panel on every GUI pass.
+        /// Writes changed expansion into vanilla's category open bits and mod ThingDef-row records; hand-rolled recursion, since this runs every GUI pass.
         /// </summary>
         private static void PushOpenState(InspectionTreeItem item, int openMask)
         {
@@ -148,7 +146,7 @@ namespace RimWorldAccess.Shell
                 return;
             }
             if (item.Data is ThingFilterSessionCore.FilterNodeData data
-                && data.Reference is TreeNode_ThingCategory node)
+                && (data.Reference is TreeNode_ThingCategory || data.RowSource != null))
             {
                 if (!data.LastSyncedOpen.HasValue)
                 {
@@ -157,7 +155,14 @@ namespace RimWorldAccess.Shell
                 else if (data.LastSyncedOpen.Value != item.IsExpanded)
                 {
                     data.LastSyncedOpen = item.IsExpanded;
-                    node.SetOpen(openMask, item.IsExpanded);
+                    if (data.Reference is TreeNode_ThingCategory node)
+                    {
+                        node.SetOpen(openMask, item.IsExpanded);
+                    }
+                    else if (data.Reference is ThingDef def)
+                    {
+                        data.RowSource.SetOpen(def, item.IsExpanded);
+                    }
                 }
             }
             List<InspectionTreeItem> children = item.Children;
@@ -196,6 +201,35 @@ namespace RimWorldAccess.Shell
             else if (bottom > visible.yMax)
             {
                 pendingScrollDelta = bottom - visible.yMax;
+            }
+        }
+
+        internal static float CurY(Listing listing)
+        {
+            return curYField(listing);
+        }
+
+        /// <summary>A mod-drawn row the painter hooks never see: records its geometry, and rings and scrolls to it when focused.</summary>
+        internal static void NoteDrawnExtraRow(Listing_TreeThingFilter listing, object reference, float y, float height)
+        {
+            if (panelGeometry != null)
+            {
+                panelGeometry.Record(reference, new Rect(0f, y, listing.ColumnWidth, height));
+            }
+            if (focusedReference == null || !ReferenceEquals(reference, focusedReference))
+            {
+                return;
+            }
+            FocusRing.Draw(new Rect(0f, y, listing.ColumnWidth, height));
+
+            Rect visible = visibleRectField(listing);
+            if (y < visible.yMin)
+            {
+                pendingScrollDelta = y - visible.yMin;
+            }
+            else if (y + height > visible.yMax)
+            {
+                pendingScrollDelta = y + height - visible.yMax;
             }
         }
 

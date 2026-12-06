@@ -24,7 +24,8 @@ namespace RimWorldAccess
             HitPointsRange,     // opens RangeEditMenuState
             QualityRange,
             Priority,           // StorageSettingsMenuState only
-            UndiscoveredGroup   // Aggregated hidden-item row, mirrors Listing_TreeThingFilter.DoUndiscoveredEntry
+            UndiscoveredGroup,  // Aggregated hidden-item row, mirrors Listing_TreeThingFilter.DoUndiscoveredEntry
+            ExtraRow            // A mod's row under a ThingDef row, from ThingFilterRowSources
         }
 
         /// <summary>Per-node payload stashed in <see cref="InspectionTreeItem.Data"/>.</summary>
@@ -40,6 +41,11 @@ namespace RimWorldAccess
             /// keeps a branch the player left open in vanilla from slamming shut on open.
             /// </summary>
             public bool? LastSyncedOpen;
+
+            /// <summary>On a ThingDef row with mod rows beneath it: the source holding its expansion record.</summary>
+            internal ThingFilterRowSource RowSource;
+
+            internal ThingFilterExtraRow Extra;
         }
 
         /// <summary>Maps the tri-state allowance result onto the shared element vocabulary's CheckState.</summary>
@@ -177,7 +183,7 @@ namespace RimWorldAccess
                 }
                 else if (ThingFilterHelper.IsVisible(thingDef, ctx.ParentFilter))
                 {
-                    parent.Children.Add(new InspectionTreeItem
+                    var defItem = new InspectionTreeItem
                     {
                         Type = InspectionTreeItem.ItemType.Item,
                         Label = thingDef.LabelCap,
@@ -192,7 +198,9 @@ namespace RimWorldAccess
                             State = ctx.CurrentFilter.Allows(thingDef) ? Shell.CheckState.Checked : Shell.CheckState.Unchecked,
                             Reference = thingDef
                         }
-                    });
+                    };
+                    parent.Children.Add(defItem);
+                    AddExtraRows(ctx, thingDef, defItem, indentLevel + 1);
                 }
             }
             if (undiscovered != null)
@@ -210,6 +218,38 @@ namespace RimWorldAccess
                         Type = NodeKind.UndiscoveredGroup,
                         State = ctx.CurrentFilter.Allows(undiscovered[0]) ? Shell.CheckState.Checked : Shell.CheckState.Unchecked,
                         Reference = undiscovered
+                    }
+                });
+            }
+        }
+
+        /// <summary>A mod's rows under a ThingDef row; the row expands from the mod's own record, as its panel draws.</summary>
+        private static void AddExtraRows(FilterContext ctx, ThingDef thingDef, InspectionTreeItem defItem, int indentLevel)
+        {
+            ThingFilterRowSource source = ThingFilterRowSources.SourceFor(ctx.CurrentFilter, thingDef,
+                out IReadOnlyList<ThingFilterExtraRow> rows);
+            if (source == null)
+            {
+                return;
+            }
+            ((FilterNodeData)defItem.Data).RowSource = source;
+            defItem.IsExpandable = true;
+            defItem.IsExpanded = source.IsOpen(thingDef);
+            foreach (ThingFilterExtraRow row in rows)
+            {
+                defItem.Children.Add(new InspectionTreeItem
+                {
+                    Type = InspectionTreeItem.ItemType.Item,
+                    Label = row.Label,
+                    IndentLevel = indentLevel,
+                    IsExpandable = false,
+                    Parent = defItem,
+                    Data = new FilterNodeData
+                    {
+                        Type = NodeKind.ExtraRow,
+                        State = row.IsChecked() ? Shell.CheckState.Checked : Shell.CheckState.Unchecked,
+                        Reference = row.Reference,
+                        Extra = row
                     }
                 });
             }
@@ -280,6 +320,9 @@ namespace RimWorldAccess
                         if (data.Reference is List<ThingDef> group && group.Count > 0)
                             data.State = ctx.CurrentFilter.Allows(group[0]) ? Shell.CheckState.Checked : Shell.CheckState.Unchecked;
                         break;
+                    case NodeKind.ExtraRow:
+                        data.State = data.Extra.IsChecked() ? Shell.CheckState.Checked : Shell.CheckState.Unchecked;
+                        break;
                 }
             }
 
@@ -288,10 +331,8 @@ namespace RimWorldAccess
         }
 
         /// <summary>
-        /// Toggles a SpecialFilter/Category/ThingDef/UndiscoveredGroup node and reports the
-        /// resulting state; speech and the checkbox sound are the caller's job. Returns false
-        /// without acting for every other NodeKind, so each screen's own switch can handle its
-        /// unique rows afterward.
+        /// Toggles a tree node and reports the resulting state; speech and sound are the caller's.
+        /// Returns false without acting for a screen's own row kinds.
         /// </summary>
         public static bool TryToggleCommonNode(FilterContext ctx, InspectionTreeItem item,
             FilterNodeData data, InspectionTreeItem rootItem, out Shell.CheckState resultState)
@@ -338,6 +379,10 @@ namespace RimWorldAccess
                         foreach (ThingDef td in group)
                             ctx.CurrentFilter.SetAllow(td, desiredGroup);
                     }
+                    break;
+
+                case NodeKind.ExtraRow:
+                    data.Extra.Toggle();
                     break;
 
                 default:
