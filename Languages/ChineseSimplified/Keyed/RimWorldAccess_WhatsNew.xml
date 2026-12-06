@@ -174,6 +174,14 @@ RimTalk、RimWorld Together 和 Animal Traits 在最新更新后，再次可以�
 你可以随时从主菜单或暂停菜单中的「更新说明」重新打开这段内容。\n
 完成后按 Escape 键，或选择「关闭」。感谢你的游玩，祝你游戏愉快！</RimWorldAccess.WhatsNew.Message.2_0_rc9>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc10>这是一次小更新，支持了 Vanilla Ranching Expanded，并修复了非美式键盘的问题。\n
+新功能。\n
+现在支持 Vanilla Ranching Expanded。动物基因、配子植入和喂食槽都可以朗读，畜栏的动物列表也可以让你单独允许或拒绝某一只动物进入。\n
+修复。\n
+修复了在 AZERTY、QWERTZ 等非美式键盘布局下快捷键落到错误按键上的问题。字母快捷键重新跟随按键上印的字母。\n
+你可以随时从主菜单或暂停菜单中的「更新说明」重新打开这段内容。\n
+完成后按 Escape 键，或选择「关闭」。感谢你的游玩，祝你游戏愉快！</RimWorldAccess.WhatsNew.Message.2_0_rc10>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access 已更新。请选择「打开更新日志」以在网站上阅读更新内容。</RimWorldAccess.WhatsNew.Message.Default>
 

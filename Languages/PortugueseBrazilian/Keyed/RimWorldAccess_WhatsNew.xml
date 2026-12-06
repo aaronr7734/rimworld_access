@@ -175,6 +175,14 @@ Corrigido o suporte ao Isekai Leveling, que parou de funcionar com a última atu
 Você pode reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
 Pressione Esc, ou escolha Fechar, quando terminar. Obrigado por jogar, e aproveite!</RimWorldAccess.WhatsNew.Message.2_0_rc9>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc10>Uma pequena atualização com suporte ao Vanilla Ranching Expanded e uma correção para teclados não americanos.\n
+Novidades.\n
+O Vanilla Ranching Expanded agora tem suporte. Genes dos animais, implantação de gametas e cochos são lidos, e a lista de animais de um curral permite deixar animais específicos entrarem ou mantê-los fora.\n
+Correções.\n
+Corrigidos os atalhos que caíam nas teclas erradas com AZERTY, QWERTZ e outros layouts de teclado não americanos. Os atalhos de letra voltam a seguir a letra impressa na tecla.\n
+Você pode reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
+Pressione Esc, ou escolha Fechar, quando terminar. Obrigado por jogar, e aproveite!</RimWorldAccess.WhatsNew.Message.2_0_rc10>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>O RimWorld Access foi atualizado. Escolha Abrir changelog para ler o que mudou no site.</RimWorldAccess.WhatsNew.Message.Default>
 

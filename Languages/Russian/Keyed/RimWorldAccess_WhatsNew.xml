@@ -154,6 +154,14 @@ RimTalk, RimWorld Together и Animal Traits снова правильно раб
 Вы можете открыть это сообщение снова в любое время через «Что нового» в главном меню или меню паузы.\n
 Когда закончите, нажмите Escape или выберите «Закрыть». Спасибо, что играете, и приятной игры!</RimWorldAccess.WhatsNew.Message.2_0_rc9>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc10>Небольшое обновление с поддержкой Vanilla Ranching Expanded и исправлением для неамериканских раскладок клавиатуры.\n
+Новые возможности.\n
+Теперь поддерживается Vanilla Ranching Expanded. Гены животных, имплантация гамет и кормушки читаются, а в списке животных загона можно впустить или не пускать отдельных животных.\n
+Исправления.\n
+Исправлены горячие клавиши, срабатывавшие не на тех клавишах в раскладках AZERTY, QWERTZ и других неамериканских раскладках. Буквенные горячие клавиши снова следуют букве, напечатанной на клавише.\n
+Вы можете открыть это сообщение снова в любое время через «Что нового» в главном меню или меню паузы.\n
+Когда закончите, нажмите Escape или выберите «Закрыть». Спасибо, что играете, и приятной игры!</RimWorldAccess.WhatsNew.Message.2_0_rc10>
+
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access обновлён. Выберите «Открыть список изменений», чтобы прочитать об изменениях на сайте.</RimWorldAccess.WhatsNew.Message.Default>
   <RimWorldAccess.WhatsNew.Button.NextAnnouncement>Перейти к следующему объявлению (осталось {0})</RimWorldAccess.WhatsNew.Button.NextAnnouncement>
   <RimWorldAccess.WhatsNew.Button.MarkAllRead>Отметить все {0_numCase ? объявление : объявления : объявлений} как прочитанные</RimWorldAccess.WhatsNew.Button.MarkAllRead>
