@@ -8,7 +8,6 @@ namespace RimWorldAccess
     /// <summary>
     /// Helper for inline quantity adjustment of TransferableOneWay items.
     /// Used by caravan formation, caravan splitting, and transport pod loading screens.
-    /// Provides keyboard shortcuts for quick quantity changes without opening a modal menu.
     /// </summary>
     public static class TransferableQuantityHelper
     {
@@ -29,81 +28,6 @@ namespace RimWorldAccess
             }
 
             return transferable.LabelCap.StripTags();
-        }
-
-        /// <summary>
-        /// Handles keyboard input for quantity adjustment.
-        /// Returns true if the input was handled.
-        /// </summary>
-        /// <param name="key">The key pressed</param>
-        /// <param name="shift">Whether shift is held</param>
-        /// <param name="ctrl">Whether ctrl is held</param>
-        /// <param name="alt">Whether alt is held</param>
-        /// <param name="getTransferable">Function to get the currently selected transferable</param>
-        /// <param name="onChanged">Callback after quantity changes (to notify the dialog)</param>
-        /// <returns>True if input was handled</returns>
-        public static bool HandleQuantityInput(
-            KeyCode key, bool shift, bool ctrl, bool alt,
-            Func<TransferableOneWay> getTransferable,
-            Action onChanged)
-        {
-            // Plus/Equals key - increase by 1
-            if ((key == KeyCode.Plus || key == KeyCode.KeypadPlus || key == KeyCode.Equals) && !ctrl && !alt)
-            {
-                AdjustQuantity(getTransferable, 1, onChanged);
-                return true;
-            }
-
-            // Minus key - decrease by 1
-            if ((key == KeyCode.Minus || key == KeyCode.KeypadMinus) && !shift && !ctrl && !alt)
-            {
-                AdjustQuantity(getTransferable, -1, onChanged);
-                return true;
-            }
-
-            // Shift+Up - increase by 10
-            if (key == KeyCode.UpArrow && shift && !ctrl && !alt)
-            {
-                AdjustQuantity(getTransferable, 10, onChanged);
-                return true;
-            }
-
-            // Shift+Down - decrease by 10
-            if (key == KeyCode.DownArrow && shift && !ctrl && !alt)
-            {
-                AdjustQuantity(getTransferable, -10, onChanged);
-                return true;
-            }
-
-            // Ctrl+Up - increase by 100
-            if (key == KeyCode.UpArrow && ctrl && !shift && !alt)
-            {
-                AdjustQuantity(getTransferable, 100, onChanged);
-                return true;
-            }
-
-            // Ctrl+Down - decrease by 100
-            if (key == KeyCode.DownArrow && ctrl && !shift && !alt)
-            {
-                AdjustQuantity(getTransferable, -100, onChanged);
-                return true;
-            }
-
-            // Shift+Home - set to zero (minimum)
-            if (key == KeyCode.Home && shift && !ctrl && !alt)
-            {
-                SetToZero(getTransferable, onChanged);
-                return true;
-            }
-
-            // Shift+End - set to maximum
-            if (key == KeyCode.End && shift && !ctrl && !alt)
-            {
-                SetToMax(getTransferable, onChanged);
-                return true;
-            }
-
-            return false;
         }
 
         /// <summary>
