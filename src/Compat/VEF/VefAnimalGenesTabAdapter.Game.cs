@@ -29,6 +29,7 @@ namespace RimWorldAccess
         private readonly PropertyInfo lifespanFactorProperty;
         private readonly PropertyInfo descriptionFullProperty;
         private readonly FieldInfo familyTagField;
+        private readonly FieldInfo stabilityField;
         private readonly FieldInfo familyOrderField;
         private readonly FieldInfo feratypeFamilyField;
         private readonly bool ready;
@@ -54,6 +55,7 @@ namespace RimWorldAccess
             lifespanFactorProperty = surface.Property(compType, "LifeSpanFactor");
             descriptionFullProperty = surface.Property(geneDefType, "DescriptionFull");
             familyTagField = surface.Field(geneDefType, "familyTag");
+            stabilityField = surface.Field(geneDefType, "stability");
             familyOrderField = surface.Field(familyTagType, "order");
             feratypeFamilyField = surface.Field(feratypeType, "feratypeFamily");
             ready = surface.Ready;
@@ -115,8 +117,13 @@ namespace RimWorldAccess
                 .OrderBy(g => (float)familyOrderField.GetValue(familyTagField.GetValue(g)));
             foreach (Def gene in ordered)
             {
-                InspectionTreeItem row = DefRow(section, gene.LabelCap, gene);
-                InspectNodeFactory.DetailLines(row, (string)descriptionFullProperty.GetValue(gene), redundantWithLabel: gene.LabelCap);
+                // The collapsed row speaks stability and description, as vanilla gene rows speak biostats and description.
+                string stability = "RimWorldAccess.Compat.Vef.AnimalGeneStat".Translate(
+                    CompatText.ModText("VRE_Stability").CapitalizeFirst(), ((int)stabilityField.GetValue(gene)).ToStringWithSign());
+                string description = CompatText.Flatten(gene.description);
+                InspectionTreeItem row = DefRow(section, gene.LabelCap, gene,
+                    description.NullOrEmpty() ? stability : stability + ", " + description);
+                InspectNodeFactory.DetailLines(row, (string)descriptionFullProperty.GetValue(gene), redundantWithLabel: gene.description);
                 row.IsExpandable = row.Children.Count > 0;
             }
         }
@@ -124,39 +131,41 @@ namespace RimWorldAccess
         private void BuildSummary(InspectionTreeItem categoryItem, ThingComp comp)
         {
             int stability = (int)totalStabilityMethod.Invoke(null, new object[] { comp });
-            InspectionTreeItem stabilityRow = DefRow(categoryItem,
-                "RimWorldAccess.Compat.Vef.AnimalGeneStat".Translate(CompatText.ModText("VRE_Stability").CapitalizeFirst(), stability), null);
-            InspectNodeFactory.DetailLines(stabilityRow, CompatText.ModText("VRE_StabilityDesc"));
+            DefRow(categoryItem,
+                "RimWorldAccess.Compat.Vef.AnimalGeneStat".Translate(CompatText.ModText("VRE_Stability").CapitalizeFirst(), stability), null,
+                CompatText.Flatten(CompatText.ModText("VRE_StabilityDesc")));
 
             float lifespan = (float)lifespanFactorProperty.GetValue(comp);
-            InspectionTreeItem lifespanRow = DefRow(categoryItem,
-                "RimWorldAccess.Compat.Vef.AnimalGeneFactor".Translate(CompatText.ModText("VRE_LifespanFactor").CapitalizeFirst(), lifespan.ToStringPercent()), null);
-            InspectNodeFactory.DetailLines(lifespanRow, CompatText.ModText("VRE_LifespanFactorDesc"));
+            DefRow(categoryItem,
+                "RimWorldAccess.Compat.Vef.AnimalGeneFactor".Translate(CompatText.ModText("VRE_LifespanFactor").CapitalizeFirst(), lifespan.ToStringPercent()), null,
+                CompatText.Flatten(CompatText.ModText("VRE_LifespanFactorDesc")));
 
             var feratype = feratypeField.GetValue(comp) as Def;
             if (feratype == null)
                 return;
-            InspectionTreeItem feratypeRow = DefRow(categoryItem,
-                "RimWorldAccess.Compat.Vef.AnimalGeneStat".Translate(CompatText.ModText("VRE_Feratype"), feratype.LabelCap), feratype);
-            InspectNodeFactory.DetailLines(feratypeRow, (string)feratypeDescMethod.Invoke(null, new object[] { feratype }));
+            string feratypeDetail = CompatText.Flatten((string)feratypeDescMethod.Invoke(null, new object[] { feratype }));
             if (feratypeFamilyField.GetValue(feratype) is Def family)
             {
-                InspectNodeFactory.DetailLine(feratypeRow, "RimWorldAccess.Compat.Vef.AnimalGeneStat".Translate(
-                    CompatText.ModText("VRE_FeratypeFamily").CapitalizeFirst(), family.LabelCap));
+                feratypeDetail += ". " + "RimWorldAccess.Compat.Vef.AnimalGeneStat".Translate(
+                    CompatText.ModText("VRE_FeratypeFamily").CapitalizeFirst(), family.LabelCap);
             }
+            DefRow(categoryItem,
+                "RimWorldAccess.Compat.Vef.AnimalGeneStat".Translate(CompatText.ModText("VRE_Feratype"), feratype.LabelCap), feratype,
+                feratypeDetail);
         }
 
-        /// <summary>An expandable row whose children are its tooltip lines; a def row opens that def's info card, as the tab's click does.</summary>
-        private static InspectionTreeItem DefRow(InspectionTreeItem parent, string label, Def def)
+        /// <summary>A row speaking its tooltip as its detail; a def row opens that def's info card, as the tab's click does.</summary>
+        private static InspectionTreeItem DefRow(InspectionTreeItem parent, string label, Def def, string detail)
         {
             var row = new InspectionTreeItem
             {
                 Type = InspectionTreeItem.ItemType.Item,
                 Label = label,
+                Detail = detail,
                 Data = def,
                 LinkedDef = def,
                 IndentLevel = parent.IndentLevel + 1,
-                IsExpandable = true,
+                IsExpandable = false,
                 IsExpanded = false
             };
             InspectNodeFactory.Attach(parent, row);
