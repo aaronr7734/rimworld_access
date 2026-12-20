@@ -104,6 +104,13 @@ namespace RimWorldAccess.Shell
         {
             var d = new ElementDescription();
             d.Role = ElementRole.TreeItem;
+            if (item.Data is ResearchMenuExtraAction)
+            {
+                d.Role = ElementRole.Button;
+                d.Label = item.Label;
+                d.Extras = item.Description;
+                return d;
+            }
             if (item.Type != InspectionTreeItem.ItemType.Category)
             {
                 d.Label = item.Label;
@@ -121,6 +128,11 @@ namespace RimWorldAccess.Shell
             if (item.Type == InspectionTreeItem.ItemType.Item && item.Data is ResearchProjectDef project)
             {
                 WindowlessResearchDetailState.Open(project);
+                return;
+            }
+            if (item.Data is ResearchMenuExtraAction extra)
+            {
+                extra.Run();
                 return;
             }
             // Category/DetailText: a deliberate no-op, per the preserved asymmetry above.

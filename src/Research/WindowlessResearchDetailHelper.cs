@@ -61,7 +61,7 @@ namespace RimWorldAccess
             // Label/hint mirror DrawStartButton's four button states
             // (MainTabWindow_Research.cs:506-590) so a Locked project is announced as locked, with
             // every unmet requirement, instead of a Start button that would fail silently later.
-            bool isCurrent = Find.ResearchManager.IsCurrentProject(project);
+            bool isCurrent = ResearchStartGate.ShowsAsCurrent(project);
             string actionLabel;
             string actionHint;
             if (isCurrent)
@@ -74,7 +74,7 @@ namespace RimWorldAccess
                 actionLabel = "RimWorldAccess.Research.Status.CompletedWord".Translate().ToString();
                 actionHint = null;
             }
-            else if (project.CanStartNow)
+            else if (ResearchStartGate.CanStart(project))
             {
                 actionLabel = "RimWorldAccess.Research.Detail.StartResearch".Translate().ToString();
                 actionHint = "RimWorldAccess.Research.Detail.StartResearchHint".Translate().ToString();
@@ -874,7 +874,7 @@ namespace RimWorldAccess
             ResearchLockedReasonProviders.AppendTo(project, reasons);
 
             return reasons.Count > 0
-                ? string.Join(". ", reasons)
+                ? Shell.CompatText.JoinSentences(reasons)
                 : "RimWorldAccess.Research.MissingPrereqs.Unknown".Translate().ToString();
         }
 

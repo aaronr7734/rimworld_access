@@ -68,6 +68,11 @@ namespace RimWorldAccess
                 TolkHelper.Speak("RimWorldAccess.Research.Menu.ProjectNotAvailable".Loc());
                 return;
             }
+            if (ForeignResearchTab.Active)
+            {
+                ForeignResearchTab.Open(project);
+                return;
+            }
 
             isActive = true;
             FocusProjectCallback?.Invoke(project);
@@ -104,6 +109,20 @@ namespace RimWorldAccess
                 IsExpanded = true,
                 IsExpandable = false
             };
+
+            foreach (ResearchMenuExtraAction extra in ResearchMenuExtraActions.All)
+            {
+                root.Children.Add(new InspectionTreeItem
+                {
+                    Type = InspectionTreeItem.ItemType.Action,
+                    Label = extra.Label(),
+                    Description = extra.Tooltip?.Invoke(),
+                    Data = extra,
+                    IndentLevel = 0,
+                    IsExpandable = false,
+                    Parent = root
+                });
+            }
 
             // Mirrors MainTabWindow_Research.VisibleResearchProjects so anomaly-disabled or
             // otherwise hidden projects don't leak through to keyboard navigation.

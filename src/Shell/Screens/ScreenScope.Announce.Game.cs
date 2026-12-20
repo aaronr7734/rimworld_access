@@ -60,6 +60,8 @@ namespace RimWorldAccess.Shell
                     d.Disabled = action.Disabled;
                     if (action.Disabled && !string.IsNullOrEmpty(action.DisabledReason))
                         d.Extras = action.DisabledReason;
+                    if (!string.IsNullOrEmpty(action.Tooltip))
+                        d.Extras = string.IsNullOrEmpty(d.Extras) ? action.Tooltip : d.Extras + ". " + action.Tooltip;
                 }
             }
             return d;

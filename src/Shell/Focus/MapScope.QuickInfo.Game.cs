@@ -478,6 +478,11 @@ namespace RimWorldAccess.Shell
                 MapNavigationState.RestoreCursorForCurrentMap();
             }
 
+            if (ForeignResearchTab.Active)
+            {
+                ForeignResearchTab.Open(null);
+                return;
+            }
             WindowlessResearchMenuState.Open();
             MainTabWindowLink.EnsureTabOpen(MainTabWindowLink.Research);
         }

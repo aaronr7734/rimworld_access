@@ -866,7 +866,7 @@
 123	src/Shell/Focus/FocusStackCore.cs
 13	src/Shell/Focus/ICharSink.cs
 68	src/Shell/Focus/InspectPaneLink.Game.cs
-62	src/Shell/Focus/MainTabWindowLink.Game.cs
+63	src/Shell/Focus/MainTabWindowLink.Game.cs
 56	src/Shell/Focus/MapOverlayScopes.Game.cs
 43	src/Shell/Focus/MapScope.Architect.Game.cs
 34	src/Shell/Focus/MapScope.CursorTools.Game.cs
@@ -881,7 +881,7 @@
 37	src/Shell/Focus/MapScope.TimeAnnounce.Game.cs
 136	src/Shell/Focus/MirrorReconcileOrder.Game.cs
 42	src/Shell/Focus/PageKeyRouter.Game.cs
-208	src/Shell/Focus/ScopeForWindow.Game.cs
+209	src/Shell/Focus/ScopeForWindow.Game.cs
 117	src/Shell/Focus/ShellDispatcher.Game.cs
 87	src/Shell/Focus/ShellGuards.Game.cs
 17	src/Shell/Focus/ShellKeyboardOrigin.cs
@@ -1074,7 +1074,7 @@
 83	src/Shell/Screens/ScreenScope.Announce.Game.cs
 27	src/Shell/Screens/ScreenScope.DebugSurface.Game.cs
 119	src/Shell/Screens/ScreenScope.Extras.Game.cs
-310	src/Shell/Screens/ScreenScope.Game.cs
+311	src/Shell/Screens/ScreenScope.Game.cs
 214	src/Shell/Screens/ScreenScope.Regions.Game.cs
 119	src/Shell/Screens/ScreenScope.Typeahead.Game.cs
 61	src/Shell/Screens/ScreenScopeDrawPatch.Game.cs

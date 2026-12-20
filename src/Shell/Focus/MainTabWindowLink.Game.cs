@@ -66,6 +66,9 @@ namespace RimWorldAccess.Shell
             public readonly Func<bool> StateActive;
             public readonly Action CloseStateSilently;
 
+            /// <summary>False while a mod's window class replaces the one this state mirrors, so the state yields.</summary>
+            public readonly Func<bool> WindowServesState;
+
             /// <summary>
             /// Set once the state has been observed active while its window
             /// is open. A window is added to the WindowStack a pass BEFORE
@@ -76,11 +79,12 @@ namespace RimWorldAccess.Shell
             /// </summary>
             public bool armed;
 
-            public TabLink(string defName, Func<bool> stateActive, Action closeStateSilently)
+            public TabLink(string defName, Func<bool> stateActive, Action closeStateSilently, Func<bool> windowServesState = null)
             {
                 DefName = defName;
                 StateActive = stateActive;
                 CloseStateSilently = closeStateSilently;
+                WindowServesState = windowServesState;
             }
         }
 
@@ -92,7 +96,8 @@ namespace RimWorldAccess.Shell
             new TabLink(Mechs, () => MechsMenuState.IsActive, () => MechsMenuState.Close(silent: true)),
             new TabLink(Assign, () => AssignMenuState.IsActive, AssignMenuState.CloseSilent),
             new TabLink(Work, () => WorkMenuState.IsActive || WorkTableState.IsActive, CloseWhicheverWorkViewIsActive),
-            new TabLink(Research, () => WindowlessResearchMenuState.IsActive || WindowlessResearchDetailState.IsActive, CloseWhicheverResearchViewIsActive),
+            new TabLink(Research, () => WindowlessResearchMenuState.IsActive || WindowlessResearchDetailState.IsActive, CloseWhicheverResearchViewIsActive,
+                () => !ForeignResearchTab.Active),
             new TabLink(Quests, () => QuestMenuState.IsActive, () => QuestMenuState.Close(announce: false)),
             new TabLink(Factions, () => FactionTabState.IsActive, FactionTabState.ResetHard),
             new TabLink(Architect, () => ArchitectTreeState.IsActive, CloseArchitectTreeSilently),
@@ -221,7 +226,8 @@ namespace RimWorldAccess.Shell
                     {
                         continue;
                     }
-                    bool windowOpen = Find.MainTabsRoot.OpenTab == def;
+                    bool windowOpen = Find.MainTabsRoot.OpenTab == def
+                        && (entry.WindowServesState == null || entry.WindowServesState());
                     bool stateActive = entry.StateActive();
                     if (windowOpen && stateActive)
                     {

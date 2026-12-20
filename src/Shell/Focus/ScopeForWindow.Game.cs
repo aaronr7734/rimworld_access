@@ -161,6 +161,12 @@ namespace RimWorldAccess.Shell
             }
         }
 
+        /// <summary>Whether a window of this type gets a bespoke scope (exact or hierarchy registration).</summary>
+        internal static bool HasFactoryFor(Type windowType)
+        {
+            return windowType != null && (factories.ContainsKey(windowType) || ResolveHierarchyFactory(windowType) != null);
+        }
+
         private static Func<Window, FocusScope> ResolveHierarchyFactory(Type windowType)
         {
             for (int i = 0; i < hierarchyFactories.Count; i++)

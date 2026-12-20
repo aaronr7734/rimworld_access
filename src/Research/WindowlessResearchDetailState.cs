@@ -212,7 +212,7 @@ namespace RimWorldAccess
         {
             if (currentProject == null) return;
 
-            if (Find.ResearchManager.IsCurrentProject(currentProject))
+            if (ResearchStartGate.ShowsAsCurrent(currentProject))
             {
                 Find.ResearchManager.StopProject(currentProject);
                 TolkHelper.Speak("RimWorldAccess.Research.Action.Stopped".Loc(currentProject.LabelCap));
@@ -226,9 +226,9 @@ namespace RimWorldAccess
                 return;
             }
 
-            // CanStartNow is the full vanilla gate — prerequisites, techprints, bench, mechanitor,
-            // grav-engine inspection, study requirements, hidden — so never hand-copy a subset.
-            if (!currentProject.CanStartNow)
+            // The gate wraps CanStartNow, the full vanilla gate (prerequisites, techprints, bench,
+            // mechanitor, inspection, study, hidden), so never hand-copy a subset.
+            if (!ResearchStartGate.CanStart(currentProject))
             {
                 TolkHelper.Speak("RimWorldAccess.Research.Action.Locked".Loc(
                     WindowlessResearchDetailHelper.BuildLockedReasons(currentProject)), SpeechPriority.High);

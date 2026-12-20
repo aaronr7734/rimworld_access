@@ -41,8 +41,11 @@ namespace RimWorldAccess.Shell
         /// <summary>Localized reason fragment spoken with the disabled state; null for none.</summary>
         public readonly string DisabledReason;
 
+        /// <summary>The control's own hover text, already flattened, spoken after its state; null for none.</summary>
+        public readonly string Tooltip;
+
         public ScreenAction(string label, Action activate, string actionId = null, CheckState? check = null,
-            bool disabled = false, string disabledReason = null)
+            bool disabled = false, string disabledReason = null, string tooltip = null)
         {
             Label = label ?? "";
             Activate = activate;
@@ -50,6 +53,7 @@ namespace RimWorldAccess.Shell
             Check = check;
             Disabled = disabled;
             DisabledReason = disabledReason;
+            Tooltip = tooltip;
         }
     }
 

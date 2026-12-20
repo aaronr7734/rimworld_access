@@ -103,7 +103,7 @@ namespace RimWorldAccess.Shell
         /// The scope owning <paramref name="window"/>, WITHOUT For's capture opt-in
         /// filter: the content ring serves every scope on a real window, capture or not.
         /// </summary>
-        private static ScreenScope ForContentRing(Window window)
+        internal static ScreenScope ForContentRing(Window window)
         {
             if (window == null)
                 return null;
