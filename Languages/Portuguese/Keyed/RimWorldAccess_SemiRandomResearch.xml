@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- SrrResearchScope: Semi Random Research's research tab. Region names. -->
+  <RimWorldAccess.Compat.SemiRandomResearch.OverviewRegion>Visão geral</RimWorldAccess.Compat.SemiRandomResearch.OverviewRegion>
+  <RimWorldAccess.Compat.SemiRandomResearch.ProjectsRegion>Projectos</RimWorldAccess.Compat.SemiRandomResearch.ProjectsRegion>
+  <RimWorldAccess.Compat.SemiRandomResearch.DetailsRegion>Detalhes</RimWorldAccess.Compat.SemiRandomResearch.DetailsRegion>
+  <!-- The unlabeled line chart of research speed under the current project. -->
+  <RimWorldAccess.Compat.SemiRandomResearch.RateGraph>Gráfico da velocidade de pesquisa</RimWorldAccess.Compat.SemiRandomResearch.RateGraph>
+  <!-- The graph's readings over its last three days; each value is the mod's own "N research/day". -->
+  <RimWorldAccess.Compat.SemiRandomResearch.GraphSummary>Média {0}. Mínimo {1}, máximo {2}, mais recente {3}.</RimWorldAccess.Compat.SemiRandomResearch.GraphSummary>
+  <!-- Spoken after a reroll: {0} is the mod's "Available projects" caption, {1} the new offers. -->
+  <RimWorldAccess.Compat.SemiRandomResearch.LabeledList>{0}: {1}</RimWorldAccess.Compat.SemiRandomResearch.LabeledList>
+</LanguageData>

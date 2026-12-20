@@ -324,6 +324,9 @@ namespace RimWorldAccess.Shell
                     KeyChord.Of(KeyCode.LeftArrow, shift: true), KeyChord.Of(KeyCode.LeftArrow, ctrl: true),
                     KeyChord.Of(KeyCode.LeftArrow, ctrl: true, shift: true),
                 }));
+
+            c.Register(InputAction.ForScreen("semiRandomResearch", "semiRandomResearch.snooze",
+                new List<KeyChord> { KeyChord.Of(KeyCode.Delete) }));
         }
     }
 }
