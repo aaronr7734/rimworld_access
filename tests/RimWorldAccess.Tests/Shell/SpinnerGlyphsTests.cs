@@ -8,6 +8,8 @@ public class SpinnerGlyphsTests
     [InlineData("-")]
     [InlineData("−")] // U+2212 minus sign
     [InlineData("  -  ")]
+    [InlineData("-1")]
+    [InlineData("−10")]
     public void Decrement_Accepted(string label)
     {
         Assert.True(SpinnerGlyphs.IsDecrement(label));
@@ -19,6 +21,8 @@ public class SpinnerGlyphsTests
     [InlineData("")]
     [InlineData(null)]
     [InlineData("Remove -")]
+    [InlineData("-1.5")]
+    [InlineData("-1 day")]
     public void Decrement_Rejected(string label)
     {
         Assert.False(SpinnerGlyphs.IsDecrement(label));
@@ -27,6 +31,8 @@ public class SpinnerGlyphsTests
     [Theory]
     [InlineData("+")]
     [InlineData("  +  ")]
+    [InlineData("+1")]
+    [InlineData("+25")]
     public void Increment_Accepted(string label)
     {
         Assert.True(SpinnerGlyphs.IsIncrement(label));
@@ -35,6 +41,8 @@ public class SpinnerGlyphsTests
     [Theory]
     [InlineData("++")]
     [InlineData("Add +5")]
+    [InlineData("+1x")]
+    [InlineData("-1")]
     [InlineData("")]
     [InlineData(null)]
     public void Increment_Rejected(string label)

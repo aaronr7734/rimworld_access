@@ -17,25 +17,37 @@ namespace RimWorldAccess.Shell
     /// </summary>
     public static class SpinnerGlyphs
     {
-        /// <summary>True when the whole trimmed caption is a single decrement sign: '-' (U+002D) or '−' (U+2212).</summary>
+        /// <summary>True when the whole trimmed caption is a decrement sign, '-' (U+002D) or '−' (U+2212), alone or followed by a step size ("-1").</summary>
         public static bool IsDecrement(string label)
+        {
+            return IsSignedStep(label, '-') || IsSignedStep(label, '−');
+        }
+
+        /// <summary>True when the whole trimmed caption is an increment sign, '+' (U+002B), alone or followed by a step size ("+1").</summary>
+        public static bool IsIncrement(string label)
+        {
+            return IsSignedStep(label, '+');
+        }
+
+        private static bool IsSignedStep(string label, char sign)
         {
             if (string.IsNullOrEmpty(label))
             {
                 return false;
             }
             string trimmed = label.Trim();
-            return trimmed == "-" || trimmed == "−";
-        }
-
-        /// <summary>True when the whole trimmed caption is a single increment sign: '+' (U+002B).</summary>
-        public static bool IsIncrement(string label)
-        {
-            if (string.IsNullOrEmpty(label))
+            if (trimmed.Length == 0 || trimmed[0] != sign)
             {
                 return false;
             }
-            return label.Trim() == "+";
+            for (int i = 1; i < trimmed.Length; i++)
+            {
+                if (trimmed[i] < '0' || trimmed[i] > '9')
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         /// <summary>
