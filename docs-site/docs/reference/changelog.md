@@ -6,6 +6,15 @@ Older changes (before version 2.0) are in the [pre-2.0 changelog archive](change
 
 <!-- BUILD_CHANGELOG_INSERT: do not remove this marker. -->
 
+## [2.0 RC 13] - 2026-12-21
+
+Just one small fix this time.
+
+### Fixed
+
+- Fixed Right Bracket missing the right-click menus some mods add to gizmos their own way, like the schedule menu in VFE Tribals Auto Gathering.
+
+
 ## [2.0 RC 12] - 2026-12-21
 
 This update adds Personality Plus support, so you can finally find out just how callous your colonists are. It also has a handful of fixes, mostly on the inspection tabs.
