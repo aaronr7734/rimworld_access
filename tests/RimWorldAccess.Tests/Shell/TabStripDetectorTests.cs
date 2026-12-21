@@ -47,6 +47,23 @@ public class TabStripDetectorTests
     }
 
     [Fact]
+    public void TwoAlignedRowsOfTwelveHours_AreAGridNotAStrip()
+    {
+        List<TabStripRow> rows = new List<TabStripRow> { Of(TabStripRowKind.Passive) };
+        for (int row = 0; row < 2; row++)
+        {
+            for (int i = 0; i < 12; i++)
+            {
+                rows.Add(Button(i * 34f, 30f, y: row * 32f, height: 28f));
+            }
+        }
+        rows.Add(Of(TabStripRowKind.Content));
+
+        TabStripResult result;
+        Assert.False(TabStripDetector.TryFindLeadingStrip(rows, out result));
+    }
+
+    [Fact]
     public void ChromeAndCaptionsMayPrecedeTheStrip()
     {
         List<TabStripRow> rows = new List<TabStripRow> { Of(TabStripRowKind.Chrome), Of(TabStripRowKind.Passive) };

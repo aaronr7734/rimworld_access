@@ -238,6 +238,11 @@ namespace RimWorldAccess.Shell
                 }
             }
 
+            if (HasParallelBand(rows, candidate, orientation))
+            {
+                return false;
+            }
+
             // The page-beyond rule: some non-member, non-chrome row must sit past the strip along its
             // perpendicular axis, or there is nothing for these tabs to switch. Rows are compared
             // against the anchor's band, the same reference every membership test used.
@@ -292,6 +297,53 @@ namespace RimWorldAccess.Shell
                 ShapeAloneSuffices = tier1,
             };
             return true;
+        }
+
+        /// <summary>A second band of same-size buttons aligned with the members: a button grid, never a tab bar.</summary>
+        private static bool HasParallelBand(IReadOnlyList<TabStripRow> rows, List<int> members, TabStripOrientation orientation)
+        {
+            bool horizontal = orientation == TabStripOrientation.Horizontal;
+            TabStripRow anchor = rows[members[0]];
+            float anchorBand = horizontal ? anchor.Y : anchor.X;
+            var bandCounts = new List<(float band, int count)>();
+            for (int i = 0; i < rows.Count; i++)
+            {
+                TabStripRow row = rows[i];
+                if (row.Kind != TabStripRowKind.Button || members.Contains(i)
+                    || !Near(row.Width, anchor.Width) || !Near(row.Height, anchor.Height))
+                {
+                    continue;
+                }
+                float band = horizontal ? row.Y : row.X;
+                if (Near(band, anchorBand))
+                {
+                    continue;
+                }
+                float along = horizontal ? row.X : row.Y;
+                bool aligned = false;
+                foreach (int m in members)
+                {
+                    if (Near(along, horizontal ? rows[m].X : rows[m].Y))
+                    {
+                        aligned = true;
+                        break;
+                    }
+                }
+                if (!aligned)
+                {
+                    continue;
+                }
+                int slot = bandCounts.FindIndex(b => Near(b.band, band));
+                if (slot < 0)
+                {
+                    bandCounts.Add((band, 1));
+                }
+                else
+                {
+                    bandCounts[slot] = (bandCounts[slot].band, bandCounts[slot].count + 1);
+                }
+            }
+            return bandCounts.Exists(b => b.count >= MinimumTabs);
         }
 
         /// <summary>Plain color for detector input; keeps the detector free of UnityEngine types so it stays unit-testable.</summary>
