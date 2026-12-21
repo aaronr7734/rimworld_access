@@ -1,1 +1,0 @@
-Better support for Colony Manager Redux's latest update, including its new Trading tab. Each Sell or Buy entry reads as one line, like "Sell if more than 25". Enter opens its settings, Right Bracket offers Duplicate and Remove, and Ctrl or Command with Up and Down moves it. You can also type in the mod's new search boxes.

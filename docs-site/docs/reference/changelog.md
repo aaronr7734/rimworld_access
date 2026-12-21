@@ -6,6 +6,25 @@ Older changes (before version 2.0) are in the [pre-2.0 changelog archive](change
 
 <!-- BUILD_CHANGELOG_INSERT: do not remove this marker. -->
 
+## [2.0 RC 11] - 2026-12-20
+
+Happy holidays! This update adds Semi Random Research support and catches up with Colony Manager Redux's latest update, including its new Trading tab.
+
+### Added
+
+- Added support for Semi Random Research. F6 opens the mod's research screen, which lists the offered projects. Enter on one shows its details and Start button, and Delete snoozes it.
+- Better support for Colony Manager Redux's latest update, including its new Trading tab. Each Sell or Buy entry reads as one line, like "Sell if more than 25". Enter opens its settings, Right Bracket offers Duplicate and Remove, and Ctrl or Command with Up and Down moves it. You can also type in the mod's new search boxes.
+
+### Changed
+
+- Plain text no longer ends with "read only". Controls you can't change, like a locked checkbox, still say it.
+- Number settings that a mod draws with "-1" and "+1" buttons read as one spin box you change with the arrow keys.
+
+### Fixed
+
+- Fixed the Colony Manager Redux Livestock and Production tabs going unread after the mod's latest update.
+
+
 ## [2.0 RC 10] - 2026-12-06
 
 ### Added
