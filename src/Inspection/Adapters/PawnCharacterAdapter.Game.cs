@@ -23,7 +23,8 @@ namespace RimWorldAccess
             if (pawn == null)
                 return;
 
-            InspectionTreeBuilder.BuildDetailedInfoChildren(categoryItem, obj, "Character");
+            // Too long to speak as a collapsed summary; the tab is meant to be opened and read.
+            InspectionTreeBuilder.BuildDetailedInfoChildren(categoryItem, obj, "Character", foldIntoLabel: false);
 
             // Incapable-of work tags — the character card's own list, wording
             // and order replicated from CharacterCardUtility.DoLeftSection

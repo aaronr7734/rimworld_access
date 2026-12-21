@@ -518,7 +518,7 @@ namespace RimWorldAccess
         }
 
         /// <summary>Builds detailed info children for a category.</summary>
-        internal static void BuildDetailedInfoChildren(InspectionTreeItem categoryItem, object obj, string category, InspectTabBase tab = null)
+        internal static void BuildDetailedInfoChildren(InspectionTreeItem categoryItem, object obj, string category, InspectTabBase tab = null, bool foldIntoLabel = true)
         {
             if (categoryItem.Children.Count > 0)
                 return; // Already built
@@ -544,7 +544,8 @@ namespace RimWorldAccess
                     AddChild(categoryItem, detailItem);
                 }
 
-                FoldChildrenIntoLabel(categoryItem);
+                if (foldIntoLabel)
+                    FoldChildrenIntoLabel(categoryItem);
             }
 
             AppendUnmirroredSection(categoryItem, obj, tab);

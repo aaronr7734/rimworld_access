@@ -530,7 +530,7 @@
 6	src/Inspection/Adapters/OverviewAdapter.Game.cs
 5	src/Inspection/Adapters/OwnerAssignmentAdapter.Game.cs
 17	src/Inspection/Adapters/PawnAppearanceAdapter.Game.cs
-19	src/Inspection/Adapters/PawnCharacterAdapter.Game.cs
+20	src/Inspection/Adapters/PawnCharacterAdapter.Game.cs
 23	src/Inspection/Adapters/PawnFeedingAdapter.Game.cs
 56	src/Inspection/Adapters/PawnGearAdapter.Game.cs
 27	src/Inspection/Adapters/PawnGenesAdapter.Game.cs
