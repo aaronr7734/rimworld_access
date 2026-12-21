@@ -226,6 +226,7 @@ namespace RimWorldAccess.Shell
             {
                 branch += 2;
             }
+            branch = FollowConditionTemp(body, branch);
             if (branch >= body.Count || !IsConditionalBranch(body[branch].OpCode))
             {
                 result.Verdict = GateVerdict.NotAConditional;
@@ -268,6 +269,50 @@ namespace RimWorldAccess.Shell
 
             result.Verdict = GateVerdict.Eligible;
             return result;
+        }
+
+        /// <summary>
+        /// Follows a debug build's condition temp (<c>stloc N; ldloc N; brfalse</c>, reached directly or
+        /// by a short-circuit's jump) when the slot is read only there and no jump lands past the store.
+        /// </summary>
+        private static int FollowConditionTemp(IReadOnlyList<GateInstruction> body, int at)
+        {
+            if (at >= body.Count)
+            {
+                return at;
+            }
+            int store = at;
+            if (body[at].OpCode == "br" || body[at].OpCode == "br.s")
+            {
+                store = body[at].BranchTarget;
+                if (store <= at)
+                {
+                    return at;
+                }
+            }
+            int load = store + 1;
+            int branch = store + 2;
+            if (branch >= body.Count
+                || !StartsWith(body[store].OpCode, "stloc") || body[store].Slot < 0
+                || !StartsWith(body[load].OpCode, "ldloc") || StartsWith(body[load].OpCode, "ldloca")
+                || body[load].Slot != body[store].Slot
+                || !IsConditionalBranch(body[branch].OpCode))
+            {
+                return at;
+            }
+            int slot = body[store].Slot;
+            for (int i = 0; i < body.Count; i++)
+            {
+                if (i != load && StartsWith(body[i].OpCode, "ldloc") && body[i].Slot == slot)
+                {
+                    return at;
+                }
+                if (body[i].BranchTarget == load || body[i].BranchTarget == branch)
+                {
+                    return at;
+                }
+            }
+            return branch;
         }
 
         /// <summary>

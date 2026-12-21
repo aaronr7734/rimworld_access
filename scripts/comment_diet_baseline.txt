@@ -1176,7 +1176,7 @@
 18	src/Shell/Sync/TextFieldCapture.Game.cs
 60	src/Shell/Sync/ThingFilterTreeSync.Game.cs
 134	src/Shell/Sync/TooltipCapture.Game.cs
-93	src/Shell/Sync/TooltipGateAnalysis.cs
+97	src/Shell/Sync/TooltipGateAnalysis.cs
 10	src/Shell/Sync/TooltipGateCoverage.cs
 35	src/Shell/Sync/TooltipGateInstaller.Game.cs
 43	src/Shell/Sync/TooltipGateModScan.Game.cs
@@ -1325,7 +1325,7 @@
 4	tests/RimWorldAccess.Tests/Shell/TextureButtonLabelsTests.cs
 11	tests/RimWorldAccess.Tests/Shell/TinyFontHeadingDetectorTests.cs
 85	tests/RimWorldAccess.Tests/Shell/TipIndexTests.cs
-35	tests/RimWorldAccess.Tests/Shell/TooltipGateAnalysisTests.cs
+39	tests/RimWorldAccess.Tests/Shell/TooltipGateAnalysisTests.cs
 0	tests/RimWorldAccess.Tests/Shell/TooltipTextJoinTests.cs
 5	tests/RimWorldAccess.Tests/Shell/TopCharSinkScopeTests.cs
 36	tests/RimWorldAccess.Tests/Shell/TreeModelTests.cs

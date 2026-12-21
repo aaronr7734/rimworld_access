@@ -95,6 +95,131 @@ public class TooltipGateAnalysisTests
     }
 
     [Fact]
+    public void DebugBuildConditionTemp_IsEligible()
+    {
+        // Debug lowering of: if (Mouse.IsOver(rect)) TooltipHandler.TipRegion(rect, tip);
+        GateSiteResult site = new Body()
+            .Call(IsOver, "System.Boolean")
+            .Store(9)
+            .Load(9, "System.Boolean")
+            .Branch("brfalse.s", 6)
+            .Call(TipRegion)
+            .Op("nop")
+            .Op("ret")             // 6
+            .Only();
+
+        Assert.Equal(GateVerdict.Eligible, site.Verdict);
+    }
+
+    [Fact]
+    public void DebugBuildShortCircuitIntoConditionTemp_IsEligible()
+    {
+        // Debug lowering of: if (!string.IsNullOrEmpty(tip) && Mouse.IsOver(rect)) TooltipHandler.TipRegion(rect, tip);
+        GateSiteResult site = new Body()
+            .Load(1, "System.String")
+            .Call("System.String::IsNullOrEmpty", "System.Boolean")
+            .Branch("brtrue.s", 6)
+            .Load(2, "UnityEngine.Rect")
+            .Call(IsOver, "System.Boolean") // 4
+            .Branch("br.s", 7)
+            .Op("ldc.i4.0")        // 6
+            .Store(9)              // 7
+            .Load(9, "System.Boolean")
+            .Branch("brfalse.s", 12)
+            .Call(TipRegion)
+            .Op("nop")
+            .Op("ret")             // 12
+            .Only();
+
+        Assert.Equal(GateVerdict.Eligible, site.Verdict);
+        Assert.Equal(4, site.SiteIndex);
+    }
+
+    [Fact]
+    public void DebugBuildNegatedConditionTemp_IsEligible()
+    {
+        GateSiteResult site = new Body()
+            .Call(IsOver, "System.Boolean")
+            .Op("ldc.i4.0")
+            .Op("ceq")
+            .Store(9)
+            .Load(9, "System.Boolean")
+            .Branch("brfalse.s", 7)
+            .Call(TipRegion)
+            .Op("ret")             // 7
+            .Only();
+
+        Assert.Equal(GateVerdict.Eligible, site.Verdict);
+    }
+
+    [Fact]
+    public void ConditionTempReadAgainLater_IsNotAConditional()
+    {
+        // The forced value would leak into the second read.
+        GateSiteResult site = new Body()
+            .Call(IsOver, "System.Boolean")
+            .Store(9)
+            .Load(9, "System.Boolean")
+            .Branch("brfalse.s", 5)
+            .Call(TipRegion)
+            .Load(9, "System.Boolean") // 5
+            .Op("ret")
+            .Only();
+
+        Assert.Equal(GateVerdict.NotAConditional, site.Verdict);
+        Assert.Equal("stloc.s", site.Reason);
+    }
+
+    [Fact]
+    public void ConditionTempAddressTaken_IsNotAConditional()
+    {
+        GateSiteResult site = new Body()
+            .Call(IsOver, "System.Boolean")
+            .Store(9)
+            .Load(9, "System.Boolean")
+            .Branch("brfalse.s", 5)
+            .Call(TipRegion)
+            .Op("ldloca.s", null, null, 9) // 5
+            .Op("ret")
+            .Only();
+
+        Assert.Equal(GateVerdict.NotAConditional, site.Verdict);
+    }
+
+    [Fact]
+    public void JumpLandingOnTheConditionTempRead_IsNotAConditional()
+    {
+        // Another path reaches the read, so it could see the forced value stored earlier.
+        GateSiteResult site = new Body()
+            .Call(IsOver, "System.Boolean")
+            .Store(9)
+            .Load(9, "System.Boolean") // 2
+            .Branch("brfalse.s", 5)
+            .Call(TipRegion)
+            .Branch("br.s", 2)     // 5
+            .Only();
+
+        Assert.Equal(GateVerdict.NotAConditional, site.Verdict);
+    }
+
+    [Fact]
+    public void BackwardJumpAfterTheCall_IsNotAConditional()
+    {
+        GateSiteResult site = new Body()
+            .Store(9)              // 0
+            .Load(9, "System.Boolean")
+            .Branch("brfalse.s", 5)
+            .Call(IsOver, "System.Boolean") // 3
+            .Branch("br.s", 0)
+            .Call(TipRegion)       // 5
+            .Op("ret")
+            .Only();
+
+        Assert.Equal(GateVerdict.NotAConditional, site.Verdict);
+        Assert.Equal("br.s", site.Reason);
+    }
+
+    [Fact]
     public void ResultStoredInALocal_IsNotAConditional()
     {
         // bool flag = Mouse.IsOver(rect);
