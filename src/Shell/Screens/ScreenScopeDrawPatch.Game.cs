@@ -144,7 +144,7 @@ namespace RimWorldAccess.Shell
                 if (IsLayoutPass())
                 {
                     ScreenScope layoutScope = For(__instance);
-                    if (layoutScope != null && layoutScope.WantsWidgetCapture && TooltipCapture.BeginHarvestPass())
+                    if (layoutScope != null && layoutScope.WantsWidgetCapture && TooltipCapture.BeginHarvestPass(__instance))
                     {
                         harvestOpenWindow = __instance;
                     }

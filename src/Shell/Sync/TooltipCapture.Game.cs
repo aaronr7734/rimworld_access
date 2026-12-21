@@ -61,7 +61,8 @@ namespace RimWorldAccess.Shell
         // pointer. One bounded LAYOUT pass per navigation forces every certified site to register, so
         // the cost is one frame's string building per cursor move; Layout paints nothing, so a forced
         // branch that also draws is visually inert. Same nest-safe, self-healing bracket as above.
-        private static bool harvestRequested;
+        // Another window drawing first must not consume the request and clear the index.
+        private static Window harvestOwner;
         private static bool harvestPass;
         private static int harvestDepth;
         private static int harvestFrame;
@@ -197,30 +198,34 @@ namespace RimWorldAccess.Shell
         }
 
         /// <summary>
-        /// Requests one gated Layout harvest after a content rebuild or cursor move. Bounded to a
-        /// single pass, so a certified branch's string building costs one frame per navigation.
+        /// Requests one gated Layout harvest of <paramref name="owner"/> after a content rebuild or
+        /// cursor move. Bounded to a single pass, so a certified branch's string building costs one
+        /// frame per navigation.
         /// </summary>
-        public static void RequestHarvest()
+        public static void RequestHarvest(Window owner)
         {
-            harvestRequested = true;
+            if (owner != null)
+            {
+                harvestOwner = owner;
+            }
         }
 
         /// <summary>
-        /// Opened by ScreenScopeDrawPatch on the LAYOUT pass only; returns whether the caller owes an
-        /// <see cref="EndHarvestPass"/>. Clears the harvest index on the outermost bracket only, not
-        /// every Layout pass — results must survive until the next harvest for the Repaint-pass
+        /// Opened by the window draw patches on the LAYOUT pass only; returns whether the caller owes
+        /// an <see cref="EndHarvestPass"/>. Clears the harvest index on the outermost bracket only,
+        /// not every Layout pass — results must survive until the next harvest for the Repaint-pass
         /// resolution to read them.
         /// </summary>
-        public static bool BeginHarvestPass()
+        public static bool BeginHarvestPass(Window window)
         {
             HealLeakedHarvestPass();
-            if (!harvestRequested && harvestDepth == 0)
+            if (harvestDepth == 0 && (harvestOwner == null || !ReferenceEquals(harvestOwner, window)))
             {
                 return false;
             }
             if (harvestDepth == 0)
             {
-                harvestRequested = false;
+                harvestOwner = null;
                 harvestIndex.Clear();
             }
             harvestDepth++;

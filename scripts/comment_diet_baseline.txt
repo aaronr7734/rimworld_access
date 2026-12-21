@@ -985,7 +985,7 @@
 114	src/Shell/Screens/GeneDialogScopeBase.Game.cs
 74	src/Shell/Screens/GeneInspectionScope.Game.cs
 108	src/Shell/Screens/GenericPawnTableScope.Game.cs
-37	src/Shell/Screens/GenericWindowDrawPatch.Game.cs
+38	src/Shell/Screens/GenericWindowDrawPatch.Game.cs
 186	src/Shell/Screens/GenericWindowScope.Actions.Game.cs
 151	src/Shell/Screens/GenericWindowScope.Announce.Game.cs
 274	src/Shell/Screens/GenericWindowScope.Game.cs
@@ -1175,7 +1175,7 @@
 49	src/Shell/Sync/StylingGridDrawPatch.Game.cs
 18	src/Shell/Sync/TextFieldCapture.Game.cs
 60	src/Shell/Sync/ThingFilterTreeSync.Game.cs
-134	src/Shell/Sync/TooltipCapture.Game.cs
+136	src/Shell/Sync/TooltipCapture.Game.cs
 97	src/Shell/Sync/TooltipGateAnalysis.cs
 10	src/Shell/Sync/TooltipGateCoverage.cs
 35	src/Shell/Sync/TooltipGateInstaller.Game.cs

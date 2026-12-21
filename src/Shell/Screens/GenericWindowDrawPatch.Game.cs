@@ -32,6 +32,8 @@ namespace RimWorldAccess.Shell
         // longer tell Postfix it owes this pass a close.
         private static Window openWindow;
 
+        private static Window harvestOpenWindow;
+
         static MethodBase TargetMethod()
         {
             return AccessTools.Method(typeof(Window), "InnerWindowOnGUI", new Type[] { typeof(int) });
@@ -62,6 +64,11 @@ namespace RimWorldAccess.Shell
             {
                 if (IsLayoutPass())
                 {
+                    // The tooltip harvest runs on Layout only, as in ScreenScopeDrawPatch.
+                    if (GenericWindowScope.For(__instance) != null && TooltipCapture.BeginHarvestPass(__instance))
+                    {
+                        harvestOpenWindow = __instance;
+                    }
                     return;
                 }
                 GenericWindowScope scope = GenericWindowScope.For(__instance);
@@ -88,6 +95,11 @@ namespace RimWorldAccess.Shell
             {
                 if (IsLayoutPass())
                 {
+                    if (ReferenceEquals(harvestOpenWindow, __instance))
+                    {
+                        harvestOpenWindow = null;
+                        TooltipCapture.EndHarvestPass();
+                    }
                     return;
                 }
                 if (!ReferenceEquals(openWindow, __instance))
@@ -100,7 +112,7 @@ namespace RimWorldAccess.Shell
                 {
                     // Before OnGuiPass, which closes the capture pass: a generic
                     // window's bracket lives here, not in ScreenScopeDrawPatch
-                    // (GenericWindowScope is not a ScreenScope), so this is the
+                    // (GenericWindowScope does not opt into it), so this is the
                     // one place hover can read its stream.
                     HoverSpeech.EvaluateWidgetPass(detachedTips: false);
                     scope.OnGuiPass();

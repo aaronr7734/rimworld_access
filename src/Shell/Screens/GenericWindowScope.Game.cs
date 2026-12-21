@@ -557,6 +557,8 @@ namespace RimWorldAccess.Shell
             base.OnPush();
             byWindow[window] = this;
             TooltipCapture.Arm();
+            // Harvested on the Layout ahead of the first pass, in time for the deferred entry read.
+            TooltipCapture.RequestHarvest(window);
             announceTitleNext = true;
             sectionPrefix.Reset();
         }

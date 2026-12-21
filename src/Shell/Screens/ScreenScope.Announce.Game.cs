@@ -83,7 +83,7 @@ namespace RimWorldAccess.Shell
             // The single choke point every landing funnels through, and so the one place the
             // caller-gated tooltip harvest is asked for. Its results land on the next Layout pass
             // and survive the one after, so the tips are indexed by the next read.
-            TooltipCapture.RequestHarvest();
+            TooltipCapture.RequestHarvest(OwnedWindow);
             string text = ComposeCurrentText(axis);
             if (text != null)
                 TolkHelper.SpeakData(text);
