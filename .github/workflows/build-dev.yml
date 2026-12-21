@@ -42,21 +42,22 @@ jobs:
           mkdir -p native
           base="https://github.com/ethindp/prism/releases/download/${PRISM_VERSION}"
 
+          # The Windows runner's Git Bash no longer ships unzip; 7-Zip is preinstalled.
           # Download Windows x64
           curl -sL "${base}/prism-windows-x64.zip" -o prism-win.zip
-          unzip -o prism-win.zip -d prism-win-tmp
+          7z x -y -o"prism-win-tmp" prism-win.zip > /dev/null
           cp prism-win-tmp/dynamic/release/bin/prism.dll native/prism.dll
           rm -rf prism-win.zip prism-win-tmp
 
           # Download macOS universal
           curl -sL "${base}/prism-macos-universal.zip" -o prism-mac.zip
-          unzip -o prism-mac.zip -d prism-mac-tmp
+          7z x -y -o"prism-mac-tmp" prism-mac.zip > /dev/null
           cp prism-mac-tmp/dynamic/release/lib/libprism.dylib native/libprism.dylib
           rm -rf prism-mac.zip prism-mac-tmp
 
           # Download Linux x64
           curl -sL "${base}/prism-linux-x64.zip" -o prism-linux.zip
-          unzip -o prism-linux.zip -d prism-linux-tmp
+          7z x -y -o"prism-linux-tmp" prism-linux.zip > /dev/null
           cp prism-linux-tmp/dynamic/release/lib/libprism.so native/libprism.so
           rm -rf prism-linux.zip prism-linux-tmp
 
