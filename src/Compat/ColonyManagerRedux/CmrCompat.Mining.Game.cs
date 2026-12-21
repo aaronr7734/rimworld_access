@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using RimWorld;
 using Verse;
 
 namespace RimWorldAccess
@@ -86,16 +87,18 @@ namespace RimWorldAccess
             private static readonly MethodInfo getBuildingTooltipMethod;
 
             private static readonly MethodInfo targetLabelGetter;
-            private static readonly MethodInfo currentCountMethod;
 
             private static readonly MethodInfo chunksCachedValueGetter;
             private static readonly MethodInfo designatedCachedValueGetter;
             private static readonly MethodInfo cacheUpdateMethod;
             private static readonly MethodInfo cacheForceUpdateMethod;
             private static readonly MethodInfo cacheValueGetter;
+            private static readonly MethodInfo cacheIsFailedGetter;
 
             private static readonly object filterToAllowedSync;
 
+            private static readonly FieldInfo mineralSearchField;
+            private static readonly FieldInfo buildingSearchField;
             private static readonly bool ready;
 
             static Mining()
@@ -104,6 +107,8 @@ namespace RimWorldAccess
 
                 Type jobType = surface.Type("ColonyManagerRedux.Managers.ManagerJob_Mining");
                 tabType = surface.Type("ColonyManagerRedux.Managers.ManagerTab_Mining");
+                mineralSearchField = surface.Field(tabType, "_mineralSearch");
+                buildingSearchField = surface.Field(tabType, "_buildingSearch");
                 Type managerType = surface.Type("ColonyManagerRedux.Manager");
                 Type baseJobType = surface.Type("ColonyManagerRedux.ManagerJob");
                 Type triggerType = surface.Type("ColonyManagerRedux.Trigger_Threshold");
@@ -159,7 +164,6 @@ namespace RimWorldAccess
                 getBuildingTooltipMethod = surface.Method(tabType, "GetBuildingTooltip", new[] { typeof(ThingDef) });
 
                 targetLabelGetter = Getter(surface.Property(triggerType, "TargetLabel"));
-                currentCountMethod = surface.Method(triggerType, "GetCurrentCount", new[] { typeof(bool) });
 
                 chunksCachedValueGetter = Getter(surface.Property(jobType, "ChunksCachedValue"));
                 designatedCachedValueGetter = Getter(surface.Property(jobType, "DesignatedCachedValue"));
@@ -170,6 +174,7 @@ namespace RimWorldAccess
                 cacheUpdateMethod = surface.Method(cacheType, "DoUpdateIfNeeded", new[] { typeof(bool) });
                 cacheForceUpdateMethod = surface.Method(cacheType, "ForceUpdate", new Type[0]);
                 cacheValueGetter = Getter(surface.Property(cacheType, "Value"));
+                cacheIsFailedGetter = Getter(surface.Property(cacheType, "IsFailed"));
 
                 ready = surface.Ready;
             }
@@ -184,6 +189,16 @@ namespace RimWorldAccess
             public static bool HandlesTab(object tab)
             {
                 return ready && tab != null && tabType != null && tabType.IsInstanceOfType(tab);
+            }
+
+            public static QuickSearchWidget MineralSearch(object tab)
+            {
+                return ready ? SearchWidgetIn(mineralSearchField, tab) : null;
+            }
+
+            public static QuickSearchWidget BuildingSearch(object tab)
+            {
+                return ready ? SearchWidgetIn(buildingSearchField, tab) : null;
             }
 
             /// <summary>The manager's ancient-danger rect count for this map, the same count the warning icon gates on (ManagerTab_Mining.cs:373-402).</summary>
@@ -540,43 +555,38 @@ namespace RimWorldAccess
 
             // Threshold.
 
-            public static int CurrentCount(object job)
+            public static string CurrentCount(object job)
             {
-                object trigger = Trigger(job);
-                if (trigger == null || currentCountMethod == null)
-                {
-                    return 0;
-                }
-                object value = Call(currentCountMethod, trigger, new object[] { true }, "CurrentCount");
-                return value is int count ? count : 0;
+                return ready ? Threshold.JobCurrentCountLabel(job) : "";
             }
 
             /// <summary>The map's uncollected chunk yield the threshold summary reads (ManagerTab_Mining.cs:480-481).</summary>
-            public static int ChunkCount(object job)
+            public static string ChunkCount(object job)
             {
                 return CachedCount(chunksCachedValueGetter, job, "ChunkCount");
             }
 
             /// <summary>The job's outstanding designations' expected yield (ManagerTab_Mining.cs:482-483).</summary>
-            public static int DesignatedCount(object job)
+            public static string DesignatedCount(object job)
             {
                 return CachedCount(designatedCachedValueGetter, job, "DesignatedCount");
             }
 
-            private static int CachedCount(MethodInfo accessor, object job, string member)
+            private static string CachedCount(MethodInfo accessor, object job, string member)
             {
                 if (!ready || job == null || accessor == null || cacheUpdateMethod == null)
                 {
-                    return 0;
+                    return "0";
                 }
                 object cache = Call(accessor, job, null, member);
                 if (cache == null)
                 {
-                    return 0;
+                    return "0";
                 }
                 Call(cacheUpdateMethod, cache, new object[] { false }, member);
                 object value = Get(cacheValueGetter, cache, member);
-                return value is int count ? count : 0;
+                return Threshold.CountLabel(value is int count ? count : 0,
+                    Get(cacheIsFailedGetter, cache, member) is bool failed && failed);
             }
 
             /// <summary>The chunk product kind the threshold tooltip's fifth argument names (ManagerTab_Mining.cs:485, 502).</summary>

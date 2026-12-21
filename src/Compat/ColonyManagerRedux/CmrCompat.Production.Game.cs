@@ -94,8 +94,7 @@ namespace RimWorldAccess
             private static readonly FieldInfo linkedProducersField;
             private static readonly FieldInfo allowedIngredientsField;
             private static readonly FieldInfo specificWorkbenchesField;
-            private static readonly FieldInfo storeModeField;
-            private static readonly FieldInfo storeGroupField;
+            private static readonly MethodInfo storeModeLabelGetter;
 
             private static readonly MethodInfo linkedDemandBufferCountGetter;
             private static readonly MethodInfo linkedDemandBufferCountSetter;
@@ -109,13 +108,12 @@ namespace RimWorldAccess
 
             private static readonly MethodInfo targetLabelGetter;
             private static readonly MethodInfo statusTooltipGetter;
-            private static readonly MethodInfo currentCountMethod;
             private static readonly MethodInfo detailsWindowGetter;
 
-            private static readonly FieldInfo availableRecipesField;
-            private static readonly FieldInfo currentTabField;
-            private static readonly MethodInfo tabListGetter;
-            private static readonly MethodInfo tabRecordTabGetter;
+            private static readonly FieldInfo visibleRecipesField;
+            private static readonly FieldInfo recipeSearchField;
+            private static readonly MethodInfo updateVisibleRecipesMethod;
+            private static readonly MethodInfo subTabStripGetter;
             private static readonly MethodInfo makeNewJobMethod;
             private static readonly MethodInfo getSubLabelMethod;
             private static readonly MethodInfo computeRecipeSwapCandidatesMethod;
@@ -145,7 +143,6 @@ namespace RimWorldAccess
                 Type managerTabBaseType = surface.Type("ColonyManagerRedux.ManagerTab");
                 Type managerJobBaseType = surface.Type("ColonyManagerRedux.ManagerJob");
                 Type triggerType = surface.Type("ColonyManagerRedux.Trigger_Threshold");
-                Type tabRecordType = surface.Type("ilyvion.Laboratory.UI.TabRecord");
                 Type resolversType = surface.Type("ColonyManagerRedux.RecipeProductResolvers");
                 Type productionModeType =
                     surface.Type("ColonyManagerRedux.Managers.ManagerJob_Production+ProductionMode");
@@ -184,8 +181,7 @@ namespace RimWorldAccess
                 linkedProducersField = surface.Field(jobType, "LinkedProducers");
                 allowedIngredientsField = surface.Field(jobType, "AllowedIngredients");
                 specificWorkbenchesField = surface.Field(jobType, "SpecificWorkbenches");
-                storeModeField = surface.Field(jobType, "StoreMode");
-                storeGroupField = surface.Field(jobType, "StoreGroup");
+                storeModeLabelGetter = Getter(surface.Property(jobType, "StoreModeLabel"));
 
                 PropertyInfo bufferProperty = surface.Property(jobType, "LinkedDemandBufferCount");
                 linkedDemandBufferCountGetter = Getter(bufferProperty);
@@ -193,7 +189,7 @@ namespace RimWorldAccess
                     "ManagerJob_Production.LinkedDemandBufferCount setter", Setter(bufferProperty));
 
                 allEligibleWorkTablesGetter = Getter(surface.Property(jobType, "AllEligibleWorkTables"));
-                managedBillsGetter = Getter(surface.Property(jobType, "ManagedBills"));
+                managedBillsGetter = Getter(surface.Property(jobType, "LiveManagedBills"));
                 setIngredientAllowedMethod = surface.Method(jobType, "SetIngredientAllowed",
                     new[] { typeof(ThingDef), typeof(bool), typeof(bool) });
                 optionalRecipeIngredientOptionsMethod =
@@ -207,10 +203,11 @@ namespace RimWorldAccess
 
                 targetLabelGetter = Getter(surface.Property(triggerType, "TargetLabel"));
                 statusTooltipGetter = Getter(surface.Property(triggerType, "StatusTooltip"));
-                currentCountMethod = surface.Method(triggerType, "GetCurrentCount", new[] { typeof(bool) });
                 detailsWindowGetter = Getter(surface.Property(triggerType, "DetailsWindow"));
 
-                availableRecipesField = surface.Field(tabType, "_availableRecipes");
+                visibleRecipesField = surface.Field(tabType, "_visibleRecipes");
+                recipeSearchField = surface.Field(tabType, "_quickSearchWidget");
+                updateVisibleRecipesMethod = surface.Method(tabType, "UpdateVisibleRecipes", Type.EmptyTypes);
                 groupByWorkbenchField = surface.Field(tabType, "_groupByWorkbench");
                 collapsedWorkbenchGroupsField = surface.Field(tabType, "_collapsedWorkbenchGroups");
                 workbenchGroupsGetter = Getter(surface.Property(tabType, "WorkbenchGroups"));
@@ -227,9 +224,7 @@ namespace RimWorldAccess
                     addReservedStockOptionsMethod =
                         surface.Method(tabType, "BuildAddJobReservedStockOptions", new[] { jobType });
                 }
-                currentTabField = surface.Field(tabType, "_currentTab");
-                tabListGetter = Getter(surface.Property(tabType, "TabList"));
-                tabRecordTabGetter = Getter(surface.Property(tabRecordType, "Tab"));
+                subTabStripGetter = SubTabStrip.BindStripGetter(surface, tabType);
                 makeNewJobMethod = surface.Method(managerTabBaseType, "MakeNewJob", new[] { typeof(object[]) });
                 if (managerJobBaseType != null)
                 {
@@ -397,15 +392,15 @@ namespace RimWorldAccess
                 }
             }
 
-            /// <summary>Every recipe the Available list offers, already label-sorted by the tab's own Refresh.</summary>
+            /// <summary>The recipes the Available list draws: the tab's label-sorted list through its own search filter.</summary>
             public static List<RecipeDef> AvailableRecipes(object tab)
             {
                 var recipes = new List<RecipeDef>();
-                if (!ready || tab == null || availableRecipesField == null)
+                if (!ready || tab == null || visibleRecipesField == null)
                 {
                     return recipes;
                 }
-                var items = FieldValue(availableRecipesField, tab, "AvailableRecipes") as IEnumerable<RecipeDef>;
+                var items = FieldValue(visibleRecipesField, tab, "AvailableRecipes") as IEnumerable<RecipeDef>;
                 if (items == null)
                 {
                     return recipes;
@@ -419,6 +414,18 @@ namespace RimWorldAccess
                     Fail("AvailableRecipes", ex);
                 }
                 return recipes;
+            }
+
+            /// <summary>The search box above the Available list.</summary>
+            public static QuickSearchWidget RecipeSearch(object tab)
+            {
+                return ready ? SearchWidgetIn(recipeSearchField, tab) : null;
+            }
+
+            /// <summary>The search box's own onFilterChange: rebuilds the visible recipes and their workbench groups.</summary>
+            public static void UpdateVisibleRecipes(object tab)
+            {
+                Call(updateVisibleRecipesMethod, tab, new object[0], "UpdateVisibleRecipes");
             }
 
             /// <summary>
@@ -442,38 +449,12 @@ namespace RimWorldAccess
                 return job;
             }
 
-            /// <summary>
-            /// Puts the visible sub-tab where the keyboard cursor is: the write <c>TabDrawer.DrawTabs</c>
-            /// performs on a sub-tab click. MUTATION-C: no setter exists, and the write is purely visual.
-            /// </summary>
+            /// <summary>Puts the visible sub-tab (0 Available, 1 Current) where the keyboard cursor is.</summary>
             public static void ShowSubTab(object tab, int index)
             {
-                if (!ready || tab == null || currentTabField == null || tabListGetter == null
-                    || tabRecordTabGetter == null)
+                if (ready)
                 {
-                    return;
-                }
-                var records = Get(tabListGetter, tab, "ShowSubTab") as IList;
-                if (records == null || index < 0 || index >= records.Count)
-                {
-                    return;
-                }
-                object target = Get(tabRecordTabGetter, records[index], "ShowSubTab");
-                if (target == null)
-                {
-                    return;
-                }
-                try
-                {
-                    if (!ReferenceEquals(currentTabField.GetValue(tab), target))
-                    {
-                        // MUTATION-C: the private store the sub-tab strip writes; see Livestock.ShowSubTab.
-                        currentTabField.SetValue(tab, target);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Fail("ShowSubTab", ex);
+                    SubTabStrip.Show(subTabStripGetter, tab, index);
                 }
             }
 
@@ -575,7 +556,16 @@ namespace RimWorldAccess
                 return Get(statusTooltipGetter, Trigger(job), "StatusTooltip") as string ?? "";
             }
 
-            /// <summary>The mod's own hover text for the threshold status row, composed here so the provider needs no trigger handle.</summary>
+            /// <summary>The label Trigger_Threshold.DrawTriggerConfig draws when handed none, as ConsumeSurplus does.</summary>
+            public static string ThresholdCountLabel(object job)
+            {
+                object trigger = Trigger(job);
+                string targetLabel = Get(targetLabelGetter, trigger, "TargetLabel") as string ?? "";
+                return TranslateMod("ColonyManagerRedux.Thresholds.ThresholdCount",
+                    Threshold.CurrentCountLabel(trigger), targetLabel) + ":";
+            }
+
+            /// <summary>The status row's hover text as ManagerTab_Production.DrawThresholdReadOnly composes it.</summary>
             public static string ThresholdCountTooltip(object job)
             {
                 object trigger = Trigger(job);
@@ -583,19 +573,9 @@ namespace RimWorldAccess
                 {
                     return "";
                 }
-                int current = CurrentCount(trigger);
                 string targetLabel = Get(targetLabelGetter, trigger, "TargetLabel") as string ?? "";
-                return TranslateMod("ColonyManagerRedux.Thresholds.ThresholdCountTooltip", current, targetLabel);
-            }
-
-            private static int CurrentCount(object trigger)
-            {
-                if (!ready || trigger == null || currentCountMethod == null)
-                {
-                    return 0;
-                }
-                object value = Call(currentCountMethod, trigger, new object[] { true }, "GetCurrentCount");
-                return value is int count ? count : 0;
+                return Threshold.WithCountFailureNote(trigger, TranslateMod("ColonyManagerRedux.Thresholds.ThresholdCountTooltip",
+                    Threshold.CurrentCountLabel(trigger), targetLabel));
             }
 
             private static object Trigger(object job)
@@ -878,22 +858,7 @@ namespace RimWorldAccess
             /// <summary>The store-mode button's own label text.</summary>
             public static string StoreModeLabel(object job)
             {
-                var mode = FieldValue(storeModeField, job, "StoreMode") as BillStoreModeDef;
-                if (mode == null)
-                {
-                    return "";
-                }
-                var group = FieldValue(storeGroupField, job, "StoreGroup") as ISlotGroup;
-                string groupLabel = group != null ? SlotGroup.GetGroupLabel(group) : "";
-                try
-                {
-                    return string.Format(CultureInfo.InvariantCulture, mode.LabelCap, groupLabel);
-                }
-                catch (Exception ex)
-                {
-                    Fail("StoreModeLabel", ex);
-                    return mode.LabelCap;
-                }
+                return Get(storeModeLabelGetter, job, "StoreModeLabel") as string ?? "";
             }
 
             /// <summary>MUTATION-C: reproduces the store-mode button's own inline click body (mirrors tab 1249-1252); no gated "open" method exists to invoke instead.</summary>
@@ -962,7 +927,7 @@ namespace RimWorldAccess
                         labels.Add(label);
                     }
                 }
-                return string.Join(", ", labels.ToArray());
+                return labels.ToCommaList();
             }
 
             private static List<RecipeDef> ComputeIngredientSourceCandidates(object tab, ThingDef def)

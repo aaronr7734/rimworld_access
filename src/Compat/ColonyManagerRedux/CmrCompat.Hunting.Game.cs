@@ -63,14 +63,16 @@ namespace RimWorldAccess
             private static readonly MethodInfo designationsCacheMethod;
             private static readonly MethodInfo cacheUpdateMethod;
             private static readonly MethodInfo cacheValueGetter;
+            private static readonly MethodInfo cacheIsFailedGetter;
 
             private static readonly MethodInfo targetLabelGetter;
-            private static readonly MethodInfo currentCountMethod;
             private static readonly MethodInfo thresholdFilterGetter;
 
             private static readonly object meatTargetResource;
             private static readonly object filterToAllowedSync;
 
+            private static readonly FieldInfo animalSearchField;
+            private static readonly MethodInfo lacksTargetResourceMethod;
             private static readonly bool ready;
 
             static Hunting()
@@ -79,6 +81,7 @@ namespace RimWorldAccess
 
                 Type jobType = surface.Type("ColonyManagerRedux.Managers.ManagerJob_Hunting");
                 tabType = surface.Type("ColonyManagerRedux.Managers.ManagerTab_Hunting");
+                animalSearchField = surface.Field(tabType, "_animalSearch");
                 Type triggerType = surface.Type("ColonyManagerRedux.Trigger_Threshold");
 
                 PropertyInfo targetResourceProperty = surface.Property(jobType, "TargetResource");
@@ -115,6 +118,8 @@ namespace RimWorldAccess
                 {
                     animalTooltipMethod = surface.Method(tabType, "GetAnimalKindTooltip",
                         new[] { typeof(PawnKindDef), targetResourceType });
+                    lacksTargetResourceMethod = surface.Method(tabType, "LacksTargetResource",
+                        new[] { typeof(PawnKindDef), targetResourceType });
                 }
 
                 allowAllHumanLikeMeatGetter = Getter(surface.Property(jobType, "AllowAllHumanLikeMeat"));
@@ -133,9 +138,9 @@ namespace RimWorldAccess
                 Type cacheType = corpsesCacheMethod != null ? corpsesCacheMethod.ReturnType : null;
                 cacheUpdateMethod = surface.Method(cacheType, "DoUpdateIfNeeded", new[] { typeof(bool) });
                 cacheValueGetter = Getter(surface.Property(cacheType, "Value"));
+                cacheIsFailedGetter = Getter(surface.Property(cacheType, "IsFailed"));
 
                 targetLabelGetter = Getter(surface.Property(triggerType, "TargetLabel"));
-                currentCountMethod = surface.Method(triggerType, "GetCurrentCount", new[] { typeof(bool) });
                 thresholdFilterGetter = Getter(surface.Property(triggerType, "ThresholdFilter"));
 
                 ready = surface.Ready;
@@ -151,6 +156,11 @@ namespace RimWorldAccess
             public static bool HandlesTab(object tab)
             {
                 return ready && tab != null && tabType != null && tabType.IsInstanceOfType(tab);
+            }
+
+            public static QuickSearchWidget AnimalSearch(object tab)
+            {
+                return ready ? SearchWidgetIn(animalSearchField, tab) : null;
             }
 
             /// <summary>The enum's own values, in declaration order — the order the mod's radio pair draws in.</summary>
@@ -191,43 +201,38 @@ namespace RimWorldAccess
                 SetProperty(targetResourceSetter, job, value, "SetTargetResource");
             }
 
-            public static int CurrentCount(object job)
+            public static string CurrentCount(object job)
             {
-                object trigger = Trigger(job);
-                if (trigger == null || currentCountMethod == null)
-                {
-                    return 0;
-                }
-                object value = Call(currentCountMethod, trigger, new object[] { true }, "CurrentCount");
-                return value is int count ? count : 0;
+                return ready ? Threshold.JobCurrentCountLabel(job) : "";
             }
 
             /// <summary>Expected yield from butchering corpses: kick the multi-tick cache if it is due, then take the value it last finished.</summary>
-            public static int YieldInCorpses(object job)
+            public static string YieldInCorpses(object job)
             {
                 return CachedYield(corpsesCacheMethod, job, "YieldInCorpses");
             }
 
             /// <summary>The job's expected yield from its outstanding hunt designations.</summary>
-            public static int YieldInDesignations(object job)
+            public static string YieldInDesignations(object job)
             {
                 return CachedYield(designationsCacheMethod, job, "YieldInDesignations");
             }
 
-            private static int CachedYield(MethodInfo accessor, object job, string member)
+            private static string CachedYield(MethodInfo accessor, object job, string member)
             {
                 if (!ready || job == null || accessor == null || cacheUpdateMethod == null)
                 {
-                    return 0;
+                    return "0";
                 }
                 object cache = Call(accessor, job, null, member);
                 if (cache == null)
                 {
-                    return 0;
+                    return "0";
                 }
                 Call(cacheUpdateMethod, cache, new object[] { false }, member);
                 object value = Get(cacheValueGetter, cache, member);
-                return value is int count ? count : 0;
+                return Threshold.CountLabel(value is int count ? count : 0,
+                    Get(cacheIsFailedGetter, cache, member) is bool failed && failed);
             }
 
             /// <summary>The trigger's own operator-and-count label ("&lt; 500"), verbatim.</summary>
@@ -448,6 +453,14 @@ namespace RimWorldAccess
             }
 
             /// <summary>The mod's own hover text for an animal row: description, yields for the job's target resource, aggressiveness.</summary>
+            public static bool LacksTargetResource(object job, PawnKindDef animal) // the row's crossed-out resource icon
+            {
+                object resource = TargetResource(job);
+                return animal != null && resource != null
+                    && Call(lacksTargetResourceMethod, null, new[] { animal, resource }, "LacksTargetResource") is bool lacks
+                    && lacks;
+            }
+
             public static string AnimalTooltip(object job, PawnKindDef animal)
             {
                 if (animal == null || animalTooltipMethod == null)

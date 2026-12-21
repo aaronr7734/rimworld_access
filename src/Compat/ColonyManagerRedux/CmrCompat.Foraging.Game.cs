@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using RimWorld;
 using Verse;
 
 namespace RimWorldAccess
@@ -61,12 +62,13 @@ namespace RimWorldAccess
             private static readonly MethodInfo cachedDesignatedCountGetter;
             private static readonly MethodInfo cacheUpdateMethod;
             private static readonly MethodInfo cacheValueGetter;
+            private static readonly MethodInfo cacheIsFailedGetter;
 
             private static readonly MethodInfo targetLabelGetter;
-            private static readonly MethodInfo currentCountMethod;
 
             private static readonly object filterToAllowedSync;
 
+            private static readonly FieldInfo plantSearchField;
             private static readonly bool ready;
 
             static Foraging()
@@ -75,6 +77,7 @@ namespace RimWorldAccess
 
                 Type jobType = surface.Type("ColonyManagerRedux.Managers.ManagerJob_Foraging");
                 tabType = surface.Type("ColonyManagerRedux.Managers.ManagerTab_Foraging");
+                plantSearchField = surface.Field(tabType, "_plantSearch");
                 Type triggerType = surface.Type("ColonyManagerRedux.Trigger_Threshold");
 
                 triggerGetter = Getter(surface.Property(jobType, "TriggerThreshold"));
@@ -103,9 +106,9 @@ namespace RimWorldAccess
                 Type cacheType = cachedDesignatedCountGetter != null ? cachedDesignatedCountGetter.ReturnType : null;
                 cacheUpdateMethod = surface.Method(cacheType, "DoUpdateIfNeeded", new[] { typeof(bool) });
                 cacheValueGetter = Getter(surface.Property(cacheType, "Value"));
+                cacheIsFailedGetter = Getter(surface.Property(cacheType, "IsFailed"));
 
                 targetLabelGetter = Getter(surface.Property(triggerType, "TargetLabel"));
-                currentCountMethod = surface.Method(triggerType, "GetCurrentCount", new[] { typeof(bool) });
 
                 ready = surface.Ready;
             }
@@ -122,34 +125,34 @@ namespace RimWorldAccess
                 return ready && tab != null && tabType != null && tabType.IsInstanceOfType(tab);
             }
 
+            public static QuickSearchWidget PlantSearch(object tab)
+            {
+                return ready ? SearchWidgetIn(plantSearchField, tab) : null;
+            }
+
             // Threshold.
 
-            public static int CurrentCount(object job)
+            public static string CurrentCount(object job)
             {
-                object trigger = Trigger(job);
-                if (trigger == null || currentCountMethod == null)
-                {
-                    return 0;
-                }
-                object value = Call(currentCountMethod, trigger, new object[] { true }, "CurrentCount");
-                return value is int count ? count : 0;
+                return ready ? Threshold.JobCurrentCountLabel(job) : "";
             }
 
             /// <summary>The job's outstanding designated yield as the threshold section reads it: kick the multi-tick cache if due, then take its last finished value (:257-258).</summary>
-            public static int DesignatedCount(object job)
+            public static string DesignatedCount(object job)
             {
                 if (!ready || job == null || cachedDesignatedCountGetter == null || cacheUpdateMethod == null)
                 {
-                    return 0;
+                    return "0";
                 }
                 object cache = Get(cachedDesignatedCountGetter, job, "DesignatedCount");
                 if (cache == null)
                 {
-                    return 0;
+                    return "0";
                 }
                 Call(cacheUpdateMethod, cache, new object[] { false }, "DesignatedCount");
                 object value = Get(cacheValueGetter, cache, "DesignatedCount");
-                return value is int count ? count : 0;
+                return Threshold.CountLabel(value is int count ? count : 0,
+                    Get(cacheIsFailedGetter, cache, "DesignatedCount") is bool failed && failed);
             }
 
             /// <summary>The trigger's own operator-and-count label ("&lt; 500"), verbatim.</summary>

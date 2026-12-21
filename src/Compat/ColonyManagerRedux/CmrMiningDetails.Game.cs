@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using RimWorld;
 using UnityEngine;
 using Verse;
 using static RimWorldAccess.Shell.CompatText;
@@ -37,10 +38,10 @@ namespace RimWorldAccess.Shell
                 return regions;
             }
             regions.Add(BuildOptions(job));
-            regions.Add(BuildMinerals(job));
+            regions.Add(BuildMinerals(tab, job));
             if (CmrCompat.Mining.DeconstructBuildings(job))
             {
-                regions.Add(BuildBuildings(job));
+                regions.Add(BuildBuildings(tab, job));
             }
             return regions;
         }
@@ -76,8 +77,7 @@ namespace RimWorldAccess.Shell
                 () => CmrCompat.Mining.OpenThresholdDetails(job),
                 () => CmrCompat.Mining.TargetLabel(job),
                 () => CmrCompat.Mining.SyncFilterAndAllowed(job),
-                value => CmrCompat.Mining.SetSyncFilterAndAllowed(job, value),
-                reachBeforePath: true);
+                value => CmrCompat.Mining.SetSyncFilterAndAllowed(job, value));
         }
 
         /// <summary>
@@ -265,7 +265,7 @@ namespace RimWorldAccess.Shell
         // Minerals: the middle column.
         // ------------------------------------------------------------------
 
-        private static CmrDetailRegion BuildMinerals(object job)
+        private static CmrDetailRegion BuildMinerals(object tab, object job)
         {
             var region = new CmrDetailRegion(ModText("ColonyManagerRedux.Mining.AllowedMinerals"));
             List<ThingDef> all = CmrCompat.Mining.AllMinerals(job);
@@ -281,9 +281,16 @@ namespace RimWorldAccess.Shell
                 () => CmrCompat.Mining.MineralsLockedToMap(job),
                 value => CmrCompat.Mining.SetMineralsLockedToMap(job, value));
 
+            region.Rows.Add(CmrTabRows.SearchRow("RimWorldAccess.Cmr.Mining.SearchMinerals",
+                () => CmrCompat.Mining.MineralSearch(tab)));
+            QuickSearchWidget search = CmrCompat.Mining.MineralSearch(tab);
             foreach (ThingDef mineral in all)
             {
                 ThingDef def = mineral;
+                if (!CmrTabRows.PassesSearch(search, def.LabelCap))
+                {
+                    continue;
+                }
                 region.Rows.Add(new CmrDetailRow
                 {
                     Label = def.LabelCap,
@@ -305,7 +312,7 @@ namespace RimWorldAccess.Shell
         // ------------------------------------------------------------------
 
         /// <summary>This column draws no refresh icon of its own (ManagerTab_Mining.cs:703-741): the Minerals column's refresh already covers both lists.</summary>
-        private static CmrDetailRegion BuildBuildings(object job)
+        private static CmrDetailRegion BuildBuildings(object tab, object job)
         {
             var region = new CmrDetailRegion(ModText("ColonyManagerRedux.Mining.AllowedBuildings"));
             List<ThingDef> all = CmrCompat.Mining.AllDeconstructibleBuildings(job);
@@ -324,9 +331,16 @@ namespace RimWorldAccess.Shell
                 () => CmrCompat.Mining.BuildingsLockedToMap(job),
                 value => CmrCompat.Mining.SetBuildingsLockedToMap(job, value)));
 
+            region.Rows.Add(CmrTabRows.SearchRow("RimWorldAccess.Cmr.Mining.SearchBuildings",
+                () => CmrCompat.Mining.BuildingSearch(tab)));
+            QuickSearchWidget search = CmrCompat.Mining.BuildingSearch(tab);
             foreach (ThingDef building in all)
             {
                 ThingDef def = building;
+                if (!CmrTabRows.PassesSearch(search, def.LabelCap))
+                {
+                    continue;
+                }
                 region.Rows.Add(new CmrDetailRow
                 {
                     Label = def.LabelCap,

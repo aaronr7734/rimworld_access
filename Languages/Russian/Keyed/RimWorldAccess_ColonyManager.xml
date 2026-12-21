@@ -102,6 +102,34 @@
   <RimWorldAccess.Cmr.Mining.LockMineralsToMap>Ограничить список минералами этой карты</RimWorldAccess.Cmr.Mining.LockMineralsToMap>
   <RimWorldAccess.Cmr.Mining.LockBuildingsToMap>Ограничить список постройками этой карты</RimWorldAccess.Cmr.Mining.LockBuildingsToMap>
 
+  <!-- The unlabelled search boxes the mod draws above its lists. The job-list
+       box sits above every tab's job list; the others filter one tab's own
+       list. "No matches" is spoken with a box whose text matches nothing,
+       which the mod shows by turning the box red. -->
+  <RimWorldAccess.Cmr.SearchJobs>Поиск заданий</RimWorldAccess.Cmr.SearchJobs>
+  <RimWorldAccess.Cmr.Hunting.SearchAnimals>Поиск животных</RimWorldAccess.Cmr.Hunting.SearchAnimals>
+  <RimWorldAccess.Cmr.Forestry.SearchTrees>Поиск деревьев</RimWorldAccess.Cmr.Forestry.SearchTrees>
+  <RimWorldAccess.Cmr.Foraging.SearchPlants>Поиск растений</RimWorldAccess.Cmr.Foraging.SearchPlants>
+  <RimWorldAccess.Cmr.Mining.SearchMinerals>Поиск минералов</RimWorldAccess.Cmr.Mining.SearchMinerals>
+  <RimWorldAccess.Cmr.Mining.SearchBuildings>Поиск построек</RimWorldAccess.Cmr.Mining.SearchBuildings>
+  <RimWorldAccess.Cmr.Production.SearchRecipes>Поиск рецептов</RimWorldAccess.Cmr.Production.SearchRecipes>
+  <RimWorldAccess.Cmr.SearchNoMatches>Нет совпадений</RimWorldAccess.Cmr.SearchNoMatches>
+
+  <!-- The Trading tab. Every entry's rows open with its place in its list, so
+       two entries for the same target stay apart; {0} = its position, {1} = how
+       many entries the list holds. The duplicate and remove icons have no label
+       of their own. In the confirmations, {0} = the entry's or target's label. -->
+  <RimWorldAccess.Cmr.Trading.SearchTargets>Поиск предметов и категорий</RimWorldAccess.Cmr.Trading.SearchTargets>
+  <RimWorldAccess.Cmr.Trading.SellIfMore>Продавать, если больше {0}</RimWorldAccess.Cmr.Trading.SellIfMore>
+  <RimWorldAccess.Cmr.Trading.BuyIfLess>Покупать, если меньше {0}</RimWorldAccess.Cmr.Trading.BuyIfLess>
+  <RimWorldAccess.Cmr.Trading.RangeSummary>{0}: {1}</RimWorldAccess.Cmr.Trading.RangeSummary>
+  <RimWorldAccess.Cmr.Trading.Duplicate>Создать копию записи</RimWorldAccess.Cmr.Trading.Duplicate>
+  <RimWorldAccess.Cmr.Trading.Duplicated>Создана копия записи: {0}.</RimWorldAccess.Cmr.Trading.Duplicated>
+  <RimWorldAccess.Cmr.Trading.Remove>Удалить запись</RimWorldAccess.Cmr.Trading.Remove>
+  <RimWorldAccess.Cmr.Trading.Removed>Запись удалена: {0}.</RimWorldAccess.Cmr.Trading.Removed>
+  <RimWorldAccess.Cmr.Trading.SellEntryAdded>Добавлена запись продажи: {0}.</RimWorldAccess.Cmr.Trading.SellEntryAdded>
+  <RimWorldAccess.Cmr.Trading.BuyEntryAdded>Добавлена запись покупки: {0}.</RimWorldAccess.Cmr.Trading.BuyEntryAdded>
+
   <!-- The Livestock tab. Our wording only: everything the mod names uses the mod's own
        keys. The "{0}" of the first three is the mod's own whole-phrase age and sex label
        ("adult female"), composed by its own AgeAndSexExtensions.GetLabel. -->

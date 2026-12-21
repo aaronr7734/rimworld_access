@@ -92,6 +92,34 @@
   <RimWorldAccess.Cmr.Mining.LockMineralsToMap>将列表限制为此地图上的矿物</RimWorldAccess.Cmr.Mining.LockMineralsToMap>
   <RimWorldAccess.Cmr.Mining.LockBuildingsToMap>将列表限制为此地图上的建筑</RimWorldAccess.Cmr.Mining.LockBuildingsToMap>
 
+  <!-- The unlabelled search boxes the mod draws above its lists. The job-list
+       box sits above every tab's job list; the others filter one tab's own
+       list. "No matches" is spoken with a box whose text matches nothing,
+       which the mod shows by turning the box red. -->
+  <RimWorldAccess.Cmr.SearchJobs>搜索任务</RimWorldAccess.Cmr.SearchJobs>
+  <RimWorldAccess.Cmr.Hunting.SearchAnimals>搜索动物</RimWorldAccess.Cmr.Hunting.SearchAnimals>
+  <RimWorldAccess.Cmr.Forestry.SearchTrees>搜索树木</RimWorldAccess.Cmr.Forestry.SearchTrees>
+  <RimWorldAccess.Cmr.Foraging.SearchPlants>搜索植物</RimWorldAccess.Cmr.Foraging.SearchPlants>
+  <RimWorldAccess.Cmr.Mining.SearchMinerals>搜索矿物</RimWorldAccess.Cmr.Mining.SearchMinerals>
+  <RimWorldAccess.Cmr.Mining.SearchBuildings>搜索建筑</RimWorldAccess.Cmr.Mining.SearchBuildings>
+  <RimWorldAccess.Cmr.Production.SearchRecipes>搜索配方</RimWorldAccess.Cmr.Production.SearchRecipes>
+  <RimWorldAccess.Cmr.SearchNoMatches>无匹配结果</RimWorldAccess.Cmr.SearchNoMatches>
+
+  <!-- The Trading tab. Every entry's rows open with its place in its list, so
+       two entries for the same target stay apart; {0} = its position, {1} = how
+       many entries the list holds. The duplicate and remove icons have no label
+       of their own. In the confirmations, {0} = the entry's or target's label. -->
+  <RimWorldAccess.Cmr.Trading.SearchTargets>搜索物品和类别</RimWorldAccess.Cmr.Trading.SearchTargets>
+  <RimWorldAccess.Cmr.Trading.SellIfMore>多于 {0} 时出售</RimWorldAccess.Cmr.Trading.SellIfMore>
+  <RimWorldAccess.Cmr.Trading.BuyIfLess>少于 {0} 时购买</RimWorldAccess.Cmr.Trading.BuyIfLess>
+  <RimWorldAccess.Cmr.Trading.RangeSummary>{0}: {1}</RimWorldAccess.Cmr.Trading.RangeSummary>
+  <RimWorldAccess.Cmr.Trading.Duplicate>复制条目</RimWorldAccess.Cmr.Trading.Duplicate>
+  <RimWorldAccess.Cmr.Trading.Duplicated>{0} 条目已复制。</RimWorldAccess.Cmr.Trading.Duplicated>
+  <RimWorldAccess.Cmr.Trading.Remove>移除条目</RimWorldAccess.Cmr.Trading.Remove>
+  <RimWorldAccess.Cmr.Trading.Removed>{0} 条目已移除。</RimWorldAccess.Cmr.Trading.Removed>
+  <RimWorldAccess.Cmr.Trading.SellEntryAdded>已为 {0} 添加出售条目。</RimWorldAccess.Cmr.Trading.SellEntryAdded>
+  <RimWorldAccess.Cmr.Trading.BuyEntryAdded>已为 {0} 添加购买条目。</RimWorldAccess.Cmr.Trading.BuyEntryAdded>
+
   <!-- The Livestock tab. Our wording only: everything the mod names uses the mod's own
        keys. The "{0}" of the first three is the mod's own whole-phrase age and sex label
        ("adult female"), composed by its own AgeAndSexExtensions.GetLabel. -->

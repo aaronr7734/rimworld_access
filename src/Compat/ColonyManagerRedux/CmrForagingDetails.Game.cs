@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using RimWorld;
 using Verse;
 using static RimWorldAccess.Shell.CompatText;
 
@@ -11,8 +12,7 @@ namespace RimWorldAccess.Shell
     ///
     /// Options carries the left column: the whole threshold section (summary, count, the two
     /// threshold-scope toggles the trigger itself draws, synchronize, reachability, path-based
-    /// distance -- in that order, the mod's own draw order for this tab, which puts reachability
-    /// before path-based distance where Hunting's own tab draws them the other way round), the
+    /// distance, the mod's own draw order), the
     /// foraging-area strip with its invert toggle, and the "only fully matured plants" toggle. Plants
     /// carries the right column: the group shortcuts, the refresh and padlock icons, and one row per
     /// plant.
@@ -36,7 +36,7 @@ namespace RimWorldAccess.Shell
                 return regions;
             }
             regions.Add(BuildOptions(job));
-            regions.Add(BuildPlants(job));
+            regions.Add(BuildPlants(tab, job));
             return regions;
         }
 
@@ -55,8 +55,6 @@ namespace RimWorldAccess.Shell
 
         private static void AddThreshold(CmrDetailRegion region, object job)
         {
-            // Reachability then path-based distance -- this tab's own draw order
-            // (ManagerTab_Foraging.cs:288-296), the reverse of Hunting's.
             CmrTabRows.AddThresholdRows(region, job, "Foraging",
                 "RimWorldAccess.Cmr.Threshold.TargetCountRow",
                 () => ThresholdText(job, "ColonyManagerRedux.Foraging.TargetCount"),
@@ -64,8 +62,7 @@ namespace RimWorldAccess.Shell
                 () => CmrCompat.Foraging.OpenThresholdDetails(job),
                 () => CmrCompat.Foraging.TargetLabel(job),
                 () => CmrCompat.Foraging.SyncFilterAndAllowed(job),
-                value => CmrCompat.Foraging.SetSyncFilterAndAllowed(job, value),
-                reachBeforePath: true);
+                value => CmrCompat.Foraging.SetSyncFilterAndAllowed(job, value));
         }
 
         /// <summary>
@@ -99,7 +96,7 @@ namespace RimWorldAccess.Shell
         // Plants: the right column.
         // ------------------------------------------------------------------
 
-        private static CmrDetailRegion BuildPlants(object job)
+        private static CmrDetailRegion BuildPlants(object tab, object job)
         {
             var region = new CmrDetailRegion(ModText("ColonyManagerRedux.Foraging.Plants"));
             List<ThingDef> all = CmrCompat.Foraging.AllPlants(job);
@@ -115,9 +112,16 @@ namespace RimWorldAccess.Shell
                 () => CmrCompat.Foraging.PlantsLockedToMap(job),
                 value => CmrCompat.Foraging.SetPlantsLockedToMap(job, value));
 
+            region.Rows.Add(CmrTabRows.SearchRow("RimWorldAccess.Cmr.Foraging.SearchPlants",
+                () => CmrCompat.Foraging.PlantSearch(tab)));
+            QuickSearchWidget search = CmrCompat.Foraging.PlantSearch(tab);
             foreach (ThingDef plant in all)
             {
                 ThingDef def = plant;
+                if (!CmrTabRows.PassesSearch(search, def.LabelCap))
+                {
+                    continue;
+                }
                 region.Rows.Add(new CmrDetailRow
                 {
                     Label = def.LabelCap,

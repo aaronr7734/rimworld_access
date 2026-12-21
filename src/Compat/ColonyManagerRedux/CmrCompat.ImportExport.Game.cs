@@ -160,7 +160,7 @@ namespace RimWorldAccess
 
             /// <summary>
             /// MUTATION-C: reproduces the delete button's own inline click body statement for
-            /// statement (ManagerTab_ImportExport.cs:387-411): a vanilla confirm dialog whose accept
+            /// statement (ManagerTab_ImportExport.cs:320-338): a vanilla confirm dialog whose accept
             /// action clears the default-template name when this file was the default, deletes the
             /// file, and refreshes the tab's own list. No single vanilla method wraps this sequence.
             /// </summary>
@@ -300,7 +300,7 @@ namespace RimWorldAccess
                 return settings == null ? null : Get(defaultTemplateNameGetter, settings, "DefaultTemplateName") as string;
             }
 
-            /// <summary>The set-default button's own body (ManagerTab_ImportExport.cs:378) -- the property's own setter.</summary>
+            /// <summary>The set-default button's own body: the property's own setter, then the settings write (ManagerTab_ImportExport.cs:306-307).</summary>
             public static void SetDefaultTemplateName(string name)
             {
                 object settings = Get(settingsGetter, null, "SetDefaultTemplateName");
@@ -311,6 +311,7 @@ namespace RimWorldAccess
                 try
                 {
                     defaultTemplateNameSetter.Invoke(settings, new object[] { name });
+                    (settings as ModSettings)?.Write();
                 }
                 catch (Exception ex)
                 {

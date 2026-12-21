@@ -145,7 +145,7 @@ namespace RimWorldAccess.Shell
             region.Rows.Add(new CmrDetailRow
             {
                 Label = label,
-                Tooltip = () => CmrCompat.TabLabel(jobTab)
+                Tooltip = () => CmrCompat.TabLabel(jobTab) + " "
                     + Flatten(ModArgs("ColonyManagerRedux.Common.TabDisabledBecause",
                         CmrCompat.TabDisabledReason(jobTab))),
                 Role = ElementRole.None,
@@ -177,11 +177,11 @@ namespace RimWorldAccess.Shell
             LocalTargetInfo target;
             if (CmrCompat.Logs.TryGetNextTarget(details, out target))
             {
-                // MUTATION-C: mirrors ManagerTab_Logs.cs:131-140 (detail row click: jump-and-select
+                // MUTATION-C: mirrors ManagerTab_Logs.cs:150-159 (detail row click: jump-and-select
                 // the cycling next target, then close the main tab); inline click body with no
                 // callable vanilla method.
                 CameraJumper.TryJumpAndSelect(target.ToGlobalTargetInfo(Find.CurrentMap));
-                Find.MainTabsRoot.EscapeCurrentTab();
+                Find.MainTabsRoot.EscapeCurrentTab(playSound: false);
             }
         }
 

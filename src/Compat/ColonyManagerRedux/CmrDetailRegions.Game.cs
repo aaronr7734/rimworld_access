@@ -53,6 +53,11 @@ namespace RimWorldAccess.Shell
 
         /// <summary>Whether the row can still move in this direction (-1/+1); boundary rows refuse silently.</summary>
         public Func<int, bool> CanReorder;
+        public object Identity; // what a reorder moves or a drill page returns to
+
+        public Func<List<CmrDetailRow>> Drill; // Enter opens these rows as a page; Escape returns here
+        public Func<List<CmrPickerChoice>> ContextMenu; // Right Bracket
+        public CmrPickerChoice Delete; // the Delete key; also listed in ContextMenu
 
         /// <summary>Silently mirrors the visual state the mod applies on hover or selection; never announces.</summary>
         public Action OnSettle;
@@ -95,11 +100,17 @@ namespace RimWorldAccess.Shell
     {
         public readonly string Label;
         public readonly Action Choose;
+        public readonly string Tooltip;
+        public readonly string Confirmation;
 
-        public CmrPickerChoice(string label, Action choose)
+        public Func<object> DrillTo; // the identity of the row whose page opens after the choice
+
+        public CmrPickerChoice(string label, Action choose, string tooltip = null, string confirmation = null)
         {
             Label = label ?? "";
             Choose = choose;
+            Tooltip = tooltip;
+            Confirmation = confirmation;
         }
     }
 
@@ -120,6 +131,7 @@ namespace RimWorldAccess.Shell
     {
         public Func<string> Current;
         public Action<string> Apply;
+        public TextFieldSpec Field; // null: the export file-name rule
     }
 
     /// <summary>
@@ -171,8 +183,8 @@ namespace RimWorldAccess.Shell
         }
 
         /// <summary>
-        /// Opens text entry for a name row, with <see cref="BeginCountEdit"/>'s re-resolve-at-apply
-        /// contract. A name the vanilla filename check rejects never commits.
+        /// Opens text entry for a name or search row, with <see cref="BeginCountEdit"/>'s
+        /// re-resolve-at-apply contract. A file name the vanilla filename check rejects never commits.
         /// </summary>
         public void BeginTextEdit(string label, Func<CmrTextSpec> resolve, Action onChanged,
             Action onExit)
@@ -186,7 +198,7 @@ namespace RimWorldAccess.Shell
             this.resolve = null;
             this.onChanged = onChanged;
             this.onExit = onExit;
-            session.EnterEdit(spec.Current() ?? "", FilenameSpec, label, ApplyText, Exit,
+            session.EnterEdit(spec.Current() ?? "", spec.Field ?? FilenameSpec, label, ApplyText, Exit,
                 announcePrompt: true);
         }
 
@@ -258,7 +270,7 @@ namespace RimWorldAccess.Shell
                 {
                     startIndex = i;
                 }
-                options.Add(new FloatMenuOption(choice.Label, delegate
+                var option = new FloatMenuOption(choice.Label, delegate
                 {
                     if (choice.Choose != null)
                     {
@@ -268,7 +280,12 @@ namespace RimWorldAccess.Shell
                     {
                         onChosen();
                     }
-                }));
+                });
+                if (choice.Tooltip != null)
+                {
+                    option.tooltip = new TipSignal(choice.Tooltip);
+                }
+                options.Add(option);
             }
             WindowlessFloatMenuState.Open(options, colonistOrders: false, startIndex: startIndex,
                 announceSelection: false, titleText: title);
@@ -323,6 +340,7 @@ namespace RimWorldAccess.Shell
             new CmrLogsDetails(),
             new CmrImportExportDetails(),
             new CmrPowerDetails(),
+            new CmrTradingDetails(),
         };
 
         // A null job reaches the provider: a tab can carry job-independent regions.

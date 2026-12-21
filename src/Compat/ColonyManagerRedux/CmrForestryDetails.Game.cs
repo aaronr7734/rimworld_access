@@ -40,7 +40,7 @@ namespace RimWorldAccess.Shell
                 return regions;
             }
             regions.Add(BuildOptions(job));
-            regions.Add(BuildTrees(job));
+            regions.Add(BuildTrees(tab, job));
             return regions;
         }
 
@@ -132,11 +132,6 @@ namespace RimWorldAccess.Shell
 
         private static void AddThreshold(CmrDetailRegion region, object job)
         {
-            // Forestry's own draw order swaps the reach/path pair from Hunting's
-            // (ManagerTab_Forestry.cs:319-331 draws reachability before path-based distance;
-            // ManagerTab_Hunting.cs:506-514 draws them the other way around) -- the two toggles'
-            // storage is the shared ManagerJob base fields, so the shared job-base facade serves
-            // every tab alike.
             CmrTabRows.AddThresholdRows(region, job, "Forestry",
                 "RimWorldAccess.Cmr.Threshold.TargetCountRow",
                 () => ThresholdText(job, "ColonyManagerRedux.Forestry.TargetCount"),
@@ -144,8 +139,7 @@ namespace RimWorldAccess.Shell
                 () => CmrCompat.Forestry.OpenThresholdDetails(job),
                 () => CmrCompat.Forestry.TargetLabel(job),
                 () => CmrCompat.Forestry.SyncFilterAndAllowed(job),
-                value => CmrCompat.Forestry.SetSyncFilterAndAllowed(job, value),
-                reachBeforePath: true);
+                value => CmrCompat.Forestry.SetSyncFilterAndAllowed(job, value));
         }
 
         /// <summary>
@@ -185,7 +179,7 @@ namespace RimWorldAccess.Shell
         // Trees: the right column.
         // ------------------------------------------------------------------
 
-        private static CmrDetailRegion BuildTrees(object job)
+        private static CmrDetailRegion BuildTrees(object tab, object job)
         {
             var region = new CmrDetailRegion(ModText("ColonyManagerRedux.Forestry.Trees"));
             List<ThingDef> all = CmrCompat.Forestry.AllPlants(job);
@@ -206,9 +200,16 @@ namespace RimWorldAccess.Shell
                 () => CmrCompat.Forestry.PlantsLockedToMap(job),
                 value => CmrCompat.Forestry.SetPlantsLockedToMap(job, value));
 
+            region.Rows.Add(CmrTabRows.SearchRow("RimWorldAccess.Cmr.Forestry.SearchTrees",
+                () => CmrCompat.Forestry.TreeSearch(tab)));
+            QuickSearchWidget search = CmrCompat.Forestry.TreeSearch(tab);
             foreach (ThingDef tree in all)
             {
                 ThingDef def = tree;
+                if (!CmrTabRows.PassesSearch(search, def.LabelCap))
+                {
+                    continue;
+                }
                 region.Rows.Add(new CmrDetailRow
                 {
                     Label = def.LabelCap,

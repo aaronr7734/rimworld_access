@@ -72,6 +72,10 @@ namespace RimWorldAccess
             /// </summary>
             private static readonly List<OpEntry> ops = new List<OpEntry>();
 
+            private static readonly Type triggerType;
+            private static readonly MethodInfo currentCountLabelGetter;
+            private static readonly MethodInfo withCountFailureNoteMethod;
+            private static readonly MethodInfo countLabelMethod;
             private static readonly bool ready;
 
             static Threshold()
@@ -79,7 +83,7 @@ namespace RimWorldAccess
                 var surface = new ReflectionSurface("CmrCompat.Threshold");
 
                 windowType = surface.Type("ColonyManagerRedux.WindowTriggerThresholdDetails");
-                Type triggerType = surface.Type("ColonyManagerRedux.Trigger_Threshold");
+                triggerType = surface.Type("ColonyManagerRedux.Trigger_Threshold");
                 Type baseJobType = surface.Type("ColonyManagerRedux.ManagerJob");
                 Type baseTriggerType = surface.Type("ColonyManagerRedux.Trigger");
                 Type opsType = surface.Supplied("Trigger_Threshold.Ops",
@@ -128,6 +132,10 @@ namespace RimWorldAccess
                 countAllOnMapSetter = surface.Required("Trigger_Threshold.CountAllOnMap setter",
                     Setter(countAllProperty));
                 detailsWindowGetter = Getter(surface.Property(triggerType, "DetailsWindow"));
+                currentCountLabelGetter = Getter(surface.Property(triggerType, "CurrentCountLabel"));
+                withCountFailureNoteMethod = surface.Method(triggerType, "WithCountFailureNote", new[] { typeof(string) });
+                countLabelMethod = surface.Method(surface.Type("ColonyManagerRedux.Utilities"), "CountLabel",
+                    new[] { typeof(int), typeof(bool) });
 
                 ready = surface.Ready;
             }
@@ -408,6 +416,35 @@ namespace RimWorldAccess
                     // that Enter out of its event stream.
                     LongEventHandler.ExecuteWhenFinished(() => Find.WindowStack.Add(window));
                 }
+            }
+
+            public static string CurrentCountLabel(object trigger)
+            {
+                return Get(currentCountLabelGetter, trigger, "CurrentCountLabel") as string ?? "";
+            }
+
+            public static string JobCurrentCountLabel(object job)
+            {
+                return CurrentCountLabel(CmrCompat.JobTrigger(job));
+            }
+
+            public static string WithCountFailureNote(object trigger, string tooltip)
+            {
+                if (!ready || trigger == null || !triggerType.IsInstanceOfType(trigger))
+                {
+                    return tooltip;
+                }
+                return Call(withCountFailureNoteMethod, trigger, new object[] { tooltip }, "WithCountFailureNote") as string ?? tooltip;
+            }
+
+            public static string JobWithCountFailureNote(object job, string tooltip)
+            {
+                return WithCountFailureNote(CmrCompat.JobTrigger(job), tooltip);
+            }
+
+            public static string CountLabel(int value, bool failed)
+            {
+                return Call(countLabelMethod, null, new object[] { value, failed }, "CountLabel") as string ?? value.ToString();
             }
 
             // Plumbing, gated on this block's own Ready. Getter/Setter/Fail come from the

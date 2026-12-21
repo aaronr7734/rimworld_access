@@ -282,19 +282,9 @@ namespace RimWorldAccess
 
             // ---- Search ----
 
-            public static string SearchText(object tab)
+            public static QuickSearchWidget SearchWidget(object tab)
             {
-                var widget = Field(quickSearchWidgetField, tab, "SearchText") as QuickSearchWidget;
-                return widget == null ? "" : widget.filter.Text;
-            }
-
-            public static void SetSearchText(object tab, string text)
-            {
-                var widget = Field(quickSearchWidgetField, tab, "SetSearchText") as QuickSearchWidget;
-                if (widget != null)
-                {
-                    widget.filter.Text = text ?? ""; // MUTATION-C: mirrors QuickSearchWidget.OnGUI's text write; the widget's only text writer is its IMGUI field
-                }
+                return Field(quickSearchWidgetField, tab, "SearchWidget") as QuickSearchWidget;
             }
 
             // ---- Group actions (ManagerTab_Overview.DrawGroupActions) ----

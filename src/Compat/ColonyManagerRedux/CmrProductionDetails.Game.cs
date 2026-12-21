@@ -14,13 +14,11 @@ namespace RimWorldAccess.Shell
     /// naming the mod's own section headings) once a job is selected.
     ///
     /// Regions, in the mod's own visual order (<c>ManagerTab_Production.DoMainContent</c>): Available
-    /// (one row per offered recipe), Options (Recipe, Mode, Threshold, the conditional LinkedJobs
+    /// (the search box, the group toggle, then one row per offered recipe), Options (Recipe, Mode,
+    /// Threshold, the conditional LinkedJobs
     /// section, WorkbenchScope, JobSettings, then the heading-less Status run), Ingredients (the
     /// sync toggle, the shortcut rows, then one row per ingredient with its supply-link row
     /// immediately after when one applies).
-    ///
-    /// No search row: the mod's own Available list carries a mouse-only <c>QuickSearchWidget</c>; the
-    /// shell's typeahead over the full row list is the keyboard search, so it is not modeled here.
     ///
     /// Every Options/Ingredients row settles the visual pane to sub-tab 1 (Current) as the cursor
     /// crosses it, and every Available row settles it back to sub-tab 0.
@@ -71,6 +69,10 @@ namespace RimWorldAccess.Shell
         private static CmrDetailRegion BuildAvailable(object tab)
         {
             var region = new CmrDetailRegion(ModText("ColonyManagerRedux.Thresholds.Available"));
+            CmrDetailRow search = CmrTabRows.SearchRow("RimWorldAccess.Cmr.Production.SearchRecipes",
+                () => CmrCompat.Production.RecipeSearch(tab), () => CmrCompat.Production.UpdateVisibleRecipes(tab));
+            search.OnSettle = () => CmrCompat.Production.ShowSubTab(tab, 0);
+            region.Rows.Add(search);
             CmrDetailRow groupToggle = CmrTabRows.Toggle(null, "ColonyManagerRedux.Production.GroupByWorkbench",
                 () => CmrCompat.Production.GroupByWorkbench(tab),
                 value => CmrCompat.Production.SetGroupByWorkbench(tab, value));
@@ -251,7 +253,9 @@ namespace RimWorldAccess.Shell
 
             var statusRow = new CmrDetailRow
             {
-                Label = Flatten(CmrCompat.Production.ThresholdStatus(job)),
+                Label = Flatten(consumeSurplus
+                    ? CmrCompat.Production.ThresholdCountLabel(job)
+                    : CmrCompat.Production.ThresholdStatus(job)),
                 // In MaintainStock the mod deliberately ships no threshold-details window
                 // (tab 562-576) yet reuses the same tooltip whose leading paragraph says to
                 // click for one; a row with no Activate must not speak that instruction, so

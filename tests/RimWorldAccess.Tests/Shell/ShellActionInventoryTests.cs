@@ -44,6 +44,7 @@ public class ShellActionInventoryTests
     /// </summary>
     private static readonly string[] KnownModeDependentPairs =
     {
+        "RightBracket: cmrManager.cyclePriorityUp vs cmrManager.contextMenu", // table cells vs a row's menu
         "Ctrl+Shift+End: schedule.areas.paintToAllTowardLast vs schedule.grid.paintToLastPawn",
         "Ctrl+Shift+Home: schedule.areas.paintToAllTowardFirst vs schedule.grid.paintToFirstPawn",
         // Character Editor scope: Space cycles passion on skill rows and trains

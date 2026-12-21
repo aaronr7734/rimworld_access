@@ -621,35 +621,54 @@ namespace RimWorldAccess.Shell
         /// Names the item's NEW neighbors so the user hears where the move landed. Reads
         /// <see cref="DescribeContentItem"/> at the neighbor indices — the same row-identity
         /// accessor <see cref="DescribeCell"/> uses — so it resolves identically for a plain list
-        /// and a table region. Falls back to the bare "Moved." fragment when a neighbor's label is
-        /// missing.
+        /// and a table region; "Moved." when a neighbor's label is missing.
         /// </summary>
         private string ReorderDestinationPhrase(int regionIndex, int newIndex)
         {
             string fallback = "RimWorldAccess.Shell.Screen.Moved".Translate().ToString();
-            int count = ContentItemCount(regionIndex);
-            bool hasAbove = newIndex > 0;
-            bool hasBelow = newIndex < count - 1;
+            int aboveIndex = ReorderPeer(regionIndex, newIndex, -1);
+            int belowIndex = ReorderPeer(regionIndex, newIndex, 1);
+            bool hasAbove = aboveIndex >= 0;
+            bool hasBelow = belowIndex >= 0;
 
             if (hasAbove && hasBelow)
             {
-                string above = NeighborLabel(regionIndex, newIndex - 1);
-                string below = NeighborLabel(regionIndex, newIndex + 1);
+                string above = NeighborLabel(regionIndex, aboveIndex);
+                string below = NeighborLabel(regionIndex, belowIndex);
                 if (string.IsNullOrEmpty(above) || string.IsNullOrEmpty(below))
                     return fallback;
                 return "RimWorldAccess.Shell.Screen.MovedBetween".Translate(above, below).ToString();
             }
             if (!hasAbove)
             {
-                string below = NeighborLabel(regionIndex, newIndex + 1);
+                if (!hasBelow)
+                    return fallback;
+                string below = NeighborLabel(regionIndex, belowIndex);
                 if (string.IsNullOrEmpty(below))
                     return fallback;
                 return "RimWorldAccess.Shell.Screen.MovedToTop".Translate(below).ToString();
             }
-            string above2 = NeighborLabel(regionIndex, newIndex - 1);
+            string above2 = NeighborLabel(regionIndex, aboveIndex);
             if (string.IsNullOrEmpty(above2))
                 return fallback;
             return "RimWorldAccess.Shell.Screen.MovedToBottom".Translate(above2).ToString();
+        }
+
+        private int ReorderPeer(int regionIndex, int index, int step)
+        {
+            int count = ContentItemCount(regionIndex);
+            for (int i = index + step; i >= 0 && i < count; i += step)
+            {
+                if (IsReorderPeer(regionIndex, i))
+                    return i;
+            }
+            return -1;
+        }
+
+        /// <summary>Whether a row is a reorderable item itself rather than a part of one; a list of multi-row items overrides it.</summary>
+        protected virtual bool IsReorderPeer(int regionIndex, int index)
+        {
+            return true;
         }
 
         private string NeighborLabel(int regionIndex, int itemIndex)

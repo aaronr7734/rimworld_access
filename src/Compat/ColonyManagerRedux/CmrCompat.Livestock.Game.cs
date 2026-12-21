@@ -107,12 +107,10 @@ namespace RimWorldAccess
 
             private static readonly FieldInfo availablePawnKindsField;
             private static readonly FieldInfo selectedAvailableField;
-            private static readonly FieldInfo currentTabField;
             private static readonly FieldInfo newCountsField;
             private static readonly FieldInfo tameTableField;
             private static readonly FieldInfo wildTableField;
-            private static readonly MethodInfo tabListGetter;
-            private static readonly MethodInfo tabRecordTabGetter;
+            private static readonly MethodInfo subTabStripGetter;
             private static readonly MethodInfo makeNewJobMethod;
 
             private static readonly MethodInfo getTameMethod;
@@ -150,7 +148,6 @@ namespace RimWorldAccess
                 Type huntingUtilitiesType = surface.Type("ColonyManagerRedux.Managers.Utilities_Hunting");
                 Type ageSexExtensionsType = surface.Type("ColonyManagerRedux.Managers.AgeAndSexExtensions");
                 Type i18nType = surface.Type("ColonyManagerRedux.I18n");
-                Type tabRecordType = surface.Type("ilyvion.Laboratory.UI.TabRecord");
                 cullingStrategyType =
                     surface.Type("ColonyManagerRedux.Managers.ManagerJob_Livestock+LivestockCullingStrategy");
 
@@ -228,12 +225,10 @@ namespace RimWorldAccess
 
                 availablePawnKindsField = surface.Field(tabType, "_availablePawnKinds");
                 selectedAvailableField = surface.Field(tabType, "_selectedAvailable");
-                currentTabField = surface.Field(tabType, "_currentTab");
                 newCountsField = surface.Field(tabType, "_newCounts");
                 tameTableField = surface.Field(tabType, "animalsTameTable");
                 wildTableField = surface.Field(tabType, "animalsWildTable");
-                tabListGetter = Getter(surface.Property(tabType, "TabList"));
-                tabRecordTabGetter = Getter(surface.Property(tabRecordType, "Tab"));
+                subTabStripGetter = SubTabStrip.BindStripGetter(surface, tabType);
                 makeNewJobMethod = surface.Method(managerTabBaseType, "MakeNewJob", new[] { typeof(object[]) });
 
                 // Each Utilities_Livestock member below has a same-named overload taking an AgeAndSex
@@ -453,9 +448,8 @@ namespace RimWorldAccess
             /// Puts the tab's own highlight and sub-tab where the keyboard cursor is, changing no game
             /// state at all.
             ///
-            /// MUTATION-C: writes the two private stores the tab's own row and sub-tab clicks write --
-            /// <c>_selectedAvailable</c> and <c>_currentTab</c> (ManagerTab_Livestock.cs:672-675, 882,
-            /// 283, 298). Both are purely visual, with no setter to invoke.
+            /// MUTATION-C: mirrors ManagerTab_Livestock.DrawAvailableJobList's row click, a write to
+            /// the private <c>_selectedAvailable</c>; purely visual, with no setter to invoke. The sub-tab rides the strip's own ShowAvailable.
             /// </summary>
             public static void MirrorAvailableSelection(object tab, PawnKindDef kind)
             {
@@ -487,37 +481,12 @@ namespace RimWorldAccess
                 CmrCompat.SelectJob(tab, job);
             }
 
-            /// <summary>Flips the visible sub-tab to <c>TabList[index]</c>'s own tab object, the write
-            /// <c>TabDrawer.DrawTabs</c> performs on a sub-tab click. Silent: only ever follows the
-            /// cursor.</summary>
+            /// <summary>Puts the visible sub-tab (0 Available, 1 Current) where the keyboard cursor is. Silent.</summary>
             public static void ShowSubTab(object tab, int index)
             {
-                if (!ready || tab == null || currentTabField == null || tabListGetter == null
-                    || tabRecordTabGetter == null)
+                if (ready)
                 {
-                    return;
-                }
-                var records = Get(tabListGetter, tab, "ShowSubTab") as IList;
-                if (records == null || index < 0 || index >= records.Count)
-                {
-                    return;
-                }
-                object target = Get(tabRecordTabGetter, records[index], "ShowSubTab");
-                if (target == null)
-                {
-                    return;
-                }
-                try
-                {
-                    if (!ReferenceEquals(currentTabField.GetValue(tab), target))
-                    {
-                        // MUTATION-C: the private store the sub-tab strip writes; see MirrorAvailableSelection.
-                        currentTabField.SetValue(tab, target);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Fail("ShowSubTab", ex);
+                    SubTabStrip.Show(subTabStripGetter, tab, index);
                 }
             }
 

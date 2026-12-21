@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using RimWorld;
 using UnityEngine;
 using Verse;
 using static RimWorldAccess.Shell.CompatText;
@@ -197,15 +198,14 @@ namespace RimWorldAccess.Shell
         /// </summary>
         public static string AddThresholdRows(CmrDetailRegion region, object job, string tabKeyPrefix,
             string targetCountRowLabelKey, Func<string> openerLabel, Func<string> openerTooltip,
-            Action openDetails, Func<string> targetLabel, Func<bool> syncGet, Action<bool> syncSet,
-            bool reachBeforePath)
+            Action openDetails, Func<string> targetLabel, Func<bool> syncGet, Action<bool> syncSet)
         {
             string section = ModText("ColonyManagerRedux.Threshold");
 
             region.Rows.Add(new CmrDetailRow
             {
-                Label = openerLabel(),
-                Tooltip = openerTooltip,
+                Label = Flatten(openerLabel()),
+                Tooltip = () => Flatten(CmrCompat.Threshold.JobWithCountFailureNote(job, openerTooltip())),
                 Role = ElementRole.Button,
                 SectionTitle = section,
                 Activate = openDetails,
@@ -240,32 +240,14 @@ namespace RimWorldAccess.Shell
             region.Rows.Add(Toggle(section, "ColonyManagerRedux.SyncFilterAndAllowed", syncGet, syncSet,
                 tipKey: "ColonyManagerRedux." + tabKeyPrefix + ".SyncFilterAndAllowed.Tip"));
 
-            if (reachBeforePath)
-            {
-                AddReachabilityRow(region, section, job);
-                AddPathBasedDistanceRow(region, section, job);
-            }
-            else
-            {
-                AddPathBasedDistanceRow(region, section, job);
-                AddReachabilityRow(region, section, job);
-            }
-
-            return section;
-        }
-
-        private static void AddReachabilityRow(CmrDetailRegion region, string section, object job)
-        {
             region.Rows.Add(Toggle(section, "ColonyManagerRedux.Threshold.CheckReachability",
                 () => CmrCompat.JobBase.ShouldCheckReachable(job),
                 value => CmrCompat.JobBase.SetShouldCheckReachable(job, value)));
-        }
-
-        private static void AddPathBasedDistanceRow(CmrDetailRegion region, string section, object job)
-        {
             region.Rows.Add(Toggle(section, "ColonyManagerRedux.Threshold.PathBasedDistance",
                 () => CmrCompat.JobBase.UsePathBasedDistance(job),
                 value => CmrCompat.JobBase.SetUsePathBasedDistance(job, value)));
+
+            return section;
         }
 
         private static bool CanStepThresholdCount(object job, int direction)
@@ -282,6 +264,51 @@ namespace RimWorldAccess.Shell
             CmrCompat.Threshold.SetJobTargetCount(job, Mathf.RoundToInt(stepped));
         }
 
+        public static CmrDetailRow SearchRow(string labelKey, Func<QuickSearchWidget> widget,
+            Action onFilterChange = null)
+        {
+            QuickSearchWidget initial = widget();
+            return new CmrDetailRow
+            {
+                Label = labelKey.Translate(),
+                Role = ElementRole.TextField,
+                Value = () => SearchText(widget()),
+                Tooltip = () => NoMatches(widget()) ? "RimWorldAccess.Cmr.SearchNoMatches".Translate().ToString() : null,
+                Text = new CmrTextSpec
+                {
+                    Current = () => SearchText(widget()),
+                    Apply = text => SetSearchText(widget(), text, onFilterChange),
+                    Field = new TextFieldSpec(labelKey: null,
+                        maxLength: initial == null ? (int?)null : initial.maxSearchTextLength, minLength: 0),
+                },
+            };
+        }
+
+        public static bool PassesSearch(QuickSearchWidget widget, string label)
+        {
+            return widget == null || !widget.filter.Active || widget.filter.Matches(label);
+        }
+
+        private static string SearchText(QuickSearchWidget widget)
+        {
+            return widget == null ? "" : widget.filter.Text;
+        }
+
+        private static bool NoMatches(QuickSearchWidget widget)
+        {
+            return widget != null && widget.filter.Active && widget.noResultsMatched;
+        }
+
+        private static void SetSearchText(QuickSearchWidget widget, string text, Action onFilterChange)
+        {
+            if (widget == null || widget.filter.Text == (text ?? ""))
+            {
+                return;
+            }
+            widget.filter.Text = text ?? ""; // MUTATION-C: mirrors QuickSearchWidget.OnGUI's text write, then the host's onFilterChange; the widget's only text writer is its IMGUI field
+            onFilterChange?.Invoke();
+        }
+
         // ------------------------------------------------------------------
         // Refresh and padlock: the icon pair a def-list column carries.
         // ------------------------------------------------------------------
@@ -293,6 +320,7 @@ namespace RimWorldAccess.Shell
             region.Rows.Add(new CmrDetailRow
             {
                 Label = refreshLabelKey.Translate(),
+                Tooltip = ModTip("ColonyManagerRedux.Common.RefreshTargets.Tip"),
                 Role = ElementRole.Button,
                 Confirmation = refreshedKey.Translate(),
                 Activate = refresh,
@@ -300,12 +328,15 @@ namespace RimWorldAccess.Shell
             region.Rows.Add(LockRow(lockLabelKey, lockGet, lockSet));
         }
 
-        /// <summary>The padlock: the mod ships no hover text for either icon, so both carry our own name.</summary>
+        /// <summary>The padlock: the icon has no label, so the row carries our own name and the mod's state-dependent hover text (Utilities_TargetList.LockToMapTipKey).</summary>
         public static CmrDetailRow LockRow(string lockLabelKey, Func<bool> lockGet, Action<bool> lockSet)
         {
             return new CmrDetailRow
             {
                 Label = lockLabelKey.Translate(),
+                Tooltip = () => Flatten(ModText(lockGet()
+                    ? "ColonyManagerRedux.Common.TargetsLockedToMap.Tip"
+                    : "ColonyManagerRedux.Common.TargetsUnlocked.Tip")),
                 Role = ElementRole.Checkbox,
                 Check = () => lockGet() ? CheckState.Checked : CheckState.Unchecked,
                 Activate = () => lockSet(!lockGet()),

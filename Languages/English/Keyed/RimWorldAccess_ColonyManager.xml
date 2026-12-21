@@ -89,7 +89,7 @@
   <RimWorldAccess.Cmr.Hunting.RevengeRisk>Revenge risk</RimWorldAccess.Cmr.Hunting.RevengeRisk>
 
   <!-- The Forestry, Foraging and Mining clones of the Hunting rows above: the
-       tooltipless refresh and padlock icons over each tab's own list. Mining's
+       unlabelled refresh and padlock icons over each tab's own list. Mining's
        buildings column has only a padlock, no refresh icon of its own; the
        minerals column's refresh already covers both lists. -->
   <RimWorldAccess.Cmr.Forestry.RefreshTrees>Refresh the tree list</RimWorldAccess.Cmr.Forestry.RefreshTrees>
@@ -104,6 +104,35 @@
   <RimWorldAccess.Cmr.Mining.MineralsRefreshed>Mineral list refreshed.</RimWorldAccess.Cmr.Mining.MineralsRefreshed>
   <RimWorldAccess.Cmr.Mining.LockMineralsToMap>Limit the list to minerals of this map</RimWorldAccess.Cmr.Mining.LockMineralsToMap>
   <RimWorldAccess.Cmr.Mining.LockBuildingsToMap>Limit the list to buildings of this map</RimWorldAccess.Cmr.Mining.LockBuildingsToMap>
+
+  <!-- The unlabelled search boxes the mod draws above its lists. The job-list
+       box sits above every tab's job list; the others filter one tab's own
+       list. "No matches" is spoken with a box whose text matches nothing,
+       which the mod shows by turning the box red. -->
+  <RimWorldAccess.Cmr.SearchJobs>Search jobs</RimWorldAccess.Cmr.SearchJobs>
+  <RimWorldAccess.Cmr.Hunting.SearchAnimals>Search animals</RimWorldAccess.Cmr.Hunting.SearchAnimals>
+  <RimWorldAccess.Cmr.Forestry.SearchTrees>Search trees</RimWorldAccess.Cmr.Forestry.SearchTrees>
+  <RimWorldAccess.Cmr.Foraging.SearchPlants>Search plants</RimWorldAccess.Cmr.Foraging.SearchPlants>
+  <RimWorldAccess.Cmr.Mining.SearchMinerals>Search minerals</RimWorldAccess.Cmr.Mining.SearchMinerals>
+  <RimWorldAccess.Cmr.Mining.SearchBuildings>Search buildings</RimWorldAccess.Cmr.Mining.SearchBuildings>
+  <RimWorldAccess.Cmr.Production.SearchRecipes>Search recipes</RimWorldAccess.Cmr.Production.SearchRecipes>
+  <RimWorldAccess.Cmr.SearchNoMatches>No matches</RimWorldAccess.Cmr.SearchNoMatches>
+
+  <!-- The Trading tab. Every entry's rows open with its place in its list, so
+       two entries for the same target stay apart; {0} = its position, {1} = how
+       many entries the list holds. The duplicate and remove icons have no label
+       of their own. In the confirmations, {0} = the entry's or target's label. -->
+  <RimWorldAccess.Cmr.Trading.SearchTargets>Search things and categories</RimWorldAccess.Cmr.Trading.SearchTargets>
+  <!-- A trade entry's one-line summary; {0} is the entry's amount. -->
+  <RimWorldAccess.Cmr.Trading.SellIfMore>Sell if more than {0}</RimWorldAccess.Cmr.Trading.SellIfMore>
+  <RimWorldAccess.Cmr.Trading.BuyIfLess>Buy if less than {0}</RimWorldAccess.Cmr.Trading.BuyIfLess>
+  <RimWorldAccess.Cmr.Trading.RangeSummary>{0}: {1}</RimWorldAccess.Cmr.Trading.RangeSummary>
+  <RimWorldAccess.Cmr.Trading.Duplicate>Duplicate entry</RimWorldAccess.Cmr.Trading.Duplicate>
+  <RimWorldAccess.Cmr.Trading.Duplicated>{0} entry duplicated.</RimWorldAccess.Cmr.Trading.Duplicated>
+  <RimWorldAccess.Cmr.Trading.Remove>Remove entry</RimWorldAccess.Cmr.Trading.Remove>
+  <RimWorldAccess.Cmr.Trading.Removed>{0} entry removed.</RimWorldAccess.Cmr.Trading.Removed>
+  <RimWorldAccess.Cmr.Trading.SellEntryAdded>Sell entry added for {0}.</RimWorldAccess.Cmr.Trading.SellEntryAdded>
+  <RimWorldAccess.Cmr.Trading.BuyEntryAdded>Buy entry added for {0}.</RimWorldAccess.Cmr.Trading.BuyEntryAdded>
 
   <!-- The Livestock tab. Our wording only: everything the mod names uses the mod's own
        keys. The "{0}" of the first three is the mod's own whole-phrase age and sex label

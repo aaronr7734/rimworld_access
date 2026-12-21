@@ -34,6 +34,9 @@ namespace RimWorldAccess.Shell
         private readonly List<object> tabs = new List<object>();
         private readonly List<object> jobs = new List<object>();
 
+        private static readonly object JobSearchSentinel = new object();
+        private CmrDetailRow jobSearchRow;
+
         private readonly List<CmrOverviewGroup> entryGroups = new List<CmrOverviewGroup>();
         private readonly List<CmrDetailRegion> detailRegions = new List<CmrDetailRegion>();
         private readonly HashSet<string> capturedTwins = new HashSet<string>();
@@ -61,6 +64,9 @@ namespace RimWorldAccess.Shell
             // The unified Alt+I drill-in, claimed only while the focused row names a carded def, so
             // the chord falls through everywhere else on this screen.
             Claim(SharedMenuGrammar.Info, e => OpenRowInfoCard(), when: CurrentRowHasInfoCard);
+            Claim(SharedMenuGrammar.Cancel, e => ExitDrill(), when: () => drill != null);
+            Claim("cmrManager.contextMenu", e => OpenRowContextMenu(), when: () => CurrentDetailRow()?.ContextMenu != null);
+            Claim("cmrManager.delete", e => DeleteCurrentRow(), when: () => CurrentDetailRow()?.Delete != null);
 
             Claim("cmrManager.cyclePriorityDown", e => AdjustCurrentCell(-1), when: () => CurrentCellAdjustable());
             Claim("cmrManager.cyclePriorityUp", e => AdjustCurrentCell(1), when: () => CurrentCellAdjustable());
@@ -99,7 +105,8 @@ namespace RimWorldAccess.Shell
             get
             {
                 object tab = CmrCompat.CurrentTab;
-                return !CmrCompat.ImportExport.HandlesTab(tab) && !CmrCompat.Power.HandlesTab(tab);
+                return !CmrCompat.ImportExport.HandlesTab(tab) && !CmrCompat.Power.HandlesTab(tab)
+                    && !CmrCompat.Trading.HandlesTab(tab);
             }
         }
 
@@ -130,6 +137,10 @@ namespace RimWorldAccess.Shell
 
         private CmrDetailRow DetailRow(int region, int index)
         {
+            if (region == JobsRegion)
+            {
+                return index >= 0 && index < jobs.Count && jobs[index] == JobSearchSentinel ? jobSearchRow : null;
+            }
             CmrDetailRegion detail = DetailRegion(region);
             if (detail == null || index < 0 || index >= detail.Rows.Count)
             {
@@ -158,6 +169,7 @@ namespace RimWorldAccess.Shell
             detailRegions.Clear();
             currentTab = null;
             jobTracker = null;
+            jobSearchRow = null;
 
             object manager = CmrCompat.ManagerFor(Find.CurrentMap);
             if (manager == null)
@@ -178,16 +190,23 @@ namespace RimWorldAccess.Shell
             {
                 return;
             }
+            if (!tabs.Exists(CmrCompat.TabEnabled)) // MainTabWindow_Manager draws only this line then
+            {
+                var none = new CmrDetailRegion("RimWorldAccess.Cmr.JobsRegion".Translate());
+                none.Rows.Add(new CmrDetailRow { Label = CompatText.ModText("ColonyManagerRedux.Common.NoTabsAvailable") });
+                detailRegions.Add(none);
+                return;
+            }
             // Import/Export and Power replace the tab layout wholesale and draw no job list; their
             // providers model everything those tabs do draw.
             if (CmrCompat.OverviewList.HandlesTab(currentTab))
             {
                 AddOverviewEntries();
             }
-            else if (!CmrCompat.ImportExport.HandlesTab(currentTab)
-                && !CmrCompat.Power.HandlesTab(currentTab))
+            else if (DrawsJobList(currentTab))
             {
-                jobs.AddRange(CmrCompat.TabJobs(currentTab));
+                AddJobSearchRow();
+                jobs.AddRange(CmrCompat.TabVisibleJobs(currentTab));
             }
 
             // The detail pane belongs to the job the tab has selected. The selected job may be null:
@@ -195,6 +214,7 @@ namespace RimWorldAccess.Shell
             object selectedJob = CmrCompat.TabSelectedJob(currentTab);
             detailRegions.AddRange(CmrJobDetails.Build(currentTab, selectedJob));
             WatchManageCommit(selectedJob);
+            ApplyDrill();
 
             capturedTwins.Clear();
             for (int r = 0; r < detailRegions.Count; r++)
@@ -208,6 +228,125 @@ namespace RimWorldAccess.Shell
                     }
                 }
             }
+        }
+
+        private sealed class DrillPage
+        {
+            public object Identity;
+            public int ReturnRegion;
+            public int ReturnIndex;
+            public object ReturnIdentity;
+        }
+
+        private DrillPage drill; // a row's Drill rows, shown as the screen's only region
+
+        private DrillPage lostDrill; // a page whose row vanished, waiting for its activation to land back
+
+        private void ApplyDrill()
+        {
+            if (drill == null)
+            {
+                return;
+            }
+            CmrDetailRow owner = null;
+            foreach (CmrDetailRegion region in detailRegions)
+            {
+                owner = region.Rows.Find(r => r.Drill != null && ReferenceEquals(r.Identity, drill.Identity));
+                if (owner != null)
+                {
+                    break;
+                }
+            }
+            if (owner == null)
+            {
+                lostDrill = drill;
+                drill = null;
+                return;
+            }
+            tabs.Clear();
+            jobs.Clear();
+            entryGroups.Clear();
+            var page = new CmrDetailRegion(owner.Label);
+            page.Rows.AddRange(owner.Drill());
+            detailRegions.Clear();
+            detailRegions.Add(page);
+        }
+
+        private void EnterDrill(object identity, int returnRegion, int returnIndex, object returnIdentity)
+        {
+            drill = new DrillPage
+            {
+                Identity = identity,
+                ReturnRegion = returnRegion,
+                ReturnIndex = returnIndex,
+                ReturnIdentity = returnIdentity,
+            };
+            RefreshModel();
+            if (drill == null)
+            {
+                lostDrill = null;
+                AnnounceCurrentItem();
+                return;
+            }
+            LandCursorAt(FirstDetailRegion, 0, announce: false);
+            AnnounceRegion();
+        }
+
+        private void ExitDrill()
+        {
+            DrillPage page = drill;
+            drill = null;
+            RefreshModel();
+            ReturnFrom(page);
+        }
+
+        private void ReturnFrom(DrillPage page)
+        {
+            int index = page.ReturnIdentity == null ? -1 : IndexOfIdentity(page.ReturnRegion, page.ReturnIdentity);
+            if (index < 0)
+            {
+                index = Math.Max(0, Math.Min(page.ReturnIndex, ContentItemCount(page.ReturnRegion) - 1));
+            }
+            LandCursorAt(page.ReturnRegion, index, announce: false);
+            AnnounceRegion();
+        }
+
+        public override bool OwnsCancel
+        {
+            get { return base.OwnsCancel || drill != null; }
+        }
+
+        private static bool DrawsJobList(object tab)
+        {
+            return !CmrCompat.ImportExport.HandlesTab(tab) && !CmrCompat.Power.HandlesTab(tab) && !CmrCompat.Trading.HandlesTab(tab);
+        }
+
+        protected override bool ContentRegionAlwaysNavigable(int region)
+        {
+            if (drill != null)
+            {
+                return region >= FirstDetailRegion;
+            }
+            return region != JobsRegion || currentTab == null || CmrCompat.OverviewList.HandlesTab(currentTab) || DrawsJobList(currentTab);
+        }
+
+        private void AddJobSearchRow()
+        {
+            object tab = currentTab;
+            if (CmrCompat.TabJobSearch(tab) == null)
+            {
+                return;
+            }
+            jobSearchRow = CmrTabRows.SearchRow("RimWorldAccess.Cmr.SearchJobs", () => CmrCompat.TabJobSearch(tab));
+            if (CmrCompat.Livestock.HandlesTab(tab))
+            {
+                jobSearchRow.OnSettle = () => CmrCompat.Livestock.ShowSubTab(tab, 1);
+            }
+            else if (CmrCompat.Production.HandlesTab(tab))
+            {
+                jobSearchRow.OnSettle = () => CmrCompat.Production.ShowSubTab(tab, 1);
+            }
+            jobs.Add(JobSearchSentinel);
         }
 
         /// <summary>Overview: header rows carry a null job; collapse is the mod's own persisted state.</summary>
@@ -393,7 +532,11 @@ namespace RimWorldAccess.Shell
                 // On the Logs tab a job row IS the log filter and draws no stamp, so Enter toggles the
                 // filter there and the suspend stamp everywhere else.
                 CmrOverviewGroup header = HeaderAt(index);
-                if (header != null)
+                if (DetailRow(region, index) != null)
+                {
+                    ActivateDetailRow(region, index);
+                }
+                else if (header != null)
                 {
                     OpenGroupActions(header);
                 }
@@ -501,11 +644,16 @@ namespace RimWorldAccess.Shell
                 return DescribeGroupHeader(header);
             }
             object job = jobs[index];
-            d.Label = CmrCompat.JobLabel(job);
+            if (job == JobSearchSentinel)
+            {
+                return DescribeDetailRow(jobSearchRow);
+            }
+            object jobTab = CmrCompat.JobTab(job);
+            string mainLabel = FlattenTooltip(CmrCompat.TabGetMainLabel(jobTab ?? currentTab, job));
+            d.Label = string.IsNullOrEmpty(mainLabel) ? CmrCompat.JobLabel(job) : mainLabel;
             d.Role = ElementRole.MenuItem;
             // The sub-label in the OWNING tab's own words, exactly what the sighted row composes;
             // the base virtual is TargetsLabel, kept as the decline fallback.
-            object jobTab = CmrCompat.JobTab(job);
             string subLabel = CmrCompat.TabGetSubLabel(jobTab ?? currentTab, job);
             d.Value = string.IsNullOrEmpty(subLabel) ? CmrCompat.JobTargetsLabel(job) : subLabel;
             d.Extras = ComposeJobStatus(job);
@@ -616,12 +764,13 @@ namespace RimWorldAccess.Shell
             if (row.Value != null)
             {
                 d.Value = row.Value();
+                d.ValueBlank = row.Role == ElementRole.TextField && string.IsNullOrEmpty(d.Value);
             }
             if (row.Expanded != null)
             {
                 d.Expanded = row.Expanded();
             }
-            if (row.CanAdjust != null)
+            if (row.CanAdjust != null && (row.Role == ElementRole.Slider || row.Role == ElementRole.Stepper))
             {
                 d.AtMinimum = !row.CanAdjust(-1);
                 d.AtMaximum = !row.CanAdjust(1);
@@ -647,6 +796,11 @@ namespace RimWorldAccess.Shell
             {
                 return;
             }
+            if (row.Drill != null)
+            {
+                EnterDrill(row.Identity, region, index, row.Identity);
+                return;
+            }
             if (row.Numeric != null)
             {
                 BeginCountEdit(region, index, row);
@@ -670,6 +824,17 @@ namespace RimWorldAccess.Shell
             bool opensWindow = row.OpensWindow;
             row.Activate();
             RefreshModel();
+            if (lostDrill != null)
+            {
+                DrillPage page = lostDrill;
+                lostDrill = null;
+                if (!string.IsNullOrEmpty(row.Confirmation))
+                {
+                    TolkHelper.SpeakData(row.Confirmation);
+                }
+                ReturnFrom(page);
+                return;
+            }
             if (!opensWindow)
             {
                 AnnounceDetailChange(row);
@@ -1031,13 +1196,71 @@ namespace RimWorldAccess.Shell
             });
         }
 
-        private void OpenRowPicker(int region, int index, CmrDetailRow row)
+        private int IndexOfIdentity(int region, object identity)
         {
-            bool opened = CmrRowEditor.OpenPicker(row.Choices(),
+            CmrDetailRegion detail = DetailRegion(region);
+            return detail == null ? -1 : detail.Rows.FindIndex(r => ReferenceEquals(r.Identity, identity));
+        }
+
+        private void OpenRowContextMenu()
+        {
+            ListModel region = Model.CurrentRegion;
+            CmrDetailRow row = CurrentDetailRow();
+            if (region != null && row != null)
+            {
+                OpenRowPicker(Model.RegionIndex, region.Index, row, row.ContextMenu());
+            }
+        }
+
+        private void DeleteCurrentRow()
+        {
+            CmrDetailRow row = CurrentDetailRow();
+            row.Delete.Choose();
+            RefreshModel();
+            if (!string.IsNullOrEmpty(row.Delete.Confirmation))
+            {
+                TolkHelper.SpeakData(row.Delete.Confirmation);
+            }
+            AnnounceCurrentItem();
+        }
+
+        private void OpenRowPicker(int region, int index, CmrDetailRow row, List<CmrPickerChoice> options = null)
+        {
+            string confirmation = null;
+            CmrPickerChoice chosen = null;
+            var choices = new List<CmrPickerChoice>();
+            foreach (CmrPickerChoice choice in options ?? row.Choices())
+            {
+                CmrPickerChoice source = choice;
+                choices.Add(new CmrPickerChoice(source.Label, delegate
+                {
+                    source.Choose?.Invoke();
+                    confirmation = source.Confirmation;
+                    chosen = source;
+                }, source.Tooltip));
+            }
+            bool opened = CmrRowEditor.OpenPicker(choices,
                 row.Value == null ? null : row.Value(), row.Label, delegate
                 {
                     RefreshModel();
-                    AnnounceDetailChange(DetailRow(region, index));
+                    object page = chosen?.DrillTo?.Invoke();
+                    if (page != null)
+                    {
+                        if (confirmation != null)
+                        {
+                            TolkHelper.SpeakData(confirmation);
+                        }
+                        SuppressNextEntryAnnouncement(); // the picker's pop would re-announce the landing
+                        EnterDrill(page, region, index, row.Identity);
+                    }
+                    else if (confirmation != null)
+                    {
+                        TolkHelper.SpeakData(confirmation);
+                    }
+                    else
+                    {
+                        AnnounceDetailChange(DetailRow(region, index));
+                    }
                 });
             if (!opened)
             {
@@ -1132,6 +1355,12 @@ namespace RimWorldAccess.Shell
             return direction < 0 ? !atTop : !atBottom;
         }
 
+        protected override bool IsReorderPeer(int region, int index)
+        {
+            CmrDetailRow detail = DetailRow(region, index);
+            return detail == null || detail.Reorder != null;
+        }
+
         protected override int ReorderContentItem(int region, int index, int direction)
         {
             CmrDetailRow detail = DetailRow(region, index);
@@ -1144,7 +1373,7 @@ namespace RimWorldAccess.Shell
                 }
                 detail.Reorder(direction);
                 RefreshContent();
-                return index + direction;
+                return detail.Identity == null ? index + direction : IndexOfIdentity(region, detail.Identity);
             }
             if (region != JobsRegion || index < 0 || index >= jobs.Count || currentTab == null
                 || CmrCompat.Livestock.HandlesTab(currentTab)

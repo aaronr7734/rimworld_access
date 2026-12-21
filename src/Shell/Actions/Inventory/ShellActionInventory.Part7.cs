@@ -454,6 +454,10 @@ namespace RimWorldAccess.Shell
                 new List<KeyChord> { KeyChord.Of(KeyCode.LeftBracket) }));
             c.Register(InputAction.ForScreen("cmrManager", "cmrManager.cyclePriorityUp",
                 new List<KeyChord> { KeyChord.Of(KeyCode.RightBracket) }));
+            c.Register(InputAction.ForScreen("cmrManager", "cmrManager.contextMenu",
+                new List<KeyChord> { KeyChord.Of(KeyCode.RightBracket) }));
+            c.Register(InputAction.ForScreen("cmrManager", "cmrManager.delete",
+                new List<KeyChord> { KeyChord.Of(KeyCode.Delete) }));
             c.Register(InputAction.ForScreen("cmrManager", "cmrManager.paintDown",
                 new List<KeyChord> { KeyChord.Of(KeyCode.DownArrow, shift: true) }));
             c.Register(InputAction.ForScreen("cmrManager", "cmrManager.paintUp",

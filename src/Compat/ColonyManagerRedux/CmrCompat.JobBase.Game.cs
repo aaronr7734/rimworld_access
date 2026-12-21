@@ -23,7 +23,7 @@ namespace RimWorldAccess
         /// (<c>_shouldCheckReachable</c>, ManagerJob.cs:133/138; <c>_usePathBasedDistance</c>,
         /// ManagerJob.cs:168/173) -- the storage every tab's own toggle passes by ref
         /// (<c>Utilities.DrawReachabilityToggle</c> / <c>Utilities.DrawToggle</c>, Utilities.cs:253-265;
-        /// e.g. ManagerTab_Hunting.cs:506-514) -- through <see cref="SetField"/>: doctrine C, since a
+        /// e.g. ManagerTab_Hunting.DrawThresholdSettings) -- through <see cref="SetField"/>: doctrine C, since a
         /// by-ref-returning getter is not reliably invokable through reflection and no setter exists to
         /// invoke instead.</item>
         /// </list>

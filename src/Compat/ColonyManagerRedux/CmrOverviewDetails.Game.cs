@@ -77,7 +77,7 @@ namespace RimWorldAccess.Shell
                 region.Rows.Add(new CmrDetailRow
                 {
                     Label = label,
-                    Tooltip = () => CmrCompat.TabLabel(target)
+                    Tooltip = () => CmrCompat.TabLabel(target) + " "
                         + Flatten(ModArgs("ColonyManagerRedux.Common.TabDisabledBecause",
                             CmrCompat.TabDisabledReason(target))),
                     Role = ElementRole.None,
@@ -130,17 +130,8 @@ namespace RimWorldAccess.Shell
         private static CmrDetailRegion BuildListOptions(object tab)
         {
             var region = new CmrDetailRegion("RimWorldAccess.Cmr.Overview.ListOptionsRegion".Translate());
-            region.Rows.Add(new CmrDetailRow
-            {
-                Label = "RimWorldAccess.Cmr.Overview.Search".Translate(),
-                Role = ElementRole.TextField,
-                Value = () => CmrCompat.OverviewList.SearchText(tab),
-                Text = new CmrTextSpec
-                {
-                    Current = () => CmrCompat.OverviewList.SearchText(tab),
-                    Apply = text => CmrCompat.OverviewList.SetSearchText(tab, text),
-                },
-            });
+            region.Rows.Add(CmrTabRows.SearchRow("RimWorldAccess.Cmr.Overview.Search",
+                () => CmrCompat.OverviewList.SearchWidget(tab)));
             region.Rows.Add(new CmrDetailRow
             {
                 Label = ModArgs("ColonyManagerRedux.Overview.GroupBy",

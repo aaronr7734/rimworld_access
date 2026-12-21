@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using RimWorld;
 using Verse;
 using static RimWorldAccess.Shell.CompatText;
@@ -12,7 +13,7 @@ namespace RimWorldAccess.Shell
     ///
     /// Options carries the left column: the target-resource pair, the whole threshold section
     /// (summary, count, the two threshold-scope toggles the trigger itself draws, synchronize,
-    /// distance, reachability, and the meat shortcuts that only exist while the job targets meat),
+    /// reachability, distance, and the meat shortcuts that only exist while the job targets meat),
     /// the unforbid-corpses pair, and the hunting-grounds area strip with its invert toggle. Animals
     /// carries the right column: the group shortcuts, the refresh and padlock icons, and one row per
     /// animal kind.
@@ -42,7 +43,7 @@ namespace RimWorldAccess.Shell
                 return regions;
             }
             regions.Add(BuildOptions(job));
-            regions.Add(BuildAnimals(job));
+            regions.Add(BuildAnimals(tab, job));
             return regions;
         }
 
@@ -106,10 +107,7 @@ namespace RimWorldAccess.Shell
                 () => CmrCompat.Hunting.OpenThresholdDetails(job),
                 () => CmrCompat.Hunting.TargetLabel(job),
                 () => CmrCompat.Hunting.SyncFilterAndAllowed(job),
-                value => CmrCompat.Hunting.SetSyncFilterAndAllowed(job, value),
-                // Hunting draws path-based distance before reachability; the other three threshold
-                // tabs draw the reverse.
-                reachBeforePath: false);
+                value => CmrCompat.Hunting.SetSyncFilterAndAllowed(job, value));
 
             if (!CmrCompat.Hunting.TargetsMeat(job))
             {
@@ -198,7 +196,7 @@ namespace RimWorldAccess.Shell
         // Animals: the right column.
         // ------------------------------------------------------------------
 
-        private static CmrDetailRegion BuildAnimals(object job)
+        private static CmrDetailRegion BuildAnimals(object tab, object job)
         {
             var region = new CmrDetailRegion(ModText("ColonyManagerRedux.Hunting.Animals"));
             List<PawnKindDef> all = CmrCompat.Hunting.AllAnimals(job);
@@ -214,9 +212,16 @@ namespace RimWorldAccess.Shell
                 () => CmrCompat.Hunting.AnimalsLockedToMap(job),
                 value => CmrCompat.Hunting.SetAnimalsLockedToMap(job, value));
 
+            region.Rows.Add(CmrTabRows.SearchRow("RimWorldAccess.Cmr.Hunting.SearchAnimals",
+                () => CmrCompat.Hunting.AnimalSearch(tab)));
+            QuickSearchWidget search = CmrCompat.Hunting.AnimalSearch(tab);
             foreach (PawnKindDef animal in all)
             {
                 PawnKindDef kind = animal;
+                if (!CmrTabRows.PassesSearch(search, kind.LabelCap))
+                {
+                    continue;
+                }
                 region.Rows.Add(new CmrDetailRow
                 {
                     Label = kind.LabelCap,
@@ -235,14 +240,21 @@ namespace RimWorldAccess.Shell
 
         /// <summary>
         /// What an animal row shows beyond its name: the mod's own hover text (description, expected
-        /// yield of the job's target resource, aggressiveness), then the two icons the mod draws on
+        /// yield of the job's target resource, aggressiveness), then the three icons the mod draws on
         /// the row. The claw icon has no hover text of its own, so it gets our own wording; the
-        /// venerated icon has the mod's, including its own some/all distinction.
+        /// missing-resource and venerated icons have the mod's.
         /// </summary>
         private static string AnimalTail(object job, PawnKindDef animal)
         {
             var parts = new List<string>();
             parts.Add(Flatten(CmrCompat.Hunting.AnimalTooltip(job, animal)));
+            if (CmrCompat.Hunting.LacksTargetResource(job, animal))
+            {
+                string resource = ModText("ColonyManagerRedux.Hunting.TargetResource."
+                    + CmrCompat.Hunting.TargetResourceName(CmrCompat.Hunting.TargetResource(job)));
+                parts.Add(Flatten(ModArgs("ColonyManagerRedux.Hunting.NoTargetResource.Tip",
+                    resource.ToLower(CultureInfo.CurrentCulture))));
+            }
             if (animal.RaceProps.manhunterOnDamageChance >= 0.1f)
             {
                 parts.Add("RimWorldAccess.Cmr.Hunting.RevengeRisk".Translate());

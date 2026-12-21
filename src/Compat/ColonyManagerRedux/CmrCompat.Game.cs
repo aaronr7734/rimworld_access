@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using RimWorld;
 using Verse;
 
 namespace RimWorldAccess
@@ -48,6 +49,8 @@ namespace RimWorldAccess
         private static readonly MethodInfo tabSelectedGetter;
         private static readonly MethodInfo tabSelectedSetter;
         private static readonly MethodInfo tabJobsGetter;
+        private static readonly FieldInfo tabJobSearchField;
+        private static readonly MethodInfo filterJobsBySearchMethod;
         private static readonly MethodInfo tabOrderBoundsMethod;
         private static readonly MethodInfo tabIncreasePriorityMethod;
         private static readonly MethodInfo tabDecreasePriorityMethod;
@@ -55,6 +58,7 @@ namespace RimWorldAccess
         private static readonly MethodInfo jobLabelGetter;
         private static readonly MethodInfo jobTabGetter;
         private static readonly MethodInfo tabGetSubLabelMethod;
+        private static readonly MethodInfo tabGetMainLabelMethod;
         private static readonly MethodInfo jobTargetsLabelGetter;
         private static readonly MethodInfo jobIsSuspendedGetter;
         private static readonly MethodInfo jobIsSuspendedSetter;
@@ -114,7 +118,12 @@ namespace RimWorldAccess
                     new[] { jobTrackerType, managerJobType });
                 tabGetSubLabelMethod = surface.Method(managerTabType, "GetSubLabel",
                     new[] { managerJobType });
+                tabGetMainLabelMethod = surface.Method(managerTabType, "GetMainLabel",
+                    new[] { managerJobType });
+                filterJobsBySearchMethod = surface.Method(managerTabType, "FilterJobsBySearch",
+                    new[] { typeof(IEnumerable<>).MakeGenericType(managerJobType), typeof(QuickSearchFilter) });
             }
+            tabJobSearchField = surface.Field(managerTabType, "_jobSearch");
 
             jobLabelGetter = Getter(surface.Property(managerJobType, "Label"));
             jobTabGetter = Getter(surface.Property(managerJobType, "Tab"));
@@ -229,6 +238,70 @@ namespace RimWorldAccess
             return Enumerate(tabJobsGetter, tab, "TabJobs(" + TabDefName(tab) + ")");
         }
 
+        public static QuickSearchWidget TabJobSearch(object tab)
+        {
+            if (!ready || tab == null)
+            {
+                return null;
+            }
+            try
+            {
+                return tabJobSearchField.GetValue(tab) as QuickSearchWidget;
+            }
+            catch (Exception ex)
+            {
+                Fail("TabJobSearch", ex);
+                return null;
+            }
+        }
+
+        internal static QuickSearchWidget SearchWidgetIn(FieldInfo field, object tab)
+        {
+            if (field == null || tab == null)
+            {
+                return null;
+            }
+            try
+            {
+                return field.GetValue(tab) as QuickSearchWidget;
+            }
+            catch (Exception ex)
+            {
+                Fail("SearchWidgetIn(" + field.Name + ")", ex);
+                return null;
+            }
+        }
+
+        public static List<object> TabVisibleJobs(object tab) // TabJobs through the list's own search filter
+        {
+            QuickSearchWidget search = TabJobSearch(tab);
+            object all = Read(tabJobsGetter, tab, "TabVisibleJobs");
+            if (search == null || all == null)
+            {
+                return TabJobs(tab);
+            }
+            var result = new List<object>();
+            try
+            {
+                var visible = filterJobsBySearchMethod.Invoke(null, new[] { all, search.filter }) as IEnumerable;
+                if (visible != null)
+                {
+                    foreach (object job in visible)
+                    {
+                        if (job != null)
+                        {
+                            result.Add(job);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Fail("TabVisibleJobs", ex);
+            }
+            return result;
+        }
+
         public static string JobLabel(object job)
         {
             return ReadString(jobLabelGetter, job, "JobLabel");
@@ -257,6 +330,23 @@ namespace RimWorldAccess
             catch (Exception ex)
             {
                 Fail("TabGetSubLabel", ex);
+                return "";
+            }
+        }
+
+        public static string TabGetMainLabel(object tab, object job) // Livestock's adds its age and sex counts
+        {
+            if (!ready || tab == null || job == null)
+            {
+                return "";
+            }
+            try
+            {
+                return tabGetMainLabelMethod.Invoke(tab, new[] { job }) as string ?? "";
+            }
+            catch (Exception ex)
+            {
+                Fail("TabGetMainLabel", ex);
                 return "";
             }
         }
@@ -317,7 +407,8 @@ namespace RimWorldAccess
         public static string JobProgressTooltip(object job)
         {
             object trigger = Read(jobTriggerGetter, job, "JobProgressTooltip");
-            return trigger == null ? "" : ReadString(triggerStatusTooltipGetter, trigger, "TriggerStatusTooltip");
+            return trigger == null ? "" : Threshold.WithCountFailureNote(trigger,
+                ReadString(triggerStatusTooltipGetter, trigger, "TriggerStatusTooltip"));
         }
 
         /// <summary>The job's check interval, in the mod's own words ("daily", "hourly").</summary>
