@@ -281,7 +281,11 @@ namespace RimWorldAccess
             if (categoryInfo?.Tab != null
                 && InspectTabCaptureService.TryGetRows(obj, categoryInfo.Tab, out var capturedRows))
             {
-                EmitCapturedChildren(parentItem, obj, categoryInfo.Tab, capturedRows);
+                foreach (FoldedRow row in capturedRows)
+                {
+                    EmitCapturedRow(parentItem, row, obj, categoryInfo.Tab);
+                }
+                FoldChildrenIntoLabel(parentItem);
                 return;
             }
 
@@ -327,46 +331,39 @@ namespace RimWorldAccess
             InspectNodeFactory.DetailLines(parentItem, info);
         }
 
-        /// <summary>
-        /// Emits a captured tab's folded rows as <paramref name="parentItem"/>'s children and folds
-        /// them into its collapsed label; shared by first expansion and the post-activation rebuild.
-        /// </summary>
-        private static void EmitCapturedChildren(InspectionTreeItem parentItem, object obj, InspectTabBase tab, List<FoldedRow> rows)
-        {
-            foreach (FoldedRow row in rows)
-            {
-                EmitCapturedRow(parentItem, row, obj, tab);
-            }
-            FoldChildrenIntoLabel(parentItem);
-        }
 
         /// <summary>
-        /// Rebuilds a CAPTURED tab category in place after one of its own controls was activated
-        /// through the armed capture channel — the captured-path twin of
-        /// <see cref="RebuildAdapterCategory"/>. Items built from the old rows would otherwise stay
-        /// stale until the player left and re-entered. Silent: the activation already announced its
-        /// outcome; this only re-emits children and preserves the cursor via
-        /// <see cref="TreeStatePreserve"/>.
+        /// Rebuilds a tab category in place after one of its captured controls was activated through
+        /// the armed capture channel, by re-running the category's own lazy builder: an adapter
+        /// category gets its adapter rows and a fresh "Also shown" section, a captured tab its fresh
+        /// rows. Items built from the old draw would otherwise stay stale until the player left and
+        /// re-entered. Silent: the activation already announced its outcome; this only re-emits
+        /// children and preserves the cursor via <see cref="TreeStatePreserve"/>.
         /// </summary>
-        internal static void RebuildCapturedCategory(object obj, InspectTabBase tab)
+        internal static void RebuildActivatedCategory(object obj, InspectTabBase tab)
         {
             if (!WindowlessInspectionState.IsActive || obj == null || tab == null)
                 return;
             InspectionTreeItem categoryItem = FindBuiltCategoryNode(WindowlessInspectionState.CurrentTreeRoot, obj, tab);
             if (categoryItem == null)
                 return;
-            // Fresh rows first, clear second — a failed recapture must not empty the page.
-            if (!InspectTabCaptureService.TryGetRows(obj, tab, out var rows))
+            // Fresh rows first, clear second: a failed recapture must not empty the page.
+            if (!InspectTabCaptureService.TryGetRows(obj, tab, out _))
+                return;
+
+            Action build = categoryItem.OnActivate;
+            if (build == null)
                 return;
 
             RebuildBranchInPlace(categoryItem, () =>
             {
-                // FoldChildrenIntoLabel appends the children's text to Label, so the short form must
-                // be restored first or every rebuild grows the label.
-                if (!string.IsNullOrEmpty(categoryItem.ExpandedLabel))
-                    categoryItem.Label = categoryItem.ExpandedLabel;
+                if (categoryItem.UnfoldedLabel != null)
+                {
+                    categoryItem.Label = categoryItem.UnfoldedLabel;
+                    categoryItem.UnfoldedLabel = null;
+                }
                 categoryItem.Children.Clear();
-                EmitCapturedChildren(categoryItem, obj, tab, rows);
+                build();
             });
         }
 
@@ -687,11 +684,8 @@ namespace RimWorldAccess
                 return;
             node.Label = fresh;
             InspectionTreeItem parent = node.Parent;
-            if (parent != null && !string.IsNullOrEmpty(parent.ExpandedLabel))
-            {
-                parent.Label = parent.ExpandedLabel;
-                AppendChildrenToLabel(parent);
-            }
+            if (parent != null && parent.UnfoldedLabel != null)
+                FoldChildrenIntoLabel(parent);
         }
 
         /// <summary>
@@ -807,14 +801,12 @@ namespace RimWorldAccess
         {
             if (string.IsNullOrEmpty(categoryItem.ExpandedLabel))
                 categoryItem.ExpandedLabel = categoryItem.Label;
-            AppendChildrenToLabel(categoryItem);
-        }
-
-        private static void AppendChildrenToLabel(InspectionTreeItem categoryItem)
-        {
+            if (categoryItem.UnfoldedLabel == null)
+                categoryItem.UnfoldedLabel = categoryItem.Label;
             var detailLabels = categoryItem.Children.Select(c => c.Label).ToList();
-            if (detailLabels.Count > 0)
-                categoryItem.Label += $": {string.Join(". ", detailLabels)}";
+            categoryItem.Label = detailLabels.Count > 0
+                ? $"{categoryItem.UnfoldedLabel}: {string.Join(". ", detailLabels)}"
+                : categoryItem.UnfoldedLabel;
         }
 
     }

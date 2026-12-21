@@ -65,6 +65,8 @@ namespace RimWorldAccess
         /// announcement, leaving Label as the full collapsed summary. Null uses Label throughout.
         /// </summary>
         public string ExpandedLabel { get; set; }
+        /// <summary>The label from before the children's text was folded into it; null while unfolded.</summary>
+        public string UnfoldedLabel { get; set; }
         public string Description { get; set; }
         /// <summary>Extras-channel text, spoken only while collapsed: expanded, the children carry it.</summary>
         public string Detail { get; set; }

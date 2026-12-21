@@ -399,7 +399,7 @@ namespace RimWorldAccess
                     treeRefreshAfterCapture = null;
                     if (entry.Rows != null)
                     {
-                        InspectionTreeBuilder.RebuildCapturedCategory(request.Target, request.Tab);
+                        InspectionTreeBuilder.RebuildActivatedCategory(request.Target, request.Tab);
                     }
                 }
                 if (paritySectionAfterCapture.HasValue
