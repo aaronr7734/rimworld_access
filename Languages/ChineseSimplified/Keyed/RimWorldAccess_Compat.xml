@@ -943,6 +943,9 @@
   <RimWorldAccess.Compat.RimTalk.PersonaDirector.AutoEvolve.ListControlsRegionName>列表控制项</RimWorldAccess.Compat.RimTalk.PersonaDirector.AutoEvolve.ListControlsRegionName>
   <RimWorldAccess.Compat.RimTalk.PersonaDirector.ExportToClipboard>导出，复制到剪贴板</RimWorldAccess.Compat.RimTalk.PersonaDirector.ExportToClipboard>
   <RimWorldAccess.Compat.RimTalk.PersonaDirector.ExportToFile>导出，保存到文件</RimWorldAccess.Compat.RimTalk.PersonaDirector.ExportToFile>
+  <!-- Personality Plus: the Character tab row for the mod's personality button. {0} = the personality's name. -->
+  <RimWorldAccess.Compat.PersonalityPlus.CharacterRow>性格: {0}</RimWorldAccess.Compat.PersonalityPlus.CharacterRow>
+  <RimWorldAccess.Compat.PersonalityPlus.CharacterRowUnassigned>性格</RimWorldAccess.Compat.PersonalityPlus.CharacterRowUnassigned>
   <!-- PromptEnhanceCompat / PromptEnhanceAnnouncementScope / PromptEnhanceColorPickerScope:
        PromptEnhance's "Colony Status" main tab (Overview, task list, day-by-day History
        reading, Custom Areas) and its color-picker swatch grid, speech mods campaign S14.
