@@ -323,6 +323,14 @@ namespace RimWorldAccess.Shell
         private int JumpToFirstSibling(int currentIndex)
         {
             int indentLevel = shape.IndentLevelOf(visible[currentIndex]);
+            if (SubmenuMode)
+            {
+                T parent = shape.ParentOf(visible[currentIndex]);
+                int first = currentIndex;
+                while (first > 0 && IsDescendantOf(visible[first - 1], parent))
+                    first--;
+                return first;
+            }
 
             for (int i = currentIndex - 1; i >= 0; i--)
             {
@@ -341,6 +349,15 @@ namespace RimWorldAccess.Shell
 
         private int JumpToLastSibling(int currentIndex)
         {
+            if (SubmenuMode)
+            {
+                T parent = shape.ParentOf(visible[currentIndex]);
+                int last = currentIndex;
+                while (last < visible.Count - 1 && IsDescendantOf(visible[last + 1], parent))
+                    last++;
+                return last;
+            }
+
             int indentLevel = shape.IndentLevelOf(visible[currentIndex]);
             int lastSibling = currentIndex;
 
@@ -354,6 +371,18 @@ namespace RimWorldAccess.Shell
             }
 
             return lastSibling;
+        }
+
+        /// <summary>Submenu mode shows an expanded sibling only as its children, so a sibling group is
+        /// every visible row under the shared parent rather than every row at one indent.</summary>
+        private bool IsDescendantOf(T node, T ancestor)
+        {
+            for (T p = shape.ParentOf(node); p != null; p = shape.ParentOf(p))
+            {
+                if (ReferenceEquals(p, ancestor))
+                    return true;
+            }
+            return ancestor == null;
         }
 
         /// <summary>Expands the cursor node, or drills into its first child when already expanded.</summary>

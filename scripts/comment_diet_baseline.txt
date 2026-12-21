@@ -916,7 +916,7 @@
 9	src/Shell/Models/TimetableReadout.Game.cs
 38	src/Shell/Models/TinyFontHeadingDetector.cs
 53	src/Shell/Models/TipIndex.cs
-46	src/Shell/Models/TreeModel.cs
+48	src/Shell/Models/TreeModel.cs
 40	src/Shell/Models/TwoLevelModel.cs
 100	src/Shell/Models/TypeaheadMatcher.cs
 29	src/Shell/Models/TypeaheadModel.cs
@@ -1328,7 +1328,7 @@
 39	tests/RimWorldAccess.Tests/Shell/TooltipGateAnalysisTests.cs
 0	tests/RimWorldAccess.Tests/Shell/TooltipTextJoinTests.cs
 5	tests/RimWorldAccess.Tests/Shell/TopCharSinkScopeTests.cs
-36	tests/RimWorldAccess.Tests/Shell/TreeModelTests.cs
+37	tests/RimWorldAccess.Tests/Shell/TreeModelTests.cs
 1	tests/RimWorldAccess.Tests/Shell/TwoLevelModelTests.cs
 21	tests/RimWorldAccess.Tests/Shell/TypeaheadTests.cs
 9	tests/RimWorldAccess.Tests/Shell/VerticalLabelInheritanceTests.cs

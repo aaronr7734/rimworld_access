@@ -332,6 +332,27 @@ public class TreeModelTests
     }
 
     [Fact]
+    public void HomeEndKeys_Submenu_ReachAnExpandedSiblingsChildren()
+    {
+        var tree = BuildSampleTree();
+        tree.A.IsExpanded = true;
+        tree.B.IsExpanded = true;
+        tree.A2.IsExpanded = true;
+        var model = NewModel();
+        model.SubmenuMode = true;
+        model.SetRoot(tree.Root);
+        // Visible: A1, A2a, B1, B2, C
+
+        model.SetSelectedIndex(model.IndexOf(tree.A1));
+        model.EndKey(absolute: false);
+        Assert.Equal(tree.A2a, model.SelectedItem);
+
+        model.SetSelectedIndex(model.IndexOf(tree.C));
+        model.HomeKey(absolute: false);
+        Assert.Equal(tree.A1, model.SelectedItem);
+    }
+
+    [Fact]
     public void EndKey_OnExpandedNode_JumpsToLastDescendant()
     {
         var tree = BuildSampleTree();
