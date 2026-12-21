@@ -10,9 +10,10 @@ namespace RimWorldAccess
     /// </summary>
     public static class SpeechSanitizer
     {
-        // This class is linked game-free into the test project, so it cannot call
-        // TolkHelper directly; TolkHelper.Initialize() wires this to ReportScrubbedSpeech.
+        // Linked game-free into the tests, so TolkHelper.Initialize() wires these two delegates.
         internal static Action<string, string> ScrubReporter;
+
+        internal static Func<string, string> ComparisonWord;
 
         // Model reasoning ("<think>" blocks) is deliberately NOT stripped here: speech mirrors
         // the screen, so reasoning a mod displays gets spoken and
@@ -23,6 +24,8 @@ namespace RimWorldAccess
         // whatever the model emitted -- both cases align by reading the displayed text as-is.
         // TagRegex below still drops the <think>/</think> wrapper like any other markup.
         private static readonly Regex TagRegex = new Regex(@"<[^>]+>", RegexOptions.Compiled);
+        // A lone "<" or ">" sends macOS speech into SSML parsing, so one before a number is spelled out.
+        private static readonly Regex ComparisonRegex = new Regex(@"(?<![<>])([<>]=?)\u200b?(?=[ \t]*[-+]?\d)", RegexOptions.Compiled);
         // Box-drawing runs used as section/stream-separator
         // dividers (RimTalk Quests' nine-glyph "───────────", ExpandMemory/PromptEnhance's "═══"/
         // "━━" headers) read as a wall of "box drawings light horizontal" noise. Three or more of the
@@ -76,6 +79,7 @@ namespace RimWorldAccess
             text = ControlCharRegex.Replace(text, "");
             text = BoxDrawingRunRegex.Replace(text, ". ");
             text = StripOrnamentalGlyphBracket(text);
+            text = SpellComparisons(text);
             text = StripTags(text);
             text = text.Replace("<", "").Replace(">", "");
             text = NormalizeNewlines(text);
@@ -92,6 +96,14 @@ namespace RimWorldAccess
             text = text.Replace("....", "...");
 
             return text.Trim();
+        }
+
+        private static string SpellComparisons(string text)
+        {
+            Func<string, string> word = ComparisonWord;
+            if (word == null || (text.IndexOf('<') < 0 && text.IndexOf('>') < 0))
+                return text;
+            return ComparisonRegex.Replace(text, m => " " + word(m.Groups[1].Value) + " ");
         }
 
         /// <summary>

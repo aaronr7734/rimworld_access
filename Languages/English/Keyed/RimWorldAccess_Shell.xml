@@ -33,6 +33,11 @@
   <RimWorldAccess.Shell.State.Blank>blank</RimWorldAccess.Shell.State.Blank>
   <RimWorldAccess.Shell.State.Disabled>disabled</RimWorldAccess.Shell.State.Disabled>
   <RimWorldAccess.Shell.State.ReadOnly>read only</RimWorldAccess.Shell.State.ReadOnly>
+  <!-- A comparison sign before a number, spelled out for speech: "< 500" reads "less than 500". -->
+  <RimWorldAccess.Speech.LessThan>less than</RimWorldAccess.Speech.LessThan>
+  <RimWorldAccess.Speech.AtMost>at most</RimWorldAccess.Speech.AtMost>
+  <RimWorldAccess.Speech.MoreThan>more than</RimWorldAccess.Speech.MoreThan>
+  <RimWorldAccess.Speech.AtLeast>at least</RimWorldAccess.Speech.AtLeast>
   <RimWorldAccess.Shell.State.AtMinimum>at minimum</RimWorldAccess.Shell.State.AtMinimum>
   <RimWorldAccess.Shell.State.AtMaximum>at maximum</RimWorldAccess.Shell.State.AtMaximum>
   <RimWorldAccess.Shell.State.ColumnHeader>column header</RimWorldAccess.Shell.State.ColumnHeader>

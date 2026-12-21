@@ -36,6 +36,25 @@ public class SpeechSanitizerTests
         Assert.Equal(expected, SpeechSanitizer.Sanitize(input));
     }
 
+    [Theory]
+    [InlineData("Active if: 0 <\u200b 500", "Active if: 0 less than 500")]
+    [InlineData("Keep >= 3 meals", "Keep at least 3 meals")]
+    [InlineData("x<=-2", "x at most -2")]
+    [InlineData("a > b", "a b")]
+    public void SpellsComparisonSignsBeforeNumbers(string input, string expected)
+    {
+        var previous = SpeechSanitizer.ComparisonWord;
+        SpeechSanitizer.ComparisonWord = s => s switch { "<" => "less than", "<=" => "at most", ">=" => "at least", _ => "more than" };
+        try
+        {
+            Assert.Equal(expected, SpeechSanitizer.Sanitize(input));
+        }
+        finally
+        {
+            SpeechSanitizer.ComparisonWord = previous;
+        }
+    }
+
     [Fact]
     public void CollapsesRepeatedSpaces()
     {

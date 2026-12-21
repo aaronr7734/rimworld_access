@@ -27,6 +27,11 @@
   <RimWorldAccess.Shell.State.Blank>порожньо</RimWorldAccess.Shell.State.Blank>
   <RimWorldAccess.Shell.State.Disabled>деактивовано</RimWorldAccess.Shell.State.Disabled>
   <RimWorldAccess.Shell.State.ReadOnly>лише для читання</RimWorldAccess.Shell.State.ReadOnly>
+  <!-- A comparison sign before a number, spelled out for speech: "< 500" reads "less than 500". -->
+  <RimWorldAccess.Speech.LessThan>менше</RimWorldAccess.Speech.LessThan>
+  <RimWorldAccess.Speech.AtMost>не більше</RimWorldAccess.Speech.AtMost>
+  <RimWorldAccess.Speech.MoreThan>більше</RimWorldAccess.Speech.MoreThan>
+  <RimWorldAccess.Speech.AtLeast>не менше</RimWorldAccess.Speech.AtLeast>
   <RimWorldAccess.Shell.State.AtMinimum>мінімум</RimWorldAccess.Shell.State.AtMinimum>
   <RimWorldAccess.Shell.State.AtMaximum>максимум</RimWorldAccess.Shell.State.AtMaximum>
   <RimWorldAccess.Shell.State.ColumnHeader>заголовок стовпця</RimWorldAccess.Shell.State.ColumnHeader>

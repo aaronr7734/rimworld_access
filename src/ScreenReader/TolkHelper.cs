@@ -102,6 +102,7 @@ namespace RimWorldAccess
             // SpeechSanitizer is linked game-free into the test project and cannot reference
             // TolkHelper directly; this delegate is its only route back to the log.
             SpeechSanitizer.ScrubReporter = ReportScrubbedSpeech;
+            SpeechSanitizer.ComparisonWord = ComparisonWord;
 
             if (isInitialized)
             {
@@ -683,6 +684,18 @@ namespace RimWorldAccess
         /// surrogates) so the culprit mod is identifiable. Once per distinct original string,
         /// capped per app run.
         /// </summary>
+        private static string ComparisonWord(string sign)
+        {
+            switch (sign)
+            {
+                case "<": return "RimWorldAccess.Speech.LessThan".Translate();
+                case "<=": return "RimWorldAccess.Speech.AtMost".Translate();
+                case ">": return "RimWorldAccess.Speech.MoreThan".Translate();
+                case ">=": return "RimWorldAccess.Speech.AtLeast".Translate();
+                default: return sign;
+            }
+        }
+
         internal static void ReportScrubbedSpeech(string reason, string original)
         {
             lock (scrubReportLock)
