@@ -6,6 +6,27 @@ Older changes (before version 2.0) are in the [pre-2.0 changelog archive](change
 
 <!-- BUILD_CHANGELOG_INSERT: do not remove this marker. -->
 
+## [2.0 RC 12] - 2026-12-21
+
+This update adds Personality Plus support, so you can finally find out just how callous your colonists are. It also has a handful of fixes, mostly on the inspection tabs.
+
+### Added
+
+- Added support for Personality Plus. The Character tab lists a colonist's personality right after their name, and Enter opens the mod's personality window.
+
+### Changed
+
+- More mod windows read the tooltips they only show on hover, like the explanation of each opinion in Personality Plus.
+
+### Fixed
+
+- Fixed the collapsed Character tab reading out everything on it after you had opened it once.
+- Fixed pressing a button under "Also shown on this tab" turning the rest of the tab into a jumbled list that repeated its buttons.
+- Fixed the inspection panel repeating a row when you press Enter on it to open a window.
+- Fixed Home and End skipping the items of a category you had opened, with Rashad Hates Treeviews on.
+- Fixed some buttons that mods add to inspection tabs going missing from "Also shown on this tab".
+
+
 ## [2.0 RC 11] - 2026-12-20
 
 Happy holidays! This update adds Semi Random Research support and catches up with Colony Manager Redux's latest update, including its new Trading tab.
