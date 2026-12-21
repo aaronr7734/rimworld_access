@@ -20,7 +20,7 @@ namespace RimWorldAccess
         private static InspectTabBase shadowTreeTab;
 
         /// <summary>
-        /// True while <see cref="BuildNormalizedTreeText"/> expands a throwaway tree purely to
+        /// True while <see cref="BuildPresentedTree"/> expands a throwaway tree purely to
         /// read its text. The tree builder skips capture requests and parity sections during this
         /// window; without the guard the diff recurses into itself.
         /// </summary>
@@ -39,13 +39,21 @@ namespace RimWorldAccess
             get { return shadowTreeTab; }
         }
 
+        /// <summary>The tree's text by <see cref="CaptureTextNormalization.NormalizeEntries"/>: everything, node labels, and activatable rows' labels.</summary>
+        internal struct PresentedTree
+        {
+            public string All;
+            public string Names;
+            public string Actions;
+        }
+
         /// <summary>
         /// The accessible tree for <paramref name="obj"/> reduced to <paramref name="forTab"/>'s
-        /// containment basis (the tab's own category plus every node no tab owns), fully expanded
-        /// and folded to canonical form. Synthetic categories belong to the basis because vanilla
-        /// cards paint content the tree files under them. Sets the shadow-tree flag for the build.
+        /// containment basis (the tab's own category plus every node no tab owns), fully expanded.
+        /// Synthetic categories belong to the basis because vanilla cards paint content the tree
+        /// files under them. Sets the shadow-tree flag for the build.
         /// </summary>
-        internal static string BuildNormalizedTreeText(object obj, InspectTabBase forTab)
+        internal static PresentedTree BuildPresentedTree(object obj, InspectTabBase forTab)
         {
             isBuildingShadowTree = true;
             shadowTreeTab = forTab;
@@ -53,9 +61,16 @@ namespace RimWorldAccess
             {
                 InspectionTreeItem root = InspectionTreeBuilder.BuildTree(new List<object> { obj });
                 ExpandAll(root, 0);
-                var sb = new StringBuilder();
-                CollectText(root, sb);
-                return CaptureTextNormalization.NormalizeForContainment(sb.ToString().StripTags());
+                var all = new StringBuilder();
+                var names = new StringBuilder();
+                var actions = new StringBuilder();
+                CollectEntries(root, all, names, actions);
+                return new PresentedTree
+                {
+                    All = CaptureTextNormalization.NormalizeEntries(all.ToString(), s => s.StripTags()),
+                    Names = CaptureTextNormalization.NormalizeEntries(names.ToString(), s => s.StripTags()),
+                    Actions = CaptureTextNormalization.NormalizeEntries(actions.ToString(), s => s.StripTags()),
+                };
             }
             finally
             {
@@ -83,7 +98,7 @@ namespace RimWorldAccess
                 return result;
             }
 
-            string treeText = BuildNormalizedTreeText(obj, tab);
+            PresentedTree tree = BuildPresentedTree(obj, tab);
 
             // Fold ONLY each band's unmirrored cells, with only their own tooltips: mirrored cells
             // are already presented somewhere in the tree, and their tooltips would drag those
@@ -104,7 +119,7 @@ namespace RimWorldAccess
                         (fillableBarsInBand = fillableBarsInBand ?? new List<int>()).Add(index);
                         continue;
                     }
-                    if (WidgetIsUnmirrored(widget, treeText))
+                    if (WidgetIsUnmirrored(widget, tree))
                     {
                         (unmirrored = unmirrored ?? new List<int>()).Add(index);
                         bandHasUnmirroredCaption = true;
@@ -139,16 +154,23 @@ namespace RimWorldAccess
 
         /// <summary>
         /// A widget is unmirrored when at least one of its comparable fragment lines is absent
-        /// from the tree text. FillableBar widgets are decided by their band's caption in
+        /// from the tree. An enabled control is presented only by an activatable row or a row that
+        /// is exactly its name; prose mentioning the name offers nothing to press. FillableBar widgets are decided by their band's caption in
         /// <see cref="ComputeUnmirroredRows"/> instead, since a bar carries no text.
         /// </summary>
-        private static bool WidgetIsUnmirrored(CapturedWidget widget, string treeText)
+        private static bool WidgetIsUnmirrored(CapturedWidget widget, PresentedTree tree)
         {
             // SpokenLabel, not Label: an icon-only button named from its tooltip must be judged
             // against the name the tree would present, never against the texture asset its
             // capture label holds — that name matches nothing and would keep the row forever.
             string text = widget.Kind == WidgetKind.TextField ? widget.Text : widget.SpokenLabel;
-            return CaptureTextNormalization.IsUnmirrored(text, treeText, s => s.StripTags());
+            Func<string, string> strip = s => s.StripTags();
+            if (widget.Kind == WidgetKind.Label || widget.Disabled)
+            {
+                return CaptureTextNormalization.IsUnmirrored(text, tree.All, strip);
+            }
+            return CaptureTextNormalization.IsUnmirrored(text, tree.Actions, strip)
+                && !CaptureTextNormalization.IsWholeEntry(text, tree.Names, strip);
         }
 
         /// <summary>
@@ -177,6 +199,34 @@ namespace RimWorldAccess
             foreach (InspectionTreeItem child in item.Children)
             {
                 ExpandAll(child, depth + 1);
+            }
+        }
+
+        private static void CollectEntries(InspectionTreeItem item, StringBuilder all, StringBuilder names,
+            StringBuilder actions)
+        {
+            bool actionable = item.Type == InspectionTreeItem.ItemType.Action
+                || (item.OnActivate != null && !item.IsExpandable);
+            foreach (string label in new[] { item.Label, item.ExpandedLabel })
+            {
+                if (string.IsNullOrEmpty(label))
+                {
+                    continue;
+                }
+                all.Append(label).Append('\n');
+                names.Append(label).Append('\n');
+                if (actionable)
+                {
+                    actions.Append(label).Append('\n');
+                }
+            }
+            if (!string.IsNullOrEmpty(item.Description))
+            {
+                all.Append(item.Description).Append('\n');
+            }
+            foreach (InspectionTreeItem child in item.Children)
+            {
+                CollectEntries(child, all, names, actions);
             }
         }
 

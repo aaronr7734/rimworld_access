@@ -1,0 +1,1 @@
+Fixed buttons that mods add to inspection tabs going missing from "Also shown on this tab" when the same words appeared elsewhere on the tab, like the personality button that Personality Plus adds to the Character tab.

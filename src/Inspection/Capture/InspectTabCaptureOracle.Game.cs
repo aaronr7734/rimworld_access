@@ -221,9 +221,9 @@ namespace RimWorldAccess
                 // cannot mask another tab's missing one.
                 string treeText = isInfoCardSurface
                     ? infoCardText
-                    : CaptureParityDiff.BuildNormalizedTreeText(
+                    : CaptureParityDiff.BuildPresentedTree(
                         target,
-                        InspectTabManager.GetSharedInstance(cardTabs.First(t => t.Name == surface)));
+                        InspectTabManager.GetSharedInstance(cardTabs.First(t => t.Name == surface))).All;
                 List<string> fragments = ExtractFragments(captured[surface]);
                 var missing = new List<string>();
                 foreach (string fragment in fragments)

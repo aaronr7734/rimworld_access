@@ -36,6 +36,54 @@ namespace RimWorldAccess
             return sb.ToString();
         }
 
+        /// <summary>Normalized per entry and newline-delimited, so containment never straddles two entries.</summary>
+        internal static string NormalizeEntries(string text, Func<string, string> stripTags)
+        {
+            var normalized = new StringBuilder("\n");
+            if (string.IsNullOrEmpty(text))
+            {
+                return normalized.ToString();
+            }
+            foreach (string entry in stripTags(text).Split('\n'))
+            {
+                string line = NormalizeForContainment(entry);
+                if (line.Length > 0)
+                {
+                    normalized.Append(line).Append('\n');
+                }
+            }
+            return normalized.ToString();
+        }
+
+        /// <summary>Every comparable line of <paramref name="text"/> is a whole entry; no comparable line is no match.</summary>
+        internal static bool IsWholeEntry(string text, string entries, Func<string, string> stripTags)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return false;
+            }
+            bool judged = false;
+            foreach (string rawLine in text.Split('\n'))
+            {
+                string line = NormalizeFragmentLine(rawLine);
+                if (line == null)
+                {
+                    continue;
+                }
+                string normalized = NormalizeForContainment(stripTags(line));
+                if (normalized.Length == 0)
+                {
+                    continue;
+                }
+                if (!entries.Contains("\n" + normalized + "\n"))
+                {
+                    return false;
+                }
+                judged = true;
+            }
+            return judged;
+        }
+
         /// <summary>
         /// The per-line half of the capture fragment extractor: trims, drops a
         /// trailing truncation ellipsis (Text.Truncate clips to the drawn rect;

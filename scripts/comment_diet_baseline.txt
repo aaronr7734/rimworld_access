@@ -561,8 +561,8 @@
 25	src/Inspection/BillsMenuState.cs
 55	src/Inspection/Capture/ActionParityOracle.Game.cs
 23	src/Inspection/Capture/CaptureDescriptor.Game.cs
-57	src/Inspection/Capture/CaptureParityDiff.Game.cs
-32	src/Inspection/Capture/CaptureTextNormalization.cs
+59	src/Inspection/Capture/CaptureParityDiff.Game.cs
+34	src/Inspection/Capture/CaptureTextNormalization.cs
 37	src/Inspection/Capture/CapturedFieldEditController.Game.cs
 71	src/Inspection/Capture/CapturedRowBander.cs
 153	src/Inspection/Capture/CapturedRowFolder.Game.cs
@@ -1276,7 +1276,7 @@
 9	tests/RimWorldAccess.Tests/AsyncTextStabilityCoreTests.cs
 3	tests/RimWorldAccess.Tests/Building/PlacementFootprintNamesTests.cs
 4	tests/RimWorldAccess.Tests/Building/PlacementHelpMergeTests.cs
-9	tests/RimWorldAccess.Tests/Inspection/CaptureTextNormalizationTests.cs
+10	tests/RimWorldAccess.Tests/Inspection/CaptureTextNormalizationTests.cs
 19	tests/RimWorldAccess.Tests/Inspection/CapturedRowBanderTests.cs
 10	tests/RimWorldAccess.Tests/Inspection/CapturedRowResidueTests.cs
 5	tests/RimWorldAccess.Tests/Inspection/GizmoDescriptionFragmentsTests.cs

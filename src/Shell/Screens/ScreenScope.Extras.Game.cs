@@ -524,22 +524,11 @@ namespace RimWorldAccess.Shell
                     AppendName(all, names, text);
                 }
             }
-            return new PresentedHaystacks { All = NormalizeHaystack(all), Names = NormalizeHaystack(names) };
-        }
-
-        /// <summary>Per entry and newline-delimited, so a short label can match a WHOLE entry.</summary>
-        private static string NormalizeHaystack(StringBuilder sb)
-        {
-            var normalized = new StringBuilder("\n");
-            foreach (string entry in sb.ToString().StripTags().Split('\n'))
+            return new PresentedHaystacks
             {
-                string line = CaptureTextNormalization.NormalizeForContainment(entry);
-                if (line.Length > 0)
-                {
-                    normalized.Append(line).Append('\n');
-                }
-            }
-            return normalized.ToString();
+                All = CaptureTextNormalization.NormalizeEntries(all.ToString(), s => s.StripTags()),
+                Names = CaptureTextNormalization.NormalizeEntries(names.ToString(), s => s.StripTags()),
+            };
         }
 
         private static void AppendPresented(StringBuilder all, StringBuilder names, ElementDescription d)

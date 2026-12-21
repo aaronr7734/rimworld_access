@@ -147,5 +147,37 @@ namespace RimWorldAccess.Tests.Inspection
             Assert.False(CaptureTextNormalization.IsUnmirrored("<color=red>colored text</color>", haystack, stripTags));
             Assert.True(called);
         }
+
+        // ---- NormalizeEntries / IsWholeEntry ----
+
+        [Fact]
+        public void NormalizeEntries_OneNormalizedEntryPerLine()
+        {
+            Assert.Equal("\nopen\npersonalitysoloist\n",
+                CaptureTextNormalization.NormalizeEntries("Open\n\n- -\nPersonality: Soloist", s => s));
+        }
+
+        [Fact]
+        public void NormalizeEntries_ContainmentCannotStraddleEntries()
+        {
+            string entries = CaptureTextNormalization.NormalizeEntries("Haul\nAnimals", s => s);
+            Assert.True(CaptureTextNormalization.IsUnmirrored("Haul animals", entries, s => s));
+        }
+
+        [Fact]
+        public void IsWholeEntry_MatchesOnlyAWholeEntry()
+        {
+            string entries = CaptureTextNormalization.NormalizeEntries("Overview\nPersonality: Soloist", s => s);
+            Assert.True(CaptureTextNormalization.IsWholeEntry("Overview", entries, s => s));
+            Assert.False(CaptureTextNormalization.IsWholeEntry("Soloist", entries, s => s));
+        }
+
+        [Fact]
+        public void IsWholeEntry_NoComparableText_IsNotAMatch()
+        {
+            string entries = CaptureTextNormalization.NormalizeEntries("ok", s => s);
+            Assert.False(CaptureTextNormalization.IsWholeEntry("ok", entries, s => s));
+            Assert.False(CaptureTextNormalization.IsWholeEntry("", entries, s => s));
+        }
     }
 }
