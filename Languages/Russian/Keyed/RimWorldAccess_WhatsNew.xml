@@ -188,6 +188,12 @@ RimTalk, RimWorld Together и Animal Traits снова правильно раб
 Вы можете открыть это сообщение снова в любое время через «Что нового» в главном меню или меню паузы.\n
 Когда закончите, нажмите Escape или выберите «Закрыть». Спасибо, что играете, и приятной игры!</RimWorldAccess.WhatsNew.Message.2_0_rc12>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc13>На этот раз всего одно небольшое исправление.\n
+Исправления.\n
+Исправлено то, что правая квадратная скобка не открывала меню правого клика, которые некоторые моды добавляют к гизмо по-своему, например меню расписания в VFE Tribals Auto Gathering.\n
+Вы можете открыть это сообщение снова в любое время через «Что нового» в главном меню или меню паузы.\n
+Когда закончите, нажмите Escape или выберите «Закрыть». Спасибо, что играете, и приятной игры!</RimWorldAccess.WhatsNew.Message.2_0_rc13>
+
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access обновлён. Выберите «Открыть список изменений», чтобы прочитать об изменениях на сайте.</RimWorldAccess.WhatsNew.Message.Default>
   <RimWorldAccess.WhatsNew.Button.NextAnnouncement>Перейти к следующему объявлению (осталось {0})</RimWorldAccess.WhatsNew.Button.NextAnnouncement>
   <RimWorldAccess.WhatsNew.Button.MarkAllRead>Отметить все {0_numCase ? объявление : объявления : объявлений} как прочитанные</RimWorldAccess.WhatsNew.Button.MarkAllRead>

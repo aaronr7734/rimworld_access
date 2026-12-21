@@ -208,6 +208,12 @@ Behoben: Einige Schaltflächen, die Mods zu Tabs im Infobereich hinzufügen, feh
 Du kannst diese Mitteilung jederzeit über "Neuigkeiten" im Hauptmenü oder im Pausenmenü wieder öffnen.\n
 Drücke Escape oder wähle "Schließen", wenn du fertig bist. Danke fürs Spielen und viel Spaß!</RimWorldAccess.WhatsNew.Message.2_0_rc12>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc13>Diesmal gibt es nur eine kleine Fehlerbehebung.\n
+Fehlerbehebungen.\n
+Behoben: Die rechte eckige Klammer erreichte die Rechtsklickmenüs nicht, die manche Mods auf ihre eigene Art zu Befehlen hinzufügen, etwa das Zeitplanmenü von VFE Tribals Auto Gathering.\n
+Du kannst diese Mitteilung jederzeit über "Neuigkeiten" im Hauptmenü oder im Pausenmenü wieder öffnen.\n
+Drücke Escape oder wähle "Schließen", wenn du fertig bist. Danke fürs Spielen und viel Spaß!</RimWorldAccess.WhatsNew.Message.2_0_rc13>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access wurde aktualisiert. Die Änderungen findest du auf der Webseite. Wähle dazu "Änderungsprotokoll im Browser öffnen".</RimWorldAccess.WhatsNew.Message.Default>
 

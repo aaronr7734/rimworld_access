@@ -209,6 +209,12 @@ Corrigidos alguns botões que os mods acrescentam aos separadores de inspecção
 Podes reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
 Pressiona Escape, ou escolhe Fechar, quando terminares. Obrigado por jogares, e diverte-te!</RimWorldAccess.WhatsNew.Message.2_0_rc12>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc13>Desta vez, só uma pequena correcção.\n
+Correcções.\n
+Corrigido o Parêntese Recto Direito, que não abria os menus de clique direito que alguns mods acrescentam aos gizmos à sua maneira, como o menu de agendamento do VFE Tribals Auto Gathering.\n
+Podes reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
+Pressiona Escape, ou escolhe Fechar, quando terminares. Obrigado por jogares, e diverte-te!</RimWorldAccess.WhatsNew.Message.2_0_rc13>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>O RimWorld Access foi actualizado. Escolhe Abrir changelog para leres o que mudou no site.</RimWorldAccess.WhatsNew.Message.Default>
 

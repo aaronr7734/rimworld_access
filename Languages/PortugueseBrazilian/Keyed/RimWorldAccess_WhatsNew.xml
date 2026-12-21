@@ -209,6 +209,12 @@ Corrigido: alguns botões que os mods adicionam às abas de inspeção não apar
 Você pode reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
 Pressione Esc, ou escolha Fechar, quando terminar. Obrigado por jogar, e aproveite!</RimWorldAccess.WhatsNew.Message.2_0_rc12>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc13>Só uma pequena correção desta vez.\n
+Correções.\n
+Corrigido: o Colchete Direito não abria os menus de clique direito que alguns mods adicionam aos gizmos do seu próprio jeito, como o menu de agendamento do VFE Tribals Auto Gathering.\n
+Você pode reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
+Pressione Esc, ou escolha Fechar, quando terminar. Obrigado por jogar, e aproveite!</RimWorldAccess.WhatsNew.Message.2_0_rc13>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>O RimWorld Access foi atualizado. Escolha Abrir changelog para ler o que mudou no site.</RimWorldAccess.WhatsNew.Message.Default>
 

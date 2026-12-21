@@ -64,6 +64,7 @@ namespace RimWorldAccess
             new Announcement("2.0 RC 10", readKey: "2.0-rc10", messageId: "2_0_rc10"),
             new Announcement("2.0 RC 11", readKey: "2.0-rc11", messageId: "2_0_rc11"),
             new Announcement("2.0 RC 12", readKey: "2.0-rc12", messageId: "2_0_rc12"),
+            new Announcement("2.0 RC 13", readKey: "2.0-rc13", messageId: "2_0_rc13"),
         };
     }
 }

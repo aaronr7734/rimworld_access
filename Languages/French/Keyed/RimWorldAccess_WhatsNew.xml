@@ -208,6 +208,12 @@ Correction de certains boutons que les mods ajoutent aux onglets d'inspection, q
 Vous pouvez rouvrir ce message à tout moment depuis Quoi de neuf dans le menu principal ou le menu pause.\n
 Appuyez sur Échap, ou choisissez Fermer, quand vous avez terminé. Merci d'y jouer, et bon jeu !</RimWorldAccess.WhatsNew.Message.2_0_rc12>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc13>Juste une petite correction cette fois.\n
+Corrections.\n
+Correction du Crochet droit, qui n'ouvrait pas les menus de clic droit que certains mods ajoutent aux commandes à leur façon, comme le menu de planification de VFE Tribals Auto Gathering.\n
+Vous pouvez rouvrir ce message à tout moment depuis Quoi de neuf dans le menu principal ou le menu pause.\n
+Appuyez sur Échap, ou choisissez Fermer, quand vous avez terminé. Merci d'y jouer, et bon jeu !</RimWorldAccess.WhatsNew.Message.2_0_rc13>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access a été mis à jour. Choisissez Ouvrir le journal des modifications pour lire ce qui a changé sur le site web.</RimWorldAccess.WhatsNew.Message.Default>
 
