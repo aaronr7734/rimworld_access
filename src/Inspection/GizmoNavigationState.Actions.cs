@@ -248,7 +248,7 @@ namespace RimWorldAccess
                 GizmoHandlerRegistry.AppendRightClickChanges(outcomes, gizmo, gizmoOwner, changes);
 
             if (changes.Count > 0)
-                TolkHelper.SpeakData(JoinSentences(changes));
+                TolkHelper.SpeakData(AnnouncementComposer.JoinSentences(changes));
         }
 
         private static bool TryReadToggle(Command_Toggle toggle, out bool isOn)

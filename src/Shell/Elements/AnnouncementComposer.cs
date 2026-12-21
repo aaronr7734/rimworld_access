@@ -179,9 +179,7 @@ namespace RimWorldAccess.Shell
             AppendStateWords(d, v, words);
             if (d.Disabled)
                 words.Add(v.Word(ElementStateWord.Disabled));
-            // "Read only" is a control state; on a roleless label, heading or bar it would
-            // mislead, since those were never adjustable.
-            if (d.ReadOnly && d.Role != ElementRole.None)
+            if (SpeaksReadOnly(d, v))
                 words.Add(v.Word(ElementStateWord.ReadOnly));
             if (words.Count > 0)
                 fragments.Add(string.Join(", ", words.ToArray()));
@@ -262,11 +260,16 @@ namespace RimWorldAccess.Shell
 
             if (d.Disabled)
                 words.Add(v.Word(ElementStateWord.Disabled));
-            // Read-only is a control state; never spoken for a roleless element.
-            if (d.ReadOnly && d.Role != ElementRole.None)
+            if (SpeaksReadOnly(d, v))
                 words.Add(v.Word(ElementStateWord.ReadOnly));
 
             return string.Join(", ", words.ToArray());
+        }
+
+        /// <summary>"Read only" is a control state: plain text rows were never adjustable, so only a spoken role earns it.</summary>
+        private static bool SpeaksReadOnly(ElementDescription d, IShellVocabulary v)
+        {
+            return d.ReadOnly && !string.IsNullOrEmpty(v.RoleWord(d.Role));
         }
 
         private static void AppendStateWords(ElementDescription d, IShellVocabulary v, List<string> words)
@@ -309,10 +312,21 @@ namespace RimWorldAccess.Shell
         /// <summary>Joins fragments with ". ", skipping the period when one already ends in sentence punctuation.</summary>
         private static string Join(List<string> fragments)
         {
+            return JoinSentences(fragments);
+        }
+
+        /// <summary>Joins fragments with ". ", skipping the period after sentence punctuation; blanks drop.</summary>
+        public static string JoinSentences(params string[] fragments)
+        {
+            return JoinSentences((IList<string>)fragments);
+        }
+
+        public static string JoinSentences(IList<string> fragments)
+        {
             var sb = new StringBuilder();
             for (int i = 0; i < fragments.Count; i++)
             {
-                string fragment = fragments[i].Trim();
+                string fragment = fragments[i]?.Trim() ?? "";
                 if (fragment.Length == 0)
                     continue;
                 if (sb.Length > 0)

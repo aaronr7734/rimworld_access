@@ -198,7 +198,7 @@ namespace RimWorldAccess.Shell
             if (!revealed)
             {
                 parts.Add(SanitizeText("UndiscoveredEntityDesc".Translate().Resolve()));
-                return JoinSentences(parts);
+                return AnnouncementComposer.JoinSentences(parts);
             }
 
             parts.Add(SanitizeText(entry.Description));
@@ -227,7 +227,7 @@ namespace RimWorldAccess.Shell
                 parts.Add((string)"ResearchUnlocks".Translate().Resolve() + ": " + string.Join(", ", names.ToArray()));
             }
 
-            return JoinSentences(parts);
+            return AnnouncementComposer.JoinSentences(parts);
         }
 
         /// <summary>The entry under the keyboard cursor, for <see cref="EntityCodexEntryRingPatch"/>. With one content region and nothing else, the cursor is always on an entry.</summary>
@@ -351,30 +351,6 @@ namespace RimWorldAccess.Shell
             }
 
             WindowlessFloatMenuState.Open(options, colonistOrders: false);
-        }
-
-        /// <summary>
-        /// Joins detail fragments the way <see cref="AnnouncementComposer"/> joins its own,
-        /// skipping the separating period after a fragment that already ends a sentence.
-        /// </summary>
-        private static string JoinSentences(List<string> parts)
-        {
-            var sb = new StringBuilder();
-            for (int i = 0; i < parts.Count; i++)
-            {
-                string fragment = parts[i] == null ? "" : parts[i].Trim();
-                if (fragment.Length == 0)
-                    continue;
-                if (sb.Length > 0)
-                {
-                    char last = sb[sb.Length - 1];
-                    if (last != '.' && last != '!' && last != '?' && last != ':')
-                        sb.Append('.');
-                    sb.Append(' ');
-                }
-                sb.Append(fragment);
-            }
-            return sb.ToString();
         }
 
         /// <summary>Strips the paragraph newlines vanilla embeds in game text.</summary>

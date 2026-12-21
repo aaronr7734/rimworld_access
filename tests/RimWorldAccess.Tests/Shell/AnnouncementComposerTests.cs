@@ -168,6 +168,29 @@ public class AnnouncementComposerTests
             Focus(new ElementDescription { Label = "New faction: Cannibal tribe", ReadOnly = true }));
     }
 
+    [Theory]
+    [InlineData(ElementRole.TreeItem)]
+    [InlineData(ElementRole.MenuItem)]
+    public void ReadOnly_SilentForPlainTextRows(ElementRole role)
+    {
+        Assert.Equal("Build geothermal plants",
+            Focus(new ElementDescription { Label = "Build geothermal plants", Role = role, ReadOnly = true }));
+    }
+
+    [Fact]
+    public void Cell_ReadOnly_SilentForPlainCell()
+    {
+        Assert.Equal("Mood. 50%",
+            Cell(new ElementDescription { Label = "Mood", Value = "50%", Role = ElementRole.TableCell, Axis = CellAxis.Entry, ReadOnly = true }));
+    }
+
+    [Fact]
+    public void JoinSentences_KeepsTheFragmentsOwnPunctuation()
+    {
+        Assert.Equal("Snooze Harp? These depend on it: Piano. Back",
+            AnnouncementComposer.JoinSentences("Snooze Harp?", "These depend on it:", null, " ", "Piano", "Back"));
+    }
+
     [Fact]
     public void ReadOnly_SpokenForNonAdjustableControl()
     {

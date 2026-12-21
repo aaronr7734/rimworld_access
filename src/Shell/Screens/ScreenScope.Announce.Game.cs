@@ -103,9 +103,7 @@ namespace RimWorldAccess.Shell
 
         protected static string CombinePrefixFragments(string a, string b)
         {
-            if (string.IsNullOrEmpty(a)) return b;
-            if (string.IsNullOrEmpty(b)) return a;
-            return a + ". " + b;
+            return AnnouncementComposer.JoinSentences(a, b);
         }
 
         /// <summary>
@@ -157,7 +155,7 @@ namespace RimWorldAccess.Shell
             string composed = AnnouncementComposer.ComposeFocus(
                 d, TranslatedShellVocabulary.Instance, TextDialogShared.StandardComposeOptions());
             string prefix = AnnouncePrefix(Model.RegionIndex, region.Index);
-            return string.IsNullOrEmpty(prefix) ? composed : prefix + ". " + composed;
+            return AnnouncementComposer.JoinSentences(prefix, composed);
         }
 
         /// <summary>

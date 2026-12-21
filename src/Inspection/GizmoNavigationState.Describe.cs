@@ -227,7 +227,7 @@ namespace RimWorldAccess
             AppendFragment(parts, description);
             AppendFragment(parts, fragments.TargetRangeSuffix);
 
-            return JoinSentences(parts);
+            return AnnouncementComposer.JoinSentences(parts);
         }
 
         /// <summary>
@@ -252,7 +252,7 @@ namespace RimWorldAccess
                 AppendFragment(parts, TrimLeadingSeparator(adapter.InteractionHint
                     ?? "RimWorldAccess.Inspection.Gizmo.HintArrowsToAdjust".Translate().ToString()));
             }
-            return JoinSentences(parts);
+            return AnnouncementComposer.JoinSentences(parts);
         }
 
         /// <summary>
@@ -275,30 +275,6 @@ namespace RimWorldAccess
         {
             if (!string.IsNullOrEmpty(fragment))
                 parts.Add(fragment);
-        }
-
-        /// <summary>
-        /// Joins fragments the way AnnouncementComposer does: ". ", skipping the period when the
-        /// fragment already ends in sentence punctuation, never a newline.
-        /// </summary>
-        private static string JoinSentences(List<string> parts)
-        {
-            var sb = new System.Text.StringBuilder();
-            for (int i = 0; i < parts.Count; i++)
-            {
-                string fragment = parts[i].Trim();
-                if (fragment.Length == 0)
-                    continue;
-                if (sb.Length > 0)
-                {
-                    char last = sb[sb.Length - 1];
-                    if (last != '.' && last != '!' && last != '?' && last != ':')
-                        sb.Append('.');
-                    sb.Append(' ');
-                }
-                sb.Append(fragment);
-            }
-            return sb.ToString();
         }
 
         /// <summary>

@@ -72,11 +72,7 @@ namespace RimWorldAccess.Shell
 
         private static string Join(string lead, string rest)
         {
-            if (string.IsNullOrEmpty(lead))
-            {
-                return rest;
-            }
-            return string.IsNullOrEmpty(rest) ? lead : lead + ". " + rest;
+            return AnnouncementComposer.JoinSentences(lead, rest);
         }
 
         /// <summary>

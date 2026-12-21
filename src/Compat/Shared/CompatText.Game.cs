@@ -45,32 +45,9 @@ namespace RimWorldAccess.Shell
             return () => Flatten(ModText(key));
         }
 
-        /// <summary>
-        /// Joins fragments with ". ", skipping the period when a fragment already ends in sentence
-        /// punctuation -- the same rule <see cref="AnnouncementComposer"/> applies between its own.
-        /// </summary>
         public static string JoinSentences(List<string> parts)
         {
-            var sb = new StringBuilder();
-            for (int i = 0; i < parts.Count; i++)
-            {
-                string fragment = parts[i] == null ? "" : parts[i].Trim();
-                if (fragment.Length == 0)
-                {
-                    continue;
-                }
-                if (sb.Length > 0)
-                {
-                    char last = sb[sb.Length - 1];
-                    if (last != '.' && last != '!' && last != '?' && last != ':')
-                    {
-                        sb.Append('.');
-                    }
-                    sb.Append(' ');
-                }
-                sb.Append(fragment);
-            }
-            return sb.ToString();
+            return AnnouncementComposer.JoinSentences(parts);
         }
 
         // StripTags first: the mod styles warnings inline (<b>, color tags), and a screen reader
