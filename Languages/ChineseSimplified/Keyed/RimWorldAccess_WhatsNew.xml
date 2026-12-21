@@ -182,6 +182,18 @@ RimTalk、RimWorld Together 和 Animal Traits 在最新更新后，再次可以�
 你可以随时从主菜单或暂停菜单中的「更新说明」重新打开这段内容。\n
 完成后按 Escape 键，或选择「关闭」。感谢你的游玩，祝你游戏愉快！</RimWorldAccess.WhatsNew.Message.2_0_rc10>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc11>节日快乐！这次更新加入了对 Semi Random Research 的支持，并跟进了 Colony Manager Redux 的最新更新，包括它新的交易选项卡。\n
+新功能。\n
+现在支持 Semi Random Research。按 F6 会打开该模组的研究界面，其中列出了可选的项目。在某个项目上按回车会显示它的详情和开始按钮，按 Delete 会将它暂时搁置。\n
+改进了对 Colony Manager Redux 最新更新的支持，包括它新的交易选项卡。每个出售或购买条目都会读作一行，比如"多于 25 时出售"。按回车会打开它的设置，按右方括号可以复制或移除它，Ctrl 或 Command 配合上箭头和下箭头可以移动它。你也可以在该模组新的搜索框中输入文字。\n
+改动。\n
+纯文本末尾不再读出"只读"。无法更改的控件仍然会读出它，比如锁定的复选框。\n
+模组用"-1"和"+1"按钮绘制的数值设置，现在会读作一个微调框，可以用方向键调整。\n
+修复。\n
+修复了 Colony Manager Redux 的畜牧和生产选项卡在该模组最新更新后无法读出的问题。\n
+你可以随时从主菜单或暂停菜单中的「更新说明」重新打开这段内容。\n
+完成后按 Escape 键，或选择「关闭」。感谢你的游玩，祝你游戏愉快！</RimWorldAccess.WhatsNew.Message.2_0_rc11>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access 已更新。请选择「打开更新日志」以在网站上阅读更新内容。</RimWorldAccess.WhatsNew.Message.Default>
 

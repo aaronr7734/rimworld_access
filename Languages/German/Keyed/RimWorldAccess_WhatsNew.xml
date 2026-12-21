@@ -182,6 +182,18 @@ Tastenkürzel landen mit AZERTY, QWERTZ und anderen nicht-amerikanischen Tastatu
 Du kannst diese Mitteilung jederzeit über "Neuigkeiten" im Hauptmenü oder im Pausenmenü wieder öffnen.\n
 Drücke Escape oder wähle "Schließen", wenn du fertig bist. Danke fürs Spielen und viel Spaß!</RimWorldAccess.WhatsNew.Message.2_0_rc10>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc11>Frohe Feiertage! Dieses Update bringt Unterstützung für Semi Random Research und holt das neueste Update von Colony Manager Redux nach, einschließlich seines neuen Handels-Tabs.\n
+Neue Funktionen.\n
+Semi Random Research wird jetzt unterstützt. F6 öffnet den Forschungsbildschirm der Mod, der die angebotenen Projekte auflistet. Enter auf einem Projekt zeigt seine Details und die Start-Schaltfläche, und Entf schiebt es auf.\n
+Bessere Unterstützung für das neueste Update von Colony Manager Redux, einschließlich des neuen Handels-Tabs. Jeder Verkaufs- oder Kaufeintrag wird als eine einzige Zeile vorgelesen, etwa "Verkaufen, wenn mehr als 25". Enter öffnet seine Einstellungen, die rechte eckige Klammer bietet Duplizieren und Entfernen an, und mit Strg oder Befehlstaste plus Pfeil nach oben und Pfeil nach unten verschiebst du ihn. Du kannst auch in die neuen Suchfelder der Mod tippen.\n
+Änderungen.\n
+Reiner Text endet nicht mehr mit "schreibgeschützt". Steuerelemente, die du nicht ändern kannst, etwa ein gesperrtes Kontrollfeld, sagen es weiterhin.\n
+Zahleneinstellungen, die eine Mod mit den Schaltflächen "-1" und "+1" zeichnet, werden als ein einziger Wertregler vorgelesen, den du mit den Pfeiltasten änderst.\n
+Fehlerbehebungen.\n
+Behoben: Die Tabs Viehzucht und Produktion von Colony Manager Redux wurden nach dem neuesten Update der Mod nicht mehr vorgelesen.\n
+Du kannst diese Mitteilung jederzeit über "Neuigkeiten" im Hauptmenü oder im Pausenmenü wieder öffnen.\n
+Drücke Escape oder wähle "Schließen", wenn du fertig bist. Danke fürs Spielen und viel Spaß!</RimWorldAccess.WhatsNew.Message.2_0_rc11>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access wurde aktualisiert. Die Änderungen findest du auf der Webseite. Wähle dazu "Änderungsprotokoll im Browser öffnen".</RimWorldAccess.WhatsNew.Message.Default>
 

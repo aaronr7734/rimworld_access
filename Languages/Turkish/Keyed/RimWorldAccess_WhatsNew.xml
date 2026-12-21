@@ -183,6 +183,18 @@ AZERTY, QWERTZ ve diğer ABD dışı klavye düzenlerinde kısayolların yanlı�
 Bunu istediğin zaman ana menüdeki veya duraklatma menüsündeki Yenilikler'den yeniden açabilirsin.\n
 İşin bittiğinde Escape'e bas veya Kapat'ı seç. Oynadığın için teşekkürler, iyi oyunlar!</RimWorldAccess.WhatsNew.Message.2_0_rc10>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc11>Mutlu yıllar! Bu güncelleme Semi Random Research desteği ekliyor ve yeni Ticaret sekmesi dahil Colony Manager Redux'un en son güncellemesine ayak uyduruyor.\n
+Yeni özellikler.\n
+Semi Random Research artık destekleniyor. F6, modun sunulan projeleri listeleyen araştırma ekranını açıyor. Bir projede Enter ayrıntılarını ve Başlat düğmesini gösteriyor, Delete ise onu erteliyor.\n
+Colony Manager Redux'un en son güncellemesi için daha iyi destek; yeni Ticaret sekmesi dahil. Her satış veya alış girdisi tek satır olarak okunuyor, örneğin "25 üzerindeyse sat". Enter ayarlarını açıyor, Sağ Köşeli Parantez Kopyala ve Kaldır seçeneklerini sunuyor, Ctrl veya Command ile Yukarı Ok ve Aşağı Ok onu taşıyor. Modun yeni arama kutularına da yazabilirsin.\n
+Değişiklikler.\n
+Düz metin artık "salt okunur" ile bitmiyor. Değiştiremediğin denetimler, örneğin kilitli bir onay kutusu, bunu hâlâ söylüyor.\n
+Bir modun "-1" ve "+1" düğmeleriyle çizdiği sayı ayarları, ok tuşlarıyla değiştirdiğin tek bir değer ayarlayıcı olarak okunuyor.\n
+Düzeltmeler.\n
+Colony Manager Redux'un Hayvancılık ve Üretim sekmelerinin modun en son güncellemesinden sonra okunmaması düzeltildi.\n
+Bunu istediğin zaman ana menüdeki veya duraklatma menüsündeki Yenilikler'den yeniden açabilirsin.\n
+İşin bittiğinde Escape'e bas veya Kapat'ı seç. Oynadığın için teşekkürler, iyi oyunlar!</RimWorldAccess.WhatsNew.Message.2_0_rc11>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access güncellendi. Web sitesinde neyin değiştiğini okumak için 'Değişiklik günlüğünü aç' seçeneğini seç.</RimWorldAccess.WhatsNew.Message.Default>
 

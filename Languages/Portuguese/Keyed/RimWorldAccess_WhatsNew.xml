@@ -183,6 +183,18 @@ Corrigidos os atalhos que caíam nas teclas erradas com AZERTY, QWERTZ e outras 
 Podes reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
 Pressiona Escape, ou escolhe Fechar, quando terminares. Obrigado por jogares, e diverte-te!</RimWorldAccess.WhatsNew.Message.2_0_rc10>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc11>Boas festas! Esta actualização acrescenta suporte ao Semi Random Research e acompanha a actualização mais recente do Colony Manager Redux, incluindo o seu novo separador Comércio.\n
+Novas funcionalidades.\n
+O Semi Random Research já é suportado. O F6 abre o ecrã de investigação do mod, que lista os projectos propostos. O Enter num projecto mostra os seus detalhes e o botão Iniciar, e o Delete adia-o.\n
+Melhor suporte para a actualização mais recente do Colony Manager Redux, incluindo o seu novo separador Comércio. Cada entrada de venda ou de compra lê-se como uma só linha, como "Vender se houver mais de 25". O Enter abre as suas definições, o Parêntese Recto Direito oferece Duplicar e Remover, e o Ctrl ou o Comando com a Seta para Cima e a Seta para Baixo move-a. Também podes escrever nas novas caixas de pesquisa do mod.\n
+Alterações.\n
+O texto simples já não termina com "apenas leitura". Os controlos que não podes alterar, como uma caixa de selecção bloqueada, continuam a dizê-lo.\n
+As definições numéricas que um mod desenha com botões "-1" e "+1" lêem-se como uma única caixa de selecção numérica, que alteras com as teclas de seta.\n
+Correcções.\n
+Corrigidos os separadores Pecuária e Produção do Colony Manager Redux, que deixaram de ser lidos após a actualização mais recente do mod.\n
+Podes reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
+Pressiona Escape, ou escolhe Fechar, quando terminares. Obrigado por jogares, e diverte-te!</RimWorldAccess.WhatsNew.Message.2_0_rc11>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>O RimWorld Access foi actualizado. Escolhe Abrir changelog para leres o que mudou no site.</RimWorldAccess.WhatsNew.Message.Default>
 

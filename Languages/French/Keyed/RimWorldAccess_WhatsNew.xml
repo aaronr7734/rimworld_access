@@ -182,6 +182,18 @@ Correction des raccourcis qui tombaient sur les mauvaises touches avec les dispo
 Vous pouvez rouvrir ce message à tout moment depuis Quoi de neuf dans le menu principal ou le menu pause.\n
 Appuyez sur Échap, ou choisissez Fermer, quand vous avez terminé. Merci d'y jouer, et bon jeu !</RimWorldAccess.WhatsNew.Message.2_0_rc10>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc11>Joyeuses fêtes ! Cette mise à jour ajoute la prise en charge de Semi Random Research et suit la dernière mise à jour de Colony Manager Redux, y compris son nouvel onglet Commerce.\n
+Nouveautés.\n
+Semi Random Research est maintenant pris en charge. F6 ouvre l'écran de recherche du mod, qui liste les projets proposés. Entrée sur un projet affiche ses détails et son bouton Démarrer, et la touche Suppression le reporte.\n
+Meilleure prise en charge de la dernière mise à jour de Colony Manager Redux, y compris son nouvel onglet Commerce. Chaque entrée de vente ou d'achat se lit en une seule ligne, comme "Vendre si plus de 25". La touche Entrée ouvre ses paramètres, Crochet droit propose Dupliquer et Supprimer, et Ctrl ou Commande avec Flèche haut et Flèche bas la déplace. Vous pouvez aussi taper dans les nouvelles zones de recherche du mod.\n
+Changements.\n
+Le texte simple ne se termine plus par "lecture seule". Les contrôles que vous ne pouvez pas modifier, comme une case à cocher verrouillée, le disent toujours.\n
+Les paramètres numériques qu'un mod dessine avec des boutons "-1" et "+1" se lisent comme une seule zone de sélection numérique, que vous modifiez avec les touches fléchées.\n
+Corrections.\n
+Correction des onglets Élevage et Production de Colony Manager Redux, qui n'étaient plus lus depuis la dernière mise à jour du mod.\n
+Vous pouvez rouvrir ce message à tout moment depuis Quoi de neuf dans le menu principal ou le menu pause.\n
+Appuyez sur Échap, ou choisissez Fermer, quand vous avez terminé. Merci d'y jouer, et bon jeu !</RimWorldAccess.WhatsNew.Message.2_0_rc11>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access a été mis à jour. Choisissez Ouvrir le journal des modifications pour lire ce qui a changé sur le site web.</RimWorldAccess.WhatsNew.Message.Default>
 

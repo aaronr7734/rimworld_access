@@ -183,6 +183,18 @@ Corrigidos os atalhos que caíam nas teclas erradas com AZERTY, QWERTZ e outros 
 Você pode reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
 Pressione Esc, ou escolha Fechar, quando terminar. Obrigado por jogar, e aproveite!</RimWorldAccess.WhatsNew.Message.2_0_rc10>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc11>Boas festas! Esta atualização adiciona suporte ao Semi Random Research e acompanha a atualização mais recente do Colony Manager Redux, incluindo a nova aba Comércio.\n
+Novidades.\n
+O Semi Random Research agora tem suporte. O F6 abre a tela de pesquisa do mod, que lista os projetos oferecidos. O Enter em um projeto mostra os detalhes e o botão Iniciar, e o Delete o adia.\n
+Melhor suporte à atualização mais recente do Colony Manager Redux, incluindo a nova aba Comércio. Cada entrada de venda ou de compra é lida como uma única linha, como "Vender se houver mais de 25". O Enter abre as configurações dela, o Colchete Direito oferece Duplicar e Remover, e o Ctrl ou o Comando com a Seta para Cima e a Seta para Baixo a move. Você também pode digitar nas novas caixas de busca do mod.\n
+Mudanças.\n
+Texto simples não termina mais com "somente leitura". Controles que você não pode alterar, como uma caixa de seleção bloqueada, ainda dizem isso.\n
+Configurações numéricas que um mod desenha com botões "-1" e "+1" são lidas como uma única caixa de seleção numérica, que você altera com as setas.\n
+Correções.\n
+Corrigidas as abas Pecuária e Produção do Colony Manager Redux, que deixaram de ser lidas após a atualização mais recente do mod.\n
+Você pode reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
+Pressione Esc, ou escolha Fechar, quando terminar. Obrigado por jogar, e aproveite!</RimWorldAccess.WhatsNew.Message.2_0_rc11>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>O RimWorld Access foi atualizado. Escolha Abrir changelog para ler o que mudou no site.</RimWorldAccess.WhatsNew.Message.Default>
 

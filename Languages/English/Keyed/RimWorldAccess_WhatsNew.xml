@@ -182,6 +182,18 @@ Fixed hotkeys landing on the wrong keys with AZERTY, QWERTZ and other non-US key
 You can reopen this any time from What's New in the main menu or the pause menu.\n
 Press Escape, or choose Close, when you are done. Thank you for playing, and enjoy!</RimWorldAccess.WhatsNew.Message.2_0_rc10>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc11>Happy holidays! This update adds Semi Random Research support and catches up with Colony Manager Redux's latest update, including its new Trading tab.\n
+New features.\n
+Semi Random Research is supported. F6 opens the mod's research screen, which lists the offered projects. Enter on one shows its details and Start button, and Delete snoozes it.\n
+Better support for Colony Manager Redux's latest update, including its new Trading tab. Each Sell or Buy entry reads as one line, like "Sell if more than 25". Enter opens its settings, Right Bracket offers Duplicate and Remove, and Ctrl or Command with Up and Down moves it. You can also type in the mod's new search boxes.\n
+Changes.\n
+Plain text no longer ends with "read only". Controls you can't change, like a locked checkbox, still say it.\n
+Number settings that a mod draws with "-1" and "+1" buttons read as one spin box you change with the arrow keys.\n
+Fixes.\n
+Fixed the Colony Manager Redux Livestock and Production tabs going unread after the mod's latest update.\n
+You can reopen this any time from What's New in the main menu or the pause menu.\n
+Press Escape, or choose Close, when you are done. Thank you for playing, and enjoy!</RimWorldAccess.WhatsNew.Message.2_0_rc11>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access has been updated. Choose Open Changelog to read what changed on the website.</RimWorldAccess.WhatsNew.Message.Default>
 
