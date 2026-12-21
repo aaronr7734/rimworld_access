@@ -195,6 +195,20 @@ Colony Manager Redux'un Hayvancılık ve Üretim sekmelerinin modun en son günc
 Bunu istediğin zaman ana menüdeki veya duraklatma menüsündeki Yenilikler'den yeniden açabilirsin.\n
 İşin bittiğinde Escape'e bas veya Kapat'ı seç. Oynadığın için teşekkürler, iyi oyunlar!</RimWorldAccess.WhatsNew.Message.2_0_rc11>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc12>Bu güncelleme Personality Plus desteği ekliyor; böylece kolonistlerinin ne kadar duygusuz olduğunu sonunda öğrenebilirsin. Ayrıca çoğu denetim sekmelerinde olmak üzere birkaç düzeltme de var.\n
+Yeni özellikler.\n
+Personality Plus desteği eklendi. Biyografi sekmesi bir kolonistin kişiliğini adının hemen ardından listeliyor, Enter ise modun kişilik penceresini açıyor.\n
+Değişiklikler.\n
+Daha fazla mod penceresi, yalnızca fareyle üzerine gelindiğinde gösterdiği ipuçlarını okuyor; örneğin Personality Plus'taki her görüşün açıklaması.\n
+Düzeltmeler.\n
+Daraltılmış Biyografi sekmesinin, bir kez açıldıktan sonra üzerindeki her şeyi okuması düzeltildi.\n
+"Bu sekmede de gösterilir" altındaki bir düğmeye basmanın, sekmenin geri kalanını düğmelerini tekrarlayan karışık bir listeye çevirmesi düzeltildi.\n
+Bir pencere açmak için bir satırda Enter'a bastığında denetim panelinin o satırı tekrar okuması düzeltildi.\n
+Rashad ağaç görünümlerinden nefret eder açıkken Home ve End'in açtığın bir kategorinin öğelerini atlaması düzeltildi.\n
+Modların denetim sekmelerine eklediği bazı düğmelerin "Bu sekmede de gösterilir" bölümünde görünmemesi düzeltildi.\n
+Bunu istediğin zaman ana menüdeki veya duraklatma menüsündeki Yenilikler'den yeniden açabilirsin.\n
+İşin bittiğinde Escape'e bas veya Kapat'ı seç. Oynadığın için teşekkürler, iyi oyunlar!</RimWorldAccess.WhatsNew.Message.2_0_rc12>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access güncellendi. Web sitesinde neyin değiştiğini okumak için 'Değişiklik günlüğünü aç' seçeneğini seç.</RimWorldAccess.WhatsNew.Message.Default>
 

@@ -195,6 +195,20 @@ Corrigidas as abas Pecuária e Produção do Colony Manager Redux, que deixaram 
 Você pode reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
 Pressione Esc, ou escolha Fechar, quando terminar. Obrigado por jogar, e aproveite!</RimWorldAccess.WhatsNew.Message.2_0_rc11>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc12>Esta atualização adiciona suporte ao Personality Plus, para você finalmente descobrir o quão insensíveis são seus colonos. Ela também traz algumas correções, principalmente nas abas de inspeção.\n
+Novidades.\n
+Adicionado suporte ao Personality Plus. A aba Perfil mostra a personalidade de um colono logo depois do nome, e o Enter abre a janela de personalidade do mod.\n
+Mudanças.\n
+Mais janelas de mods leem as dicas que só aparecem ao passar o mouse, como a explicação de cada opinião no Personality Plus.\n
+Correções.\n
+Corrigido: a aba Perfil retraída lia tudo o que há nela depois de você abri-la uma vez.\n
+Corrigido: pressionar um botão em "Também exibido nesta aba" transformava o resto da aba em uma lista confusa que repetia os botões dela.\n
+Corrigido: o painel de inspeção repetia uma linha quando você pressionava Enter nela para abrir uma janela.\n
+Corrigido: o Home e o End pulavam os itens de uma categoria que você abriu, com Rashad odeia árvores ativado.\n
+Corrigido: alguns botões que os mods adicionam às abas de inspeção não apareciam em "Também exibido nesta aba".\n
+Você pode reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
+Pressione Esc, ou escolha Fechar, quando terminar. Obrigado por jogar, e aproveite!</RimWorldAccess.WhatsNew.Message.2_0_rc12>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>O RimWorld Access foi atualizado. Escolha Abrir changelog para ler o que mudou no site.</RimWorldAccess.WhatsNew.Message.Default>
 

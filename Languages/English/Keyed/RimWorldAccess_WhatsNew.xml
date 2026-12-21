@@ -194,6 +194,20 @@ Fixed the Colony Manager Redux Livestock and Production tabs going unread after 
 You can reopen this any time from What's New in the main menu or the pause menu.\n
 Press Escape, or choose Close, when you are done. Thank you for playing, and enjoy!</RimWorldAccess.WhatsNew.Message.2_0_rc11>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc12>This update adds Personality Plus support, so you can finally find out just how callous your colonists are. It also has a handful of fixes, mostly on the inspection tabs.\n
+New features.\n
+Added support for Personality Plus. The Character tab lists a colonist's personality right after their name, and Enter opens the mod's personality window.\n
+Changes.\n
+More mod windows read the tooltips they only show on hover, like the explanation of each opinion in Personality Plus.\n
+Fixes.\n
+Fixed the collapsed Character tab reading out everything on it after you had opened it once.\n
+Fixed pressing a button under "Also shown on this tab" turning the rest of the tab into a jumbled list that repeated its buttons.\n
+Fixed the inspection panel repeating a row when you press Enter on it to open a window.\n
+Fixed Home and End skipping the items of a category you had opened, with Rashad Hates Treeviews on.\n
+Fixed some buttons that mods add to inspection tabs going missing from "Also shown on this tab".\n
+You can reopen this any time from What's New in the main menu or the pause menu.\n
+Press Escape, or choose Close, when you are done. Thank you for playing, and enjoy!</RimWorldAccess.WhatsNew.Message.2_0_rc12>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access has been updated. Choose Open Changelog to read what changed on the website.</RimWorldAccess.WhatsNew.Message.Default>
 

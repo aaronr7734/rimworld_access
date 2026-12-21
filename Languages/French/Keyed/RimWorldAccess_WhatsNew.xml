@@ -194,6 +194,20 @@ Correction des onglets Élevage et Production de Colony Manager Redux, qui n'ét
 Vous pouvez rouvrir ce message à tout moment depuis Quoi de neuf dans le menu principal ou le menu pause.\n
 Appuyez sur Échap, ou choisissez Fermer, quand vous avez terminé. Merci d'y jouer, et bon jeu !</RimWorldAccess.WhatsNew.Message.2_0_rc11>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc12>Cette mise à jour ajoute la prise en charge de Personality Plus : vous pouvez enfin savoir à quel point vos colons sont insensibles. Elle apporte aussi quelques corrections, surtout dans les onglets d'inspection.\n
+Nouveautés.\n
+Ajout de la prise en charge de Personality Plus. L'onglet Bio indique la personnalité d'un colon juste après son nom, et Entrée ouvre la fenêtre de personnalité du mod.\n
+Changements.\n
+Davantage de fenêtres de mods lisent les infobulles qu'elles n'affichent qu'au survol, comme l'explication de chaque opinion dans Personality Plus.\n
+Corrections.\n
+Correction de l'onglet Bio réduit, qui lisait tout son contenu après avoir été ouvert une fois.\n
+Correction de l'appui sur un bouton sous "Également affiché dans cet onglet", qui transformait le reste de l'onglet en une liste confuse répétant ses boutons.\n
+Correction du panneau d'inspection qui répétait une ligne quand vous appuyiez sur Entrée dessus pour ouvrir une fenêtre.\n
+Correction de Home et End qui sautaient les éléments d'une catégorie ouverte, avec Rashad déteste les arborescences activé.\n
+Correction de certains boutons que les mods ajoutent aux onglets d'inspection, qui manquaient dans "Également affiché dans cet onglet".\n
+Vous pouvez rouvrir ce message à tout moment depuis Quoi de neuf dans le menu principal ou le menu pause.\n
+Appuyez sur Échap, ou choisissez Fermer, quand vous avez terminé. Merci d'y jouer, et bon jeu !</RimWorldAccess.WhatsNew.Message.2_0_rc12>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access a été mis à jour. Choisissez Ouvrir le journal des modifications pour lire ce qui a changé sur le site web.</RimWorldAccess.WhatsNew.Message.Default>
 

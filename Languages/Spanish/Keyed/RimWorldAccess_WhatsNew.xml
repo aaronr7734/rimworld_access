@@ -195,6 +195,20 @@ Corregido que las pestañas Ganadería y Producción de Colony Manager Redux no 
 Puedes volver a abrir esto en cualquier momento desde Novedades en el menú principal o en el menú de pausa.\n
 Presiona Escape, o elige Cerrar, cuando hayas terminado. Gracias por jugar, y ¡disfruta!</RimWorldAccess.WhatsNew.Message.2_0_rc11>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc12>Esta actualización añade compatibilidad con Personality Plus, así que por fin puedes saber lo insensibles que son tus colonos. También trae unas cuantas correcciones, sobre todo en las pestañas de inspección.\n
+Novedades.\n
+Añadida compatibilidad con Personality Plus. La pestaña Personaje muestra la personalidad de un colono justo después de su nombre, y Enter abre la ventana de personalidad del mod.\n
+Cambios.\n
+Más ventanas de mods leen los textos de ayuda que solo muestran al pasar el ratón, como la explicación de cada opinión en Personality Plus.\n
+Correcciones.\n
+Corregido que la pestaña Personaje contraída leyera todo su contenido después de haberla abierto una vez.\n
+Corregido que pulsar un botón en "También se muestra en esta pestaña" convirtiera el resto de la pestaña en una lista confusa que repetía sus botones.\n
+Corregido que el panel de inspección repitiera una fila al pulsar Enter sobre ella para abrir una ventana.\n
+Corregido que Home y End se saltaran los elementos de una categoría abierta con Rashad odia las vistas de árbol activado.\n
+Corregido que faltaran en "También se muestra en esta pestaña" algunos botones que los mods añaden a las pestañas de inspección.\n
+Puedes volver a abrir esto en cualquier momento desde Novedades en el menú principal o en el menú de pausa.\n
+Presiona Escape, o elige Cerrar, cuando hayas terminado. Gracias por jugar, y ¡disfruta!</RimWorldAccess.WhatsNew.Message.2_0_rc12>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access se ha actualizado. Elige Abrir registro de cambios para leer qué cambió en el sitio web.</RimWorldAccess.WhatsNew.Message.Default>
 

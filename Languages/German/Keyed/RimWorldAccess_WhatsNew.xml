@@ -194,6 +194,20 @@ Behoben: Die Tabs Viehzucht und Produktion von Colony Manager Redux wurden nach 
 Du kannst diese Mitteilung jederzeit über "Neuigkeiten" im Hauptmenü oder im Pausenmenü wieder öffnen.\n
 Drücke Escape oder wähle "Schließen", wenn du fertig bist. Danke fürs Spielen und viel Spaß!</RimWorldAccess.WhatsNew.Message.2_0_rc11>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc12>Dieses Update bringt Unterstützung für Personality Plus, damit du endlich herausfindest, wie gefühllos deine Kolonisten wirklich sind. Außerdem gibt es eine Handvoll Fehlerbehebungen, die meisten in den Tabs des Infobereichs.\n
+Neue Funktionen.\n
+Unterstützung für Personality Plus. Der Tab Bio nennt die Persönlichkeit eines Kolonisten direkt nach seinem Namen, und Enter öffnet das Persönlichkeitsfenster der Mod.\n
+Änderungen.\n
+Mehr Mod-Fenster lesen die Tooltips vor, die sie nur beim Darüberfahren zeigen, etwa die Erklärung jeder Meinung in Personality Plus.\n
+Fehlerbehebungen.\n
+Behoben: Der eingeklappte Tab Bio las alles darauf vor, nachdem du ihn einmal geöffnet hattest.\n
+Behoben: Das Drücken einer Schaltfläche unter "Außerdem auf diesem Tab" machte aus dem Rest des Tabs eine wirre Liste, die seine Schaltflächen wiederholte.\n
+Behoben: Der Infobereich wiederholte eine Zeile, wenn du darauf Enter gedrückt hast, um ein Fenster zu öffnen.\n
+Behoben: Pos1 und Ende übersprangen die Einträge einer geöffneten Kategorie, wenn "Rashad hasst Baumansichten" eingeschaltet war.\n
+Behoben: Einige Schaltflächen, die Mods zu Tabs im Infobereich hinzufügen, fehlten unter "Außerdem auf diesem Tab".\n
+Du kannst diese Mitteilung jederzeit über "Neuigkeiten" im Hauptmenü oder im Pausenmenü wieder öffnen.\n
+Drücke Escape oder wähle "Schließen", wenn du fertig bist. Danke fürs Spielen und viel Spaß!</RimWorldAccess.WhatsNew.Message.2_0_rc12>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access wurde aktualisiert. Die Änderungen findest du auf der Webseite. Wähle dazu "Änderungsprotokoll im Browser öffnen".</RimWorldAccess.WhatsNew.Message.Default>
 

@@ -195,6 +195,20 @@ Corrigidos os separadores Pecuária e Produção do Colony Manager Redux, que de
 Podes reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
 Pressiona Escape, ou escolhe Fechar, quando terminares. Obrigado por jogares, e diverte-te!</RimWorldAccess.WhatsNew.Message.2_0_rc11>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc12>Esta actualização acrescenta suporte ao Personality Plus, para finalmente saberes o quão insensíveis são os teus colonos. Traz também algumas correcções, sobretudo nos separadores de inspecção.\n
+Novas funcionalidades.\n
+Adicionado suporte ao Personality Plus. O separador Personagem mostra a personalidade de um colono logo a seguir ao nome, e o Enter abre a janela de personalidade do mod.\n
+Alterações.\n
+Mais janelas de mods lêem as dicas que só mostram ao passar o rato, como a explicação de cada opinião no Personality Plus.\n
+Correcções.\n
+Corrigido o separador Personagem recolhido, que lia tudo o que contém depois de o teres aberto uma vez.\n
+Corrigido premir um botão em "Também exibido nesta aba", que transformava o resto do separador numa lista confusa que repetia os seus botões.\n
+Corrigido o painel de inspecção a repetir uma linha quando premes Enter nela para abrir uma janela.\n
+Corrigido o Home e o End a saltarem os itens de uma categoria que abriste, com Rashad odeia árvores activado.\n
+Corrigidos alguns botões que os mods acrescentam aos separadores de inspecção, que faltavam em "Também exibido nesta aba".\n
+Podes reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
+Pressiona Escape, ou escolhe Fechar, quando terminares. Obrigado por jogares, e diverte-te!</RimWorldAccess.WhatsNew.Message.2_0_rc12>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>O RimWorld Access foi actualizado. Escolhe Abrir changelog para leres o que mudou no site.</RimWorldAccess.WhatsNew.Message.Default>
 
