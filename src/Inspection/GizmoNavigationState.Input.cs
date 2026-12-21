@@ -284,7 +284,8 @@ namespace RimWorldAccess
                     return;
             }
 
-            if (HasRightClickOptions(rbGizmo) || GizmoHandlerRegistry.MayBranchOnRightClick(rbGizmo))
+            if (HasRightClickOptions(rbGizmo) || GizmoHandlerRegistry.MayHandleRightClickInDraw(rbGizmo)
+                || GizmoHandlerRegistry.MayBranchOnRightClick(rbGizmo))
                 ExecuteRightClick();
             else
                 TolkHelper.Speak("RimWorldAccess.Inspection.Gizmo.NoAdditionalOptions".Loc());

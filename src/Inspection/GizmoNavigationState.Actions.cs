@@ -183,11 +183,14 @@ namespace RimWorldAccess
                 // handler's extra options may deliberately survive disable where the drawn widget
                 // does — Vehicle Framework's turret quota button is a sighted player's only way to
                 // arm an empty, and therefore disabled, turret. Handlers self-gate what parity
-                // forbids; when nothing survives, speak the disabled reason.
+                // forbids; a disabled gizmo still draws, so a mod's draw-time right-click still
+                // answers. When nothing survives, speak the disabled reason.
                 var disabledExtras = new List<FloatMenuOption>();
                 GizmoHandlerRegistry.CollectExtraOptions(gizmo, disabledExtras);
                 if (disabledExtras.Count == 0)
                 {
+                    if (GizmoHandlerRegistry.MayHandleRightClickInDraw(gizmo) && RightClickInDraw(gizmo))
+                        return;
                     string reason = gizmo.disabledReason;
                     if (string.IsNullOrEmpty(reason))
                         reason = "RimWorldAccess.Inspection.Gizmo.DisabledExecuteFallback".Translate();
@@ -206,6 +209,9 @@ namespace RimWorldAccess
                 return;
             }
 
+            if (GizmoHandlerRegistry.MayHandleRightClickInDraw(gizmo) && RightClickInDraw(gizmo))
+                return;
+
             if (GizmoHandlerRegistry.MayBranchOnRightClick(gizmo))
             {
                 DispatchRightButtonInput(gizmo);
@@ -213,6 +219,42 @@ namespace RimWorldAccess
             }
 
             TolkHelper.Speak("RimWorldAccess.Inspection.Gizmo.NoAdditionalOptions".Loc());
+        }
+
+        /// <summary>Draws the gizmo under a right mouse-down over its button; true when that opened a menu or window.</summary>
+        private static bool RightClickInDraw(Gizmo gizmo)
+        {
+            Event cur = Event.current;
+            if (cur == null)
+                return false;
+
+            // Off every window, so Mouse.IsOver sees an unobscured button.
+            var topLeft = new Vector2(-10000f, -10000f);
+            EventType savedType = cur.type;
+            int savedButton = cur.button;
+            Vector2 savedMouse = cur.mousePosition;
+            int savedHotControl = GUIUtility.hotControl;
+            bool menuWasOpen = WindowlessFloatMenuState.IsActive;
+            int windowsBefore = Find.WindowStack.Count;
+            try
+            {
+                cur.type = EventType.MouseDown;
+                cur.button = 1;
+                cur.mousePosition = topLeft + Vector2.one;
+                gizmo.GizmoOnGUI(topLeft, UI.screenWidth, default(GizmoRenderParms));
+            }
+            catch (System.Exception ex)
+            {
+                ModLogger.LimitedError("Gizmo right-click draw " + gizmo.GetType().FullName, ex);
+            }
+            finally
+            {
+                cur.type = savedType;
+                cur.button = savedButton;
+                cur.mousePosition = savedMouse;
+                GUIUtility.hotControl = savedHotControl;
+            }
+            return (!menuWasOpen && WindowlessFloatMenuState.IsActive) || Find.WindowStack.Count != windowsBefore;
         }
 
         /// <summary>GizmoGridDrawer.ProcessGizmoState treats a right-click with no float menu options as an

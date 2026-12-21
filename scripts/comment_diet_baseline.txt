@@ -589,7 +589,7 @@
 37	src/Inspection/GizmoHandlers/GizmoDescriptionFragments.cs
 4	src/Inspection/GizmoHandlers/GizmoHandlerBase.Game.cs
 17	src/Inspection/GizmoHandlers/GizmoHandlerContext.Game.cs
-63	src/Inspection/GizmoHandlers/GizmoHandlerRegistry.Game.cs
+64	src/Inspection/GizmoHandlers/GizmoHandlerRegistry.Game.cs
 21	src/Inspection/GizmoHandlers/GizmoSliderAdapter.cs
 9	src/Inspection/GizmoHandlers/GizmoTextUtility.cs
 53	src/Inspection/GizmoHandlers/GrowthTierGizmoHandler.Game.cs
@@ -613,7 +613,7 @@
 9	src/Inspection/GizmoHandlers/VerbTargetGizmoHandler.Game.cs
 8	src/Inspection/GizmoHotkeyShiftPatch.cs
 61	src/Inspection/GizmoNavigationPatch.cs
-82	src/Inspection/GizmoNavigationState.Actions.cs
+85	src/Inspection/GizmoNavigationState.Actions.cs
 130	src/Inspection/GizmoNavigationState.Describe.cs
 75	src/Inspection/GizmoNavigationState.Input.cs
 150	src/Inspection/GizmoNavigationState.cs

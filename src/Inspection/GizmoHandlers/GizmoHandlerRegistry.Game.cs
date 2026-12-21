@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using Verse;
 
@@ -258,6 +259,39 @@ namespace RimWorldAccess
                 return false;
             System.Reflection.MethodInfo method = FindProcessInput(gizmo.GetType());
             return method != null && method.DeclaringType.Assembly != typeof(Gizmo).Assembly;
+        }
+
+        private static readonly string[] drawMethodNames = { "GizmoOnGUI", "GizmoOnGUIShrunk", "GizmoOnGUIInt" };
+        private static readonly Dictionary<Type, bool> foreignDraws = new Dictionary<Type, bool>();
+
+        /// <summary>Whether another mod overrides or patches this gizmo's draw, where it may read a right-click.</summary>
+        public static bool MayHandleRightClickInDraw(Gizmo gizmo)
+        {
+            if (gizmo == null)
+                return false;
+            Type gizmoType = gizmo.GetType();
+            if (foreignDraws.TryGetValue(gizmoType, out bool foreign))
+                return foreign;
+
+            const System.Reflection.BindingFlags declared = System.Reflection.BindingFlags.Instance
+                | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic
+                | System.Reflection.BindingFlags.DeclaredOnly;
+            for (Type type = gizmoType; type != null && !foreign; type = type.BaseType)
+            {
+                foreach (System.Reflection.MethodInfo method in type.GetMethods(declared))
+                {
+                    if (Array.IndexOf(drawMethodNames, method.Name) < 0)
+                        continue;
+                    if (method.DeclaringType.Assembly != typeof(Gizmo).Assembly
+                        || HarmonyLib.Harmony.GetPatchInfo(method)?.Owners.Any(o => o != RimWorldAccessMod.HarmonyId) == true)
+                    {
+                        foreign = true;
+                        break;
+                    }
+                }
+            }
+            foreignDraws[gizmoType] = foreign;
+            return foreign;
         }
 
         private static System.Reflection.MethodInfo FindProcessInput(Type gizmoType)
