@@ -518,9 +518,9 @@ namespace RimWorldAccess.Shell
                 rebuildLanding = null;
                 item.OnActivate();
 
-                // The action either closed this state or opened an overlay menu that owns input
+                // The action either closed this state or opened a menu or window that owns input
                 // and its own announcement; re-announcing this row would double the speech.
-                if (!WindowlessInspectionState.IsActive || item.OpensOverlayMenu)
+                if (!WindowlessInspectionState.IsActive || item.OpensOverlayMenu || FocusStack.Top != this)
                 {
                     return;
                 }
