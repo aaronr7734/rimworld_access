@@ -62,13 +62,22 @@ public class TipIndexTests
     }
 
     [Fact]
-    public void Add_SameUniqueId_ReplacesEarlierEntry()
+    public void QueryAt_SameUniqueIdOnOneRect_SpeaksTheLaterText()
     {
         var index = new TipIndex();
         index.Add(Square(0, 0), Square(0, 0), DefaultClip, 7, 0, () => "stale");
         index.Add(Square(0, 0), Square(0, 0), DefaultClip, 7, 0, () => "fresh");
-        Assert.Equal(1, index.Count);
         Assert.Equal("fresh", index.QueryAt(Square(2, 2)));
+    }
+
+    [Fact]
+    public void QueryAt_SameUniqueIdOnSeparateRows_EachRowKeepsItsTip()
+    {
+        var index = new TipIndex();
+        index.Add(Square(0, 0), Square(0, 0), DefaultClip, 7, 0, () => "No strong opinion.");
+        index.Add(Square(0, 100), Square(0, 100), DefaultClip, 7, 0, () => "No strong opinion.");
+        Assert.Equal("No strong opinion.", index.QueryAt(Square(2, 2)));
+        Assert.Equal("No strong opinion.", index.QueryAt(Square(2, 102)));
     }
 
     [Fact]

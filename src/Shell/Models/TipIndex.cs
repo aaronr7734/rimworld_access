@@ -89,7 +89,7 @@ namespace RimWorldAccess.Shell
     /// <summary>
     /// One GUI pass worth of captured tooltip registrations, queryable by element rectangle.
     /// Mirrors vanilla TooltipHandler semantics: a region can stack several tips, highest priority
-    /// renders first, and re-registering a uniqueId within a pass replaces the earlier entry. Text
+    /// renders first, and a uniqueId registered twice under the pointer shows the later text. Text
     /// resolves lazily because vanilla textGetter delegates can be expensive and registrations
     /// arrive every repaint.
     ///
@@ -130,22 +130,13 @@ namespace RimWorldAccess.Shell
             entries.Clear();
         }
 
-        /// <summary>Records one tip registration; a later registration with the same uniqueId replaces
-        /// the earlier one, as vanilla's own uniqueId-keyed dictionary does. Null resolvers are
-        /// ignored.</summary>
+        /// <summary>Keeps every registration: vanilla registers only hovered tips, so its uniqueId
+        /// replacement applies among a query's hits, never across rows. Null resolvers are ignored.</summary>
         public void Add(TipRect rect, TipRect screenRect, TipClip clip, int uniqueId, int priority, Func<string> resolve)
         {
             if (resolve == null)
             {
                 return;
-            }
-            for (int i = 0; i < entries.Count; i++)
-            {
-                if (entries[i].UniqueId == uniqueId)
-                {
-                    entries[i] = new Entry { Rect = rect, ScreenRect = screenRect, Clip = clip, UniqueId = uniqueId, Priority = priority, Resolve = resolve };
-                    return;
-                }
             }
             entries.Add(new Entry { Rect = rect, ScreenRect = screenRect, Clip = clip, UniqueId = uniqueId, Priority = priority, Resolve = resolve });
         }
@@ -222,6 +213,19 @@ namespace RimWorldAccess.Shell
                 if (centered != null && centered.Count > 0)
                 {
                     hits = centered;
+                }
+            }
+
+            // A uniqueId hovered twice keeps the later registration's text, as vanilla's activeTips does.
+            for (int i = hits.Count - 2; i >= 0; i--)
+            {
+                for (int later = i + 1; later < hits.Count; later++)
+                {
+                    if (hits[later].UniqueId == hits[i].UniqueId)
+                    {
+                        hits.RemoveAt(i);
+                        break;
+                    }
                 }
             }
 
