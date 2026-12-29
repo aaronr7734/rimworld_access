@@ -6,6 +6,29 @@ Older changes (before version 2.0) are in the [pre-2.0 changelog archive](change
 
 <!-- BUILD_CHANGELOG_INSERT: do not remove this marker. -->
 
+## [2.0 RC 15] - 2026-12-29
+
+This update adds Quartermaster support. It finds the best armor your colony can make, and it won't ask where the leather came from. This update also gets Colony Manager Redux working properly again.
+
+### Added
+
+- Added support for Quartermaster, in the F12 menu. It lists the best armor and weapons your colony can make, and Enter on an item lets you craft it.
+- Added support for Colony Manager Redux's newest options, like targets that grow with your colony.
+
+### Changed
+
+- Jobs in Colony Manager Redux's Overview tab read out much less. Right Bracket on a job opens a menu to go to it, suspend it, update it now or change how often it's checked.
+
+### Fixed
+
+- Fixed Colony Manager Redux's latest update breaking the job settings on its Hunting, Forestry, Foraging, Resource gathering and Trading tabs.
+- Fixed Enter and Escape not working in text boxes on some Windows computers.
+- Fixed text boxes in mod windows refusing to close when they were empty.
+- Fixed text boxes in mod tables not saying their row and column, like "Adult, Female".
+- Fixed Colony Manager Redux's logs and job groups ignoring the Rashad Hates Treeviews setting.
+- Fixed Tab making a sound in menus where it had nowhere to go.
+
+
 ## [2.0 RC 14] - 2026-12-29
 
 This update adds Rimbody support, so you can decide which of your colonists need to hit the gym.
