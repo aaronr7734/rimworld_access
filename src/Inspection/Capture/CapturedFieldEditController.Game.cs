@@ -82,7 +82,7 @@ namespace RimWorldAccess
             committed = null;
             TextFieldSpec spec = multiLine
                 ? TextFieldSpec.MultiLineUnrestricted("RimWorldAccess.TextInput.LabelDefault")
-                : TextFieldSpec.Unrestricted("RimWorldAccess.TextInput.LabelDefault");
+                : TextFieldSpec.Optional("RimWorldAccess.TextInput.LabelDefault");
             session.EnterEdit(
                 currentText ?? "",
                 spec,

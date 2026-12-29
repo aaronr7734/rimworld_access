@@ -655,12 +655,12 @@
 62	src/Input/TextInput/MenuSearchState.cs
 23	src/Input/TextInput/RimWorldDialogIntrospector.cs
 24	src/Input/TextInput/TextCursor.cs
-32	src/Input/TextInput/TextFieldSpec.cs
+33	src/Input/TextInput/TextFieldSpec.cs
 4	src/Input/TextInput/TextFieldValidator.cs
 59	src/Input/TextInput/TextInputController.cs
 11	src/Input/TextInput/TextInputManager.cs
 72	src/Input/TextInput/TextInputModalProtectPatch.cs
-44	src/Input/TextInput/WaylithCharacterTap.Game.cs
+54	src/Input/TextInput/WaylithCharacterTap.Game.cs
 19	src/Inspection/Adapters/ArtAdapter.Game.cs
 3	src/Inspection/Adapters/BedAssignmentAdapter.Game.cs
 3	src/Inspection/Adapters/BillsAdapter.Game.cs

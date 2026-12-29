@@ -55,7 +55,7 @@ namespace RimWorldAccess.Shell
             }
             return source.MultiLine
                 ? TextFieldSpec.MultiLineUnrestricted("RimWorldAccess.TextInput.LabelDefault")
-                : TextFieldSpec.Unrestricted("RimWorldAccess.TextInput.LabelDefault");
+                : TextFieldSpec.Optional("RimWorldAccess.TextInput.LabelDefault");
         }
 
         /// <summary>

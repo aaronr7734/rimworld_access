@@ -502,7 +502,7 @@ namespace RimWorldAccess.Shell
                 widgetSnapshot, WidgetKind.TextField, member.RawLabel, member.Ordinal);
             TextFieldSpec spec = member.Source != null && member.Source.MultiLine
                 ? TextFieldSpec.MultiLineUnrestricted("RimWorldAccess.TextInput.LabelDefault")
-                : TextFieldSpec.Unrestricted("RimWorldAccess.TextInput.LabelDefault");
+                : TextFieldSpec.Optional("RimWorldAccess.TextInput.LabelDefault");
             extrasEditSession.EnterEdit(
                 member.Source != null ? member.Source.Text : "",
                 spec,

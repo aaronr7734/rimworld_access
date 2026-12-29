@@ -78,6 +78,12 @@ namespace RimWorldAccess
             return new TextFieldSpec(labelKey: labelKey, maxLength: null, minLength: 1);
         }
 
+        /// <summary>No rules at all, for a captured <c>Widgets.TextField</c>: the game accepts an empty one, as a search box is cleared.</summary>
+        public static TextFieldSpec Optional(string labelKey)
+        {
+            return new TextFieldSpec(labelKey: labelKey, maxLength: null, minLength: 0);
+        }
+
         /// <summary>
         /// Permissive multi-line spec — non-empty, newlines allowed, no other rules.
         /// For scenario description, ideology narrative, and other long-form text fields
