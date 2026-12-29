@@ -37,6 +37,12 @@ namespace RimWorldAccess.Shell
                 {
                     regions.Add(selectedJob);
                 }
+                // The graph the overview draws for the selected job (ManagerTab.DrawOverviewDetails).
+                object history = CmrCompat.History.JobHistory(job);
+                if (history != null)
+                {
+                    regions.Add(CmrHistoryRows.BuildRegion(DefDatabase<MainButtonDef>.GetNamed("History").LabelCap, history));
+                }
             }
             CmrDetailRegion workers = BuildWorkers(tab);
             if (workers != null)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Reflection;
 using HarmonyLib;
 using RimWorld;
@@ -13,15 +14,15 @@ namespace RimWorldAccess.Shell
     /// <summary>
     /// Keyboard support for Colony Manager Redux's threshold details window
     /// (<c>ColonyManagerRedux.WindowTriggerThresholdDetails</c>), the window a job's threshold line
-    /// opens. The whole window is one vanilla <c>ThingFilterUI</c> panel plus three controls around
-    /// it, so this is a <see cref="FilterTreeScopeBase"/> subclass -- the first one attached to a real
-    /// window rather than a windowless facade -- and the three controls are its leading rows, in the
-    /// order the mod draws them read top to bottom: the operator, the exact count beside it, and the
-    /// stockpile strip above them both.
+    /// opens. The window is one vanilla <c>ThingFilterUI</c> panel with controls under it, so this is a
+    /// <see cref="FilterTreeScopeBase"/> subclass attached to a real window, and the controls are its
+    /// leading rows: the operator and exact count, how the target is set, and the stockpile strip.
+    /// The mod drops and adds controls with the operator and the target mode, so the rows are rebuilt
+    /// on every refresh.
     ///
-    /// ROW ORDER DEVIATION, deliberate: the mod draws the filter tree FIRST and the three controls
-    /// under it, while the base puts leading rows above the tree. The base's order stands — the three
-    /// controls are one short run reachable with Home, and it matches every other filter screen.
+    /// ROW ORDER DEVIATION, deliberate: the mod draws the filter tree FIRST and the controls under
+    /// it, while the base puts leading rows above the tree. The base's order stands — the controls are
+    /// one short run reachable with Home, and it matches every other filter screen.
     ///
     /// ESCAPE CLOSES THIS WINDOW; ENTER NEVER DOES. The window's own body closes it on ANY Return
     /// KeyDown it sees (Window_TriggerThresholdDetails.cs:168-172), which is not
@@ -33,23 +34,15 @@ namespace RimWorldAccess.Shell
     /// cancel passes stay blocked and <see cref="OnFilterTreeClose"/> removes the window once,
     /// stamping the cancel frame first so the same Escape cannot walk on and close the manager window
     /// underneath.
-    ///
-    /// HIT POINTS AND QUALITY RANGES ARE WITHHELD — a known parity gap, not a judgement: the window
-    /// draws both sliders, but the shared range sub-editor writes back through
-    /// <see cref="RangeEditScope"/>'s fixed caller chain, whose fallback arm targets the policy
-    /// window's own filter, null while that screen is closed. Opening it from here would throw on
-    /// Enter or write this window's range into a policy the player was not editing.
     /// </summary>
     internal sealed class CmrThresholdWindowScope : FilterTreeScopeBase
     {
-        private const int OperatorRow = 0;
-        private const int CountRow = 1;
-        private const int StockpileRow = 2;
-        private const int LeadingRows = 3;
-
         private readonly Window window;
         private readonly object trigger;
         private readonly CmrRowEditor editor = new CmrRowEditor();
+        private readonly List<CmrDetailRow> rows = new List<CmrDetailRow>();
+        private readonly List<Func<Rect>> rowRects = new List<Func<Rect>>();
+        private int targetModeLines;
 
         private CmrThresholdWindowScope(Window window, object trigger)
         {
@@ -111,90 +104,151 @@ namespace RimWorldAccess.Shell
             get { return false; }
         }
 
-        /// <summary>See the class remarks: withheld until the shared range sub-editor can route back here.</summary>
         protected override bool ShowHitPointsRange
         {
-            get { return false; }
+            get { return CmrCompat.Threshold.ParentFilter(trigger).allowedHitPointsConfigurable; }
         }
 
-        /// <summary>See the class remarks.</summary>
         protected override bool ShowQualityRange
         {
-            get { return false; }
+            get { return CmrCompat.Threshold.ParentFilter(trigger).allowedQualitiesConfigurable; }
         }
 
-        // The three controls the window draws around the filter tree.
+        // The controls the window draws around the filter tree.
+
+        protected override void RefreshContent()
+        {
+            BuildRows();
+            base.RefreshContent();
+        }
+
+        private void BuildRows()
+        {
+            rows.Clear();
+            rowRects.Clear();
+            targetModeLines = 0;
+            bool hasThreshold = CmrCompat.Threshold.HasThreshold(trigger);
+            bool scaled = hasThreshold && CmrCompat.Threshold.IsScaled(trigger);
+
+            AddRow(OperatorRow(), () => hasThreshold ? HalfLine(0, right: false) : Line(0));
+            if (scaled)
+            {
+                AddRow(ComputedTargetRow(), () => HalfLine(0, right: true));
+            }
+            else if (hasThreshold)
+            {
+                AddRow(CmrThresholdRows.CountRow(null, trigger,
+                    () => CmrCompat.Threshold.TargetCount(trigger).ToString(CultureInfo.InvariantCulture),
+                    OperatorTip), () => HalfLine(0, right: true));
+            }
+            if (hasThreshold && CmrCompat.Threshold.CanScale)
+            {
+                AddLine(CmrThresholdRows.TargetModeRow(null, trigger, includeFixed: true));
+            }
+            if (scaled)
+            {
+                int line = ++targetModeLines;
+                AddRow(CmrThresholdRows.AmountRow(null, trigger), () => AmountOrBase(line, isBase: false));
+                AddRow(CmrThresholdRows.BaseRow(null, trigger), () => AmountOrBase(line, isBase: true));
+                foreach (CmrDetailRow row in CmrThresholdRows.ScalerRows(null, trigger))
+                {
+                    AddLine(row);
+                }
+            }
+            AddRow(StockpileRow(), StockpileStrip);
+        }
+
+        private void AddRow(CmrDetailRow row, Func<Rect> rect)
+        {
+            rows.Add(row);
+            rowRects.Add(rect);
+        }
+
+        /// <summary>A row with a full-width line of its own under the operator.</summary>
+        private void AddLine(CmrDetailRow row)
+        {
+            int line = ++targetModeLines;
+            AddRow(row, () => Line(line));
+        }
+
+        private CmrDetailRow RowAt(int index)
+        {
+            return index >= 0 && index < rows.Count ? rows[index] : null;
+        }
 
         protected override int SubclassLeadingRowCount
         {
-            get { return LeadingRows; }
+            get { return rows.Count; }
         }
 
         protected override ElementDescription DescribeSubclassLeadingRow(int index)
         {
-            switch (index)
+            CmrDetailRow row = RowAt(index);
+            if (row == null)
             {
-                case OperatorRow:
-                    return DescribeOperatorRow();
-                case CountRow:
-                    return DescribeCountRow();
-                case StockpileRow:
-                    return DescribeStockpileRow();
-                default:
-                    return new ElementDescription();
+                return new ElementDescription();
             }
+            ElementDescription d = row.Describe();
+            if (row.CanAdjust != null)
+            {
+                d.AtMinimum = !row.CanAdjust(-1);
+                d.AtMaximum = !row.CanAdjust(1);
+            }
+            return d;
         }
 
         protected override void ActivateSubclassLeadingRow(int index)
         {
-            switch (index)
+            CmrDetailRow row = RowAt(index);
+            if (row == null)
             {
-                case OperatorRow:
-                    OpenPicker(index, OperatorChoices());
-                    return;
-                case CountRow:
-                    BeginCountEdit(index);
-                    return;
-                case StockpileRow:
-                    OpenPicker(index, StockpileChoices());
-                    return;
+                return;
             }
+            Action announce = delegate
+            {
+                RefreshModel();
+                AnnounceLeadingRowChange(index);
+            };
+            if (editor.TryBeginEdit(row, () => RowAt(index), RefreshModel, announce))
+            {
+                return;
+            }
+            if (row.Choices != null && CmrRowEditor.OpenPicker(row.Choices(), row.Value(), row.Label, announce))
+            {
+                return;
+            }
+            if (row.Activate == null)
+            {
+                AnnounceCurrentItem();
+                return;
+            }
+            row.Activate();
+            announce();
         }
 
         protected override bool CanAdjustSubclassLeadingRow(int index)
         {
-            return CanStep(index, -1) || CanStep(index, 1);
+            CmrDetailRow row = RowAt(index);
+            return row != null && row.CanAdjust != null && (row.CanAdjust(-1) || row.CanAdjust(1));
         }
 
         protected override void AdjustSubclassLeadingRow(int index, int direction)
         {
-            if (!CanStep(index, direction))
+            CmrDetailRow row = RowAt(index);
+            if (row == null || !row.CanAdjust(direction))
             {
                 // Already at that bound: re-announce in place so the boundary word is heard.
                 AnnounceCurrentItem();
                 return;
             }
-            switch (index)
-            {
-                case OperatorRow:
-                    StepOperator(direction);
-                    break;
-                case CountRow:
-                    StepCount(direction);
-                    break;
-                case StockpileRow:
-                    StepStockpile(direction);
-                    break;
-                default:
-                    return;
-            }
+            row.Adjust(direction);
             SoundDefOf.DragSlider.PlayOneShotOnCamera();
             RefreshModel();
             AnnounceLeadingRowChange(index);
         }
 
-        // The focus ring for the three controls above: the window draws nothing the capture engines
-        // can see for them, but its layout is closed-form (see WindowContentRect).
+        // The focus ring for the controls above: the window draws nothing the capture engines can see
+        // for them, but its layout is closed-form (WindowTriggerThresholdDetails.DoWindowContents).
 
         private static readonly Func<Window, float> MarginOf =
             AccessTools.MethodDelegate<Func<Window, float>>(AccessTools.PropertyGetter(typeof(Window), "Margin"));
@@ -212,44 +266,61 @@ namespace RimWorldAccess.Shell
             {
                 return default(Rect);
             }
-            if (region.Index >= SubclassLeadingRowCountFor(Model.RegionIndex))
+            if (region.Index < 0 || region.Index >= rowRects.Count)
             {
                 // A tree row or a filter-action row: ThingFilterTreeSync rings those.
                 return default(Rect);
             }
+            return GuiSpace.ToScreen(rowRects[region.Index]());
+        }
 
+        private const float LineHeight = 30f;
+
+        /// <summary>The strip shows its cells two to a row and scrolls past three rows. The mod draws a button per stockpile inside it; here it is one row.</summary>
+        private Rect StockpileStrip()
+        {
             float margin = MarginOf(window);
-            Rect inRect = WindowContentRect(margin);
-            int stockpileZoneCount = CmrCompat.Threshold.Stockpiles(trigger).Count;
-            int num = Math.Min((int)Math.Ceiling((stockpileZoneCount + 1) / 2.0), 3);
-            float num2 = num * 30f;
+            int cellRows = Math.Min((CmrCompat.Threshold.Stockpiles(trigger).Count + 2) / 2, 3);
+            Rect content = WindowContentRect(margin).ContractedBy(6f);
+            float linesBelow = (targetModeLines + 1) * (margin + LineHeight);
+            return new Rect(content.xMin, content.yMax - linesBelow - cellRows * LineHeight, content.width,
+                cellRows * LineHeight);
+        }
 
-            // mirrors WindowTriggerThresholdDetails.DoWindowContents' layout (ilspycmd, CMR 1.6)
-            Rect val = inRect.ContractedBy(6f);
-            val.height -= 2f * margin + num2 + 30f;
-            Rect stockpileStrip = new Rect(val.xMin, val.yMax + margin, val.width, num2);
-            Rect operatorButton = new Rect(
-                val.xMin, stockpileStrip.yMax + margin, (val.width - margin) / 2f, 30f);
+        /// <summary>Line 0 holds the operator and the count; the target mode and its settings follow.</summary>
+        private Rect Line(int line)
+        {
+            float margin = MarginOf(window);
+            Rect strip = StockpileStrip();
+            return new Rect(strip.xMin, strip.yMax + margin + line * (margin + LineHeight), strip.width, LineHeight);
+        }
 
-            Rect chosen;
-            switch (region.Index)
+        private Rect HalfLine(int line, bool right)
+        {
+            float margin = MarginOf(window);
+            Rect half = Line(line);
+            half.width = (half.width - margin) / 2f;
+            if (right)
             {
-                case OperatorRow:
-                    chosen = operatorButton;
-                    break;
-                case CountRow:
-                    chosen = operatorButton;
-                    chosen.x = operatorButton.xMax + margin;
-                    break;
-                case StockpileRow:
-                    // The whole strip: the mod draws per-stockpile buttons inside it via its own
-                    // StockpileGUI, and this scope's stockpile row is one row.
-                    chosen = stockpileStrip;
-                    break;
-                default:
-                    return default(Rect);
+                half.x = half.xMax + margin;
             }
-            return GuiSpace.ToScreen(chosen);
+            return half;
+        }
+
+        /// <summary>The amount and base fields share a line, each beside its own label (ScaledTargetFields.Draw).</summary>
+        private Rect AmountOrBase(int line, bool isBase)
+        {
+            Rect rect = Line(line);
+            GameFont font = Text.Font;
+            Text.Font = GameFont.Small;
+            float amountLabel = CmrCompat.Threshold.ModeLabelWidth(trigger);
+            float baseLabel = Mathf.Ceil(Text.CalcSize(ModText("ColonyManagerRedux.Threshold.Scaled.Base")).x);
+            Text.Font = font;
+            float field = (rect.width - amountLabel - baseLabel - 18f) / 2f;
+            float amountWidth = amountLabel + 6f + field;
+            return isBase
+                ? new Rect(rect.x + amountWidth + 6f, rect.y, baseLabel + 6f + field, rect.height)
+                : new Rect(rect.x, rect.y, amountWidth, rect.height);
         }
 
         /// <summary>
@@ -267,248 +338,66 @@ namespace RimWorldAccess.Shell
                 window.windowRect.height - margin * 2f - titleOffset);
         }
 
-        /// <summary>
-        /// Whether the row can still move that way. All three are single-select value rows, so the
-        /// bound words come from the same place the step does: the operator's own supported list, the
-        /// count's 0..maximum range, the stockpile strip's cell order.
-        /// </summary>
-        private bool CanStep(int index, int direction)
-        {
-            switch (index)
-            {
-                case OperatorRow:
-                    return CanStepAlong(SupportedOpCells(), CmrCompat.Threshold.Op(trigger),
-                        direction);
-                case CountRow:
-                    int count = CmrCompat.Threshold.TargetCount(trigger);
-                    return direction < 0
-                        ? count > 0
-                        : count < CmrCompat.Threshold.MaxUpperThreshold(trigger);
-                case StockpileRow:
-                    return CanStepAlong(StockpileCells(), CmrCompat.Threshold.Stockpile(trigger),
-                        direction);
-                default:
-                    return false;
-            }
-        }
-
-        private static bool CanStepAlong(IList<object> cells, object current, int direction)
-        {
-            int index = IndexOf(cells, current);
-            if (index < 0)
-            {
-                return cells.Count > 0;
-            }
-            return direction < 0 ? index > 0 : index < cells.Count - 1;
-        }
-
-        private static int IndexOf(IList<object> cells, object value)
-        {
-            for (int i = 0; i < cells.Count; i++)
-            {
-                if (cells[i] == null ? value == null : cells[i].Equals(value))
-                {
-                    return i;
-                }
-            }
-            return -1;
-        }
-
-        private static object Stepped(IList<object> cells, object current, int direction)
-        {
-            if (cells.Count == 0)
-            {
-                return null;
-            }
-            int index = IndexOf(cells, current);
-            return index < 0 ? cells[0] : cells[Mathf.Clamp(index + direction, 0, cells.Count - 1)];
-        }
-
-        // Operator: the window's own button, whose click opens a float menu of every operator the
-        // job accepts (Window_TriggerThresholdDetails.cs:79-119).
+        // Operator: the window's own button, whose click opens a float menu of every operator the job
+        // accepts.
 
         /// <summary>
         /// The operator's own NAME, the same key its float-menu option carries, rather than the
         /// button's glyph: the glyphs render the same fact, and the mod localizes the names in every
-        /// language it ships. The tail is the operator's own tip, with the current count folded in.
+        /// language it ships.
         /// </summary>
-        private ElementDescription DescribeOperatorRow()
+        private CmrDetailRow OperatorRow()
         {
-            object op = CmrCompat.Threshold.Op(trigger);
-            return new ElementDescription
+            List<object> ops = CmrCompat.Threshold.SupportedOps(trigger);
+            var choices = new List<CmrPickerChoice>(ops.Count);
+            foreach (object value in ops)
             {
-                Label = "RimWorldAccess.Cmr.Threshold.OperatorRow".Translate(),
-                Role = ElementRole.ComboBox,
-                Value = OperatorLabel(op),
-                Extras = OperatorTip(op),
-                AtMinimum = !CanStep(OperatorRow, -1),
-                AtMaximum = !CanStep(OperatorRow, 1),
-            };
+                object op = value;
+                choices.Add(new CmrPickerChoice(ModText(CmrCompat.Threshold.OpLabelKey(op)),
+                    () => CmrCompat.Threshold.SetOp(trigger, op)));
+            }
+            return CmrThresholdRows.ChoiceRow(null, "RimWorldAccess.Cmr.Threshold.OperatorRow".Translate(),
+                OperatorTip, choices, () => ops.IndexOf(CmrCompat.Threshold.Op(trigger)));
         }
 
-        private static string OperatorLabel(object op)
+        /// <summary>The window puts this same tip, with the current count folded in, on the operator button and on the count field beside it.</summary>
+        private string OperatorTip()
         {
-            string key = CmrCompat.Threshold.OpLabelKey(op);
-            return key.Length == 0 ? "" : ModText(key);
-        }
-
-        /// <summary>The window puts this same tip on the operator button and on the count field beside it (Window_TriggerThresholdDetails.cs:133/164).</summary>
-        private string OperatorTip(object op)
-        {
-            string key = CmrCompat.Threshold.OpLabelKey(op);
+            string key = CmrCompat.Threshold.OpLabelKey(CmrCompat.Threshold.Op(trigger));
             return key.Length == 0
                 ? ""
                 : Flatten(ModArgs(key + ".Tip", CmrCompat.Threshold.TargetCount(trigger)));
         }
 
-        private List<object> SupportedOpCells()
+        /// <summary>A scaled target works its count out, so the window draws a label where the count field was.</summary>
+        private CmrDetailRow ComputedTargetRow()
         {
-            return CmrCompat.Threshold.SupportedOps(trigger);
-        }
-
-        private List<CmrPickerChoice> OperatorChoices()
-        {
-            List<object> supported = SupportedOpCells();
-            var choices = new List<CmrPickerChoice>(supported.Count);
-            for (int i = 0; i < supported.Count; i++)
-            {
-                object op = supported[i];
-                choices.Add(new CmrPickerChoice(OperatorLabel(op),
-                    () => CmrCompat.Threshold.SetOp(trigger, op)));
-            }
-            return choices;
-        }
-
-        private void StepOperator(int direction)
-        {
-            CmrCompat.Threshold.SetOp(trigger,
-                Stepped(SupportedOpCells(), CmrCompat.Threshold.Op(trigger), direction));
-        }
-
-        // Exact count: the window's own text field (Window_TriggerThresholdDetails.cs:141-165).
-
-        /// <summary>
-        /// The plain number, not the trigger's own "&lt; 500" label: the operator is a row of its own
-        /// here, so folding it into the count as well would say it twice.
-        /// </summary>
-        private ElementDescription DescribeCountRow()
-        {
-            return new ElementDescription
+            return new CmrDetailRow
             {
                 Label = "RimWorldAccess.Cmr.Threshold.TargetCountRow".Translate(),
-                Role = ElementRole.Stepper,
-                Value = CmrCompat.Threshold.TargetCount(trigger).ToString(),
-                Extras = OperatorTip(CmrCompat.Threshold.Op(trigger)),
-                AtMinimum = !CanStep(CountRow, -1),
-                AtMaximum = !CanStep(CountRow, 1),
-                // Enter opens numeric entry, so the row is not inert for the shared
-                // Enter-again-to-proceed seam.
-                EntersEditOnAccept = true,
+                Value = () => CmrCompat.Threshold.TargetCount(trigger).ToString(CultureInfo.InvariantCulture),
+                Tooltip = () => Flatten(CmrCompat.Threshold.ScaledFormula(trigger)),
             };
         }
 
-        /// <summary>One keyboard step along the same 0..MaxUpperThreshold range the job's own slider spans.</summary>
-        private void StepCount(int direction)
+        /// <summary>The window's own strip (StockpileGUI.DoStockpileSelectors): the mod's "any stockpile" cell first, then every stockpile.</summary>
+        private CmrDetailRow StockpileRow()
         {
-            int max = CmrCompat.Threshold.MaxUpperThreshold(trigger);
-            float stepped = SliderStep.Stepped(CmrCompat.Threshold.TargetCount(trigger), direction,
-                0f, max, -1f);
-            CmrCompat.Threshold.SetTargetCount(trigger, Mathf.RoundToInt(stepped));
-        }
-
-        /// <summary>
-        /// Typing is the one thing the field offers that the job's slider cannot: a value above the
-        /// current maximum, which the facade's write raises to match. The bound is therefore the
-        /// field's own maximum, read fresh at apply time — the field re-syncs, so the number can
-        /// move while the session is open.
-        /// </summary>
-        private void BeginCountEdit(int index)
-        {
-            editor.BeginCountEdit("RimWorldAccess.Cmr.Threshold.TargetCountRow".Translate(),
-                () => new CmrNumericSpec
-                {
-                    Min = 0,
-                    Max = int.MaxValue,
-                    Current = () => CmrCompat.Threshold.TargetCount(trigger),
-                    Apply = value => CmrCompat.Threshold.SetTargetCount(trigger, value),
-                },
-                RefreshModel,
-                delegate
-                {
-                    RefreshModel();
-                    AnnounceLeadingRowChange(index);
-                });
-        }
-
-        // Stockpile: the window's own strip (StockpileGUI.DoStockpileSelectors), whose first cell is
-        // "any stockpile" and whose remaining cells are the map's stockpile zones.
-
-        private ElementDescription DescribeStockpileRow()
-        {
-            return new ElementDescription
+            var zones = new List<Zone_Stockpile> { null };
+            zones.AddRange(CmrCompat.Threshold.Stockpiles(trigger));
+            var choices = new List<CmrPickerChoice>(zones.Count);
+            foreach (Zone_Stockpile stockpile in zones)
             {
-                Label = "RimWorldAccess.Cmr.Threshold.StockpileRow".Translate(),
-                Role = ElementRole.ComboBox,
-                Value = StockpileLabel(CmrCompat.Threshold.Stockpile(trigger)),
-                AtMinimum = !CanStep(StockpileRow, -1),
-                AtMaximum = !CanStep(StockpileRow, 1),
-            };
-        }
-
-        /// <summary>The strip's cells in its own order: the null cell first, then every stockpile (StockpileGUI.cs:76-103).</summary>
-        private List<object> StockpileCells()
-        {
-            var cells = new List<object> { null };
-            List<Zone_Stockpile> zones = CmrCompat.Threshold.Stockpiles(trigger);
-            for (int i = 0; i < zones.Count; i++)
-            {
-                cells.Add(zones[i]);
-            }
-            return cells;
-        }
-
-        /// <summary>The cell's own label: the zone's, or the mod's own word for the null cell (StockpileGUI.cs:168).</summary>
-        private static string StockpileLabel(object cell)
-        {
-            var zone = cell as Zone_Stockpile;
-            return zone != null ? zone.label : ModText("ColonyManagerRedux.AnyStockpile");
-        }
-
-        private List<CmrPickerChoice> StockpileChoices()
-        {
-            List<object> cells = StockpileCells();
-            var choices = new List<CmrPickerChoice>(cells.Count);
-            for (int i = 0; i < cells.Count; i++)
-            {
-                var zone = cells[i] as Zone_Stockpile;
-                choices.Add(new CmrPickerChoice(StockpileLabel(zone),
+                Zone_Stockpile zone = stockpile;
+                choices.Add(new CmrPickerChoice(
+                    zone != null ? zone.label : ModText("ColonyManagerRedux.AnyStockpile"),
                     () => CmrCompat.Threshold.SetStockpile(trigger, zone)));
             }
-            return choices;
-        }
-
-        private void StepStockpile(int direction)
-        {
-            CmrCompat.Threshold.SetStockpile(trigger,
-                Stepped(StockpileCells(), CmrCompat.Threshold.Stockpile(trigger), direction)
-                    as Zone_Stockpile);
+            return CmrThresholdRows.ChoiceRow(null, "RimWorldAccess.Cmr.Threshold.StockpileRow".Translate(),
+                null, choices, () => zones.IndexOf(CmrCompat.Threshold.Stockpile(trigger)));
         }
 
         // Shared row behavior.
-
-        private void OpenPicker(int index, List<CmrPickerChoice> choices)
-        {
-            ElementDescription current = DescribeSubclassLeadingRow(index);
-            bool opened = CmrRowEditor.OpenPicker(choices, current.Value, current.Label, delegate
-            {
-                RefreshModel();
-                AnnounceLeadingRowChange(index);
-            });
-            if (!opened)
-            {
-                AnnounceCurrentItem();
-            }
-        }
 
         /// <summary>The state-change echo: the row's identity was spoken on focus, so only its new value re-announces.</summary>
         private void AnnounceLeadingRowChange(int index)

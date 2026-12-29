@@ -95,6 +95,24 @@ namespace RimWorldAccess.Shell
             get { return true; }
         }
 
+        /// <summary>The hover text of the toolbar buttons that have any.</summary>
+        protected override string CapturedButtonTip(int captureIndex, string rawLabel)
+        {
+            const string copyKey = "ColonyManagerRedux.Common.Copy";
+            const string purgeKey = "ColonyManagerRedux.History.PurgeAll";
+            if (rawLabel == CompatText.ModText(copyKey))
+            {
+                return FlattenTooltip(CompatText.ModText(copyKey + ".Tip"));
+            }
+            if (rawLabel == CompatText.ModText(purgeKey))
+            {
+                return FlattenTooltip(CompatText.ModText(CmrCompat.TabJobs(currentTab).Count > 0
+                    ? purgeKey + ".Tip"
+                    : purgeKey + ".NoJobs.Tip"));
+            }
+            return null;
+        }
+
         /// <summary>
         /// The job tabs' Manage/Delete buttons are real window actions worth capturing; on
         /// Import/Export and Power every text button is content the provider already models with its
@@ -618,6 +636,11 @@ namespace RimWorldAccess.Shell
             }
             CmrCompat.GoTo(tab);
             RefreshModel();
+            // The regions are new rows under old indexes, so no cursor carries over from the last tab.
+            for (int region = JobsRegion; region < Model.RegionCount; region++)
+            {
+                Model.Region(region).MoveFirst();
+            }
             TolkHelper.SpeakData("RimWorldAccess.Cmr.TabSwitched".Translate(CmrCompat.TabLabel(tab)).ToString());
         }
 
@@ -743,45 +766,9 @@ namespace RimWorldAccess.Shell
             return DescribeDetailRow(DetailRow(region, index));
         }
 
-        private ElementDescription DescribeDetailRow(CmrDetailRow row)
+        private static ElementDescription DescribeDetailRow(CmrDetailRow row)
         {
-            var d = new ElementDescription();
-            if (row == null)
-            {
-                return d;
-            }
-            d.Label = row.Label;
-            d.Role = row.Role;
-            d.Disabled = row.Disabled;
-            if (row.Check != null)
-            {
-                d.Check = row.Check();
-            }
-            if (row.Selected != null)
-            {
-                d.Selected = row.Selected();
-            }
-            if (row.Value != null)
-            {
-                d.Value = row.Value();
-                d.ValueBlank = row.Role == ElementRole.TextField && string.IsNullOrEmpty(d.Value);
-            }
-            if (row.Expanded != null)
-            {
-                d.Expanded = row.Expanded();
-            }
-            if (row.CanAdjust != null && (row.Role == ElementRole.Slider || row.Role == ElementRole.Stepper))
-            {
-                d.AtMinimum = !row.CanAdjust(-1);
-                d.AtMaximum = !row.CanAdjust(1);
-            }
-            // A count or name row's Enter opens an edit session, so it is not inert for the proceed seam.
-            d.EntersEditOnAccept = row.Numeric != null || row.Text != null;
-            if (row.Tooltip != null)
-            {
-                d.Extras = row.Tooltip();
-            }
-            return d;
+            return row == null ? new ElementDescription() : row.Describe();
         }
 
         /// <summary>
@@ -801,14 +788,12 @@ namespace RimWorldAccess.Shell
                 EnterDrill(row.Identity, region, index, row.Identity);
                 return;
             }
-            if (row.Numeric != null)
+            if (editor.TryBeginEdit(row, () => DetailRow(region, index), RefreshModel, delegate
+                {
+                    RefreshModel();
+                    AnnounceDetailChange(DetailRow(region, index));
+                }))
             {
-                BeginCountEdit(region, index, row);
-                return;
-            }
-            if (row.Text != null)
-            {
-                BeginTextEdit(region, index, row);
                 return;
             }
             if (row.Choices != null)
@@ -1163,37 +1148,6 @@ namespace RimWorldAccess.Shell
             SoundDefOf.DragSlider.PlayOneShotOnCamera();
             RefreshModel();
             AnnounceDetailChange(DetailRow(region, index));
-        }
-
-        /// <summary>
-        /// The row is re-resolved from its region and index at apply time rather than captured: the row
-        /// list is rebuilt from live job state on every refresh, so the object handed here is stale by
-        /// the time Enter confirms.
-        /// </summary>
-        private void BeginCountEdit(int region, int index, CmrDetailRow row)
-        {
-            editor.BeginCountEdit(row.Label, () =>
-            {
-                CmrDetailRow live = DetailRow(region, index);
-                return live == null ? null : live.Numeric;
-            }, RefreshModel, delegate
-            {
-                RefreshModel();
-                AnnounceDetailChange(DetailRow(region, index));
-            });
-        }
-
-        private void BeginTextEdit(int region, int index, CmrDetailRow row)
-        {
-            editor.BeginTextEdit(row.Label, () =>
-            {
-                CmrDetailRow live = DetailRow(region, index);
-                return live == null ? null : live.Text;
-            }, RefreshModel, delegate
-            {
-                RefreshModel();
-                AnnounceDetailChange(DetailRow(region, index));
-            });
         }
 
         private int IndexOfIdentity(int region, object identity)

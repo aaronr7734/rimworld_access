@@ -230,7 +230,7 @@ namespace RimWorldAccess
                 // shared threshold click body (Trigger_Threshold.DrawTriggerConfig,
                 // Trigger_Threshold.cs:501-505): for a forestry job, onOpenFilterDetails is
                 // `job.Sync = Utilities.SyncDirection.FilterToAllowed`.
-                Threshold.OpenDetails(job,
+                Threshold.OpenDetails(CmrCompat.JobTrigger(job),
                     () => SetField(syncField, job, filterToAllowedSync, "OpenThresholdDetails"));
             }
 

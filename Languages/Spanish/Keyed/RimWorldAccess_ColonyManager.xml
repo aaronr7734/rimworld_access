@@ -125,6 +125,7 @@
        ("adult female"), composed by its own AgeAndSexExtensions.GetLabel. -->
   <RimWorldAccess.Cmr.Livestock.JobOpened>Trabajo de {0} abierto para configurar.</RimWorldAccess.Cmr.Livestock.JobOpened>
   <RimWorldAccess.Cmr.Livestock.CountTarget>Cantidad objetivo de {0}</RimWorldAccess.Cmr.Livestock.CountTarget>
+  <RimWorldAccess.Cmr.Livestock.MinimumCount>Cantidad mínima de {0}</RimWorldAccess.Cmr.Livestock.MinimumCount>
   <RimWorldAccess.Cmr.Livestock.RestrictAreaRow>Área de {0}</RimWorldAccess.Cmr.Livestock.RestrictAreaRow>
 
   <!-- The five area strips the mod draws under a send-to-area toggle with no label of their own. -->

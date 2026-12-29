@@ -23,7 +23,7 @@ namespace RimWorldAccess
         /// maximum raise the count field performs, and the public <c>Stockpile</c> setter that
         /// assigns the field the stockpile strip mutates by reference.
         /// </summary>
-        internal static class Threshold
+        internal static partial class Threshold
         {
             /// <summary>One supported comparison operator: the enum value, and the mod's own label key for it.</summary>
             private sealed class OpEntry
@@ -56,8 +56,7 @@ namespace RimWorldAccess
             private static readonly MethodInfo triggerJobGetter;
             private static readonly MethodInfo jobManagerGetter;
 
-            // The Job* members below; bound separately because CmrThresholdWindowScope never
-            // touches them.
+            // The job tab's half of the trigger, which the details window never draws.
             private static readonly MethodInfo allowAnyThresholdGetter;
             private static readonly MethodInfo allowAnyThresholdSetter;
             private static readonly MethodInfo allowAnyThresholdChangedGetter;
@@ -66,7 +65,7 @@ namespace RimWorldAccess
             private static readonly MethodInfo detailsWindowGetter;
 
             /// <summary>
-            /// The four operators in the window's own float-menu order, which is not the enum's
+            /// The operators in the window's own float-menu order, which is not the enum's
             /// declaration order, each with the label key the window gives it. Left/Right on the
             /// operator row walks this same order.
             /// </summary>
@@ -103,6 +102,7 @@ namespace RimWorldAccess
                     AddOp(surface, opsType, "Equals", "ColonyManagerRedux.Threshold.EqualTo");
                     AddOp(surface, opsType, "NotEquals", "ColonyManagerRedux.Threshold.NotEqualTo");
                     AddOp(surface, opsType, "HigherThan", "ColonyManagerRedux.Threshold.GreaterThan");
+                    AddOp(surface, opsType, "NoThreshold", NoThresholdKey);
                 }
 
                 PropertyInfo targetCountProperty = surface.Property(triggerType, "TargetCount");
@@ -138,6 +138,7 @@ namespace RimWorldAccess
                     new[] { typeof(int), typeof(bool) });
 
                 ready = surface.Ready;
+                scalingReady = ready && BindScaling(opsType);
             }
 
             private static void AddOp(ReflectionSurface surface, Type opsType, string name, string labelKey)
@@ -311,33 +312,9 @@ namespace RimWorldAccess
                 return manager == null ? null : manager.map;
             }
 
-            // Shared Trigger_Threshold operations taking the job directly and resolving its
-            // trigger via CmrCompat.JobTrigger. The Job prefix is forced: the trigger-taking
-            // twins above take a bare `object` too, and C# cannot overload on parameter name.
-            // Each wrapper delegates to the trigger-taking body, so the logic lives in one place.
-
-            public static int JobTargetCount(object job)
+            public static bool AllowAnyThreshold(object trigger)
             {
-                return TargetCount(CmrCompat.JobTrigger(job));
-            }
-
-            /// <summary>
-            /// <see cref="SetTargetCount(object, int)"/> reached from a job rather than a
-            /// trigger already in hand.
-            /// </summary>
-            public static void SetJobTargetCount(object job, int value)
-            {
-                SetTargetCount(CmrCompat.JobTrigger(job), value);
-            }
-
-            public static int JobMaxUpperThreshold(object job)
-            {
-                return MaxUpperThreshold(CmrCompat.JobTrigger(job));
-            }
-
-            public static bool JobAllowAnyThreshold(object job)
-            {
-                return Flag(allowAnyThresholdGetter, CmrCompat.JobTrigger(job), "AllowAnyThreshold");
+                return Flag(allowAnyThresholdGetter, trigger, "AllowAnyThreshold");
             }
 
             /// <summary>
@@ -351,9 +328,8 @@ namespace RimWorldAccess
             /// block in a check that the toggle's value actually changed, so a write that leaves the
             /// value unchanged is reproduced as a no-op the same way the sighted checkbox is.
             /// </summary>
-            public static void SetJobAllowAnyThreshold(object job, bool value)
+            public static void SetAllowAnyThreshold(object trigger, bool value)
             {
-                object trigger = CmrCompat.JobTrigger(job);
                 if (trigger == null)
                 {
                     return;
@@ -362,7 +338,7 @@ namespace RimWorldAccess
                 {
                     return;
                 }
-                SetProperty(allowAnyThresholdSetter, trigger, value, "SetJobAllowAnyThreshold");
+                SetProperty(allowAnyThresholdSetter, trigger, value, "SetAllowAnyThreshold");
                 var changed = Get(allowAnyThresholdChangedGetter, trigger, "AllowAnyThresholdChanged") as Action;
                 if (changed != null)
                 {
@@ -379,24 +355,23 @@ namespace RimWorldAccess
                 }
             }
 
-            public static bool JobCountAllOnMap(object job)
+            public static bool CountAllOnMap(object trigger)
             {
-                return Flag(countAllOnMapGetter, CmrCompat.JobTrigger(job), "CountAllOnMap");
+                return Flag(countAllOnMapGetter, trigger, "CountAllOnMap");
             }
 
             /// <summary>Writes the storage the trigger's "count all on map" toggle writes by ref.</summary>
-            public static void SetJobCountAllOnMap(object job, bool value)
+            public static void SetCountAllOnMap(object trigger, bool value)
             {
-                SetProperty(countAllOnMapSetter, CmrCompat.JobTrigger(job), value, "SetJobCountAllOnMap");
+                SetProperty(countAllOnMapSetter, trigger, value, "SetCountAllOnMap");
             }
 
             /// <summary>
-            /// Opens the mod's threshold details window for a job: the tab's own sync write, if
+            /// Opens the mod's threshold details window for a trigger: the tab's own sync write, if
             /// it has one, then the threshold label's click body.
             /// </summary>
-            public static void OpenDetails(object job, Action applySync)
+            public static void OpenDetails(object trigger, Action applySync)
             {
-                object trigger = CmrCompat.JobTrigger(job);
                 if (trigger == null || detailsWindowGetter == null)
                 {
                     return;
@@ -435,11 +410,6 @@ namespace RimWorldAccess
                     return tooltip;
                 }
                 return Call(withCountFailureNoteMethod, trigger, new object[] { tooltip }, "WithCountFailureNote") as string ?? tooltip;
-            }
-
-            public static string JobWithCountFailureNote(object job, string tooltip)
-            {
-                return WithCountFailureNote(CmrCompat.JobTrigger(job), tooltip);
             }
 
             public static string CountLabel(int value, bool failed)

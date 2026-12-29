@@ -59,6 +59,9 @@ namespace RimWorldAccess
             private static readonly MethodInfo allowInsectMeatSetter;
             private static readonly MethodInfo allowTwistedMeatSetter;
 
+            private static readonly MethodInfo killForMeAvailableGetter;
+            private static readonly MethodInfo useKillForMeGetter;
+            private static readonly MethodInfo useKillForMeSetter;
             private static readonly MethodInfo corpsesCacheMethod;
             private static readonly MethodInfo designationsCacheMethod;
             private static readonly MethodInfo cacheUpdateMethod;
@@ -130,6 +133,12 @@ namespace RimWorldAccess
                     Setter(surface.Property(jobType, "AllowInsectMeat")));
                 allowTwistedMeatSetter = surface.Required("ManagerJob_Hunting.AllowTwistedMeat setter",
                     Setter(surface.Property(jobType, "AllowTwistedMeat")));
+
+                killForMeAvailableGetter = Getter(surface.Property(jobType, "KillForMeAvailable"));
+                PropertyInfo useKillForMeProperty = surface.Property(jobType, "UseKillForMe");
+                useKillForMeGetter = Getter(useKillForMeProperty);
+                useKillForMeSetter = surface.Required("ManagerJob_Hunting.UseKillForMe setter",
+                    Setter(useKillForMeProperty));
 
                 corpsesCacheMethod = surface.Method(jobType, "GetYieldInCorpsesCache", new Type[0]);
                 designationsCacheMethod = surface.Method(jobType, "GetYieldInDesignationsCache", new Type[0]);
@@ -248,7 +257,7 @@ namespace RimWorldAccess
                 // shared threshold click body (Trigger_Threshold.DrawTriggerConfig,
                 // Trigger_Threshold.cs:501-505): for a hunting job, onOpenFilterDetails is
                 // `job.Sync = Utilities.SyncDirection.FilterToAllowed`.
-                Threshold.OpenDetails(job,
+                Threshold.OpenDetails(CmrCompat.JobTrigger(job),
                     () => SetField(syncField, job, filterToAllowedSync, "OpenThresholdDetails"));
             }
 
@@ -325,6 +334,22 @@ namespace RimWorldAccess
             {
                 ThingFilter filter = ThresholdFilter(Trigger(job));
                 return filter != null && def != null && filter.Allows(def);
+            }
+
+            /// <summary>Whether the Kill For Me mod is running, without which the mod draws no toggle for it.</summary>
+            public static bool KillForMeAvailable
+            {
+                get { return Get(killForMeAvailableGetter, null, "KillForMeAvailable") is bool available && available; }
+            }
+
+            public static bool UseKillForMe(object job)
+            {
+                return Get(useKillForMeGetter, job, "UseKillForMe") is bool value && value;
+            }
+
+            public static void SetUseKillForMe(object job, bool value)
+            {
+                SetProperty(useKillForMeSetter, job, value, "SetUseKillForMe");
             }
 
             public static bool UnforbidCorpses(object job)

@@ -71,11 +71,9 @@ namespace RimWorldAccess.Shell
         private static void AddThreshold(CmrDetailRegion region, object job)
         {
             CmrTabRows.AddThresholdRows(region, job, "Mining",
-                "RimWorldAccess.Cmr.Threshold.TargetCountRow",
                 () => ThresholdText(job, "ColonyManagerRedux.Mining.TargetCount"),
                 () => Flatten(ThresholdTipText(job)),
                 () => CmrCompat.Mining.OpenThresholdDetails(job),
-                () => CmrCompat.Mining.TargetLabel(job),
                 () => CmrCompat.Mining.SyncFilterAndAllowed(job),
                 value => CmrCompat.Mining.SetSyncFilterAndAllowed(job, value));
         }

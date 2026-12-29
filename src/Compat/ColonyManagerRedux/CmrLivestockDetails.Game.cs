@@ -184,6 +184,7 @@ namespace RimWorldAccess.Shell
             AddTargetCounts(region, tab, job);
             AddTaming(region, job);
             AddCulling(region, tab, job);
+            AddMeat(region, tab, job);
             AddCullingExceptions(region, job);
             AddTraining(region, job);
             AddAreaRestrictions(region, job);
@@ -194,39 +195,39 @@ namespace RimWorldAccess.Shell
         /// <summary>The four count targets the mod draws as a grid of text fields; Enter types an exact number into the same array cell.</summary>
         private static void AddTargetCounts(CmrDetailRegion region, object tab, object job)
         {
-            string section = ModText("ColonyManagerRedux.Livestock.TargetCountsHeader");
+            AddCountGrid(region, ModText("ColonyManagerRedux.Livestock.TargetCountsHeader"),
+                "RimWorldAccess.Cmr.Livestock.CountTarget", null,
+                index => CmrCompat.Livestock.CountTarget(job, index),
+                (index, value) => CmrCompat.Livestock.SetCountTarget(tab, job, index, value));
+        }
+
+        /// <summary>One count field per age and sex. The mod ships no stepper, so a step is the field's own unit.</summary>
+        private static void AddCountGrid(CmrDetailRegion region, string section, string labelKey,
+            Func<string> tooltip, Func<int, int> read, Action<int, int> write)
+        {
             int buckets = CmrCompat.Livestock.AgeSexCount;
             for (int i = 0; i < buckets; i++)
             {
                 int index = i;
                 region.Rows.Add(new CmrDetailRow
                 {
-                    Label = "RimWorldAccess.Cmr.Livestock.CountTarget"
-                        .Translate(CmrCompat.Livestock.AgeSexLabel(index)).Resolve().CapitalizeFirst(),
+                    Label = labelKey.Translate(CmrCompat.Livestock.AgeSexLabel(index)).Resolve().CapitalizeFirst(),
+                    Tooltip = tooltip,
                     Role = ElementRole.Stepper,
                     SectionTitle = section,
-                    Value = () => CmrCompat.Livestock.CountTarget(job, index)
-                        .ToString(CultureInfo.InvariantCulture),
-                    CanAdjust = direction => direction > 0
-                        || CmrCompat.Livestock.CountTarget(job, index) > 0,
-                    Adjust = direction => StepCount(tab, job, index, direction),
+                    Value = () => read(index).ToString(CultureInfo.InvariantCulture),
+                    CanAdjust = direction => direction > 0 || read(index) > 0,
+                    Adjust = direction => write(index, Math.Max(0, read(index) + direction)),
                     Numeric = new CmrNumericSpec
                     {
                         // The field's only gate is int.TryParse, so the range is int's own.
                         Min = 0,
                         Max = int.MaxValue,
-                        Current = () => CmrCompat.Livestock.CountTarget(job, index),
-                        Apply = value => CmrCompat.Livestock.SetCountTarget(tab, job, index, value),
+                        Current = () => read(index),
+                        Apply = value => write(index, value),
                     },
                 });
             }
-        }
-
-        /// <summary>One is the text field's own unit; the mod ships no stepper of its own.</summary>
-        private static void StepCount(object tab, object job, int index, int direction)
-        {
-            int stepped = CmrCompat.Livestock.CountTarget(job, index) + direction;
-            CmrCompat.Livestock.SetCountTarget(tab, job, index, stepped < 0 ? 0 : stepped);
         }
 
         /// <summary>The tame-more toggle and, only while it is on, the four controls under it (ManagerTab_Livestock.cs:1334-1374).</summary>
@@ -280,16 +281,89 @@ namespace RimWorldAccess.Shell
                     Activate = () => CmrCompat.Livestock.SetCullingStrategy(tab, job, strategy),
                 });
             }
+            string blocker = CmrCompat.Livestock.TradeCullingBlocker(job);
+            if (blocker != null)
+            {
+                string key = "ColonyManagerRedux.Livestock.TradeCullingBlocker." + blocker;
+                region.Rows.Add(new CmrDetailRow
+                {
+                    Label = ModText(key),
+                    Tooltip = ModTip(key + ".Tip"),
+                    SectionTitle = section,
+                });
+            }
         }
 
-        /// <summary>The exceptions the mod draws only while a culling strategy is set; with None the section is empty for a sighted player too.</summary>
-        private static void AddCullingExceptions(CmrDetailRegion region, object job)
+        /// <summary>
+        /// Butchering for meat: the mode, then the meat target and, for the mode that may cut into the
+        /// herd, the counts it stops at. For any other strategy the mod draws only the reason.
+        /// </summary>
+        private static void AddMeat(CmrDetailRegion region, object tab, object job)
         {
-            if (!CmrCompat.Livestock.CullExcess(job))
+            string section = ModText("ColonyManagerRedux.Livestock.MeatTargetHeader");
+            if (!CmrCompat.Livestock.Butchers(job))
             {
+                region.Rows.Add(new CmrDetailRow
+                {
+                    Label = ModText("ColonyManagerRedux.Livestock.DisabledBecauseNotButchering"),
+                    SectionTitle = section,
+                });
                 return;
             }
+            foreach (object value in CmrCompat.Livestock.MeatModeValues())
+            {
+                object mode = value;
+                string key = "ColonyManagerRedux.Livestock.MeatMode." + mode;
+                region.Rows.Add(new CmrDetailRow
+                {
+                    Label = ModText(key),
+                    Tooltip = ModTip(key + ".Tip"),
+                    Role = ElementRole.RadioButton,
+                    SectionTitle = section,
+                    Selected = () => Equals(CmrCompat.Livestock.MeatMode(job), mode),
+                    Activate = () => CmrCompat.Livestock.SetMeatMode(job, mode),
+                });
+            }
+
+            string current = (CmrCompat.Livestock.MeatMode(job) ?? "").ToString();
+            if (current != "Off")
+            {
+                object trigger = CmrCompat.Livestock.MeatThreshold(job);
+                CmrThresholdRows.AddTriggerConfig(region.Rows, section, trigger,
+                    () => MeatText(job, "ColonyManagerRedux.Livestock.MeatTarget",
+                        CmrCompat.Threshold.TargetLabel(trigger)),
+                    () => MeatText(job, "ColonyManagerRedux.Livestock.MeatTargetTooltip",
+                        CmrCompat.Threshold.ShortTargetLabel(trigger)),
+                    () => CmrCompat.Threshold.OpenDetails(trigger, null));
+            }
+            if (current == "AlsoSlaughterForMeat")
+            {
+                AddCountGrid(region, section, "RimWorldAccess.Cmr.Livestock.MinimumCount",
+                    ModTip("ColonyManagerRedux.Livestock.MinimumCounts.Tip"),
+                    index => CmrCompat.Livestock.MinimumCount(job, index),
+                    (index, count) => CmrCompat.Livestock.SetMinimumCount(tab, job, index, count));
+            }
+        }
+
+        private static string MeatText(object job, string key, string target)
+        {
+            return ModArgs(key, CmrCompat.Threshold.CurrentCountLabel(CmrCompat.Livestock.MeatThreshold(job)),
+                CmrCompat.Livestock.MeatInCorpses(job), CmrCompat.Livestock.MeatInDesignations(job), target);
+        }
+
+        /// <summary>The exceptions the mod offers only while a culling strategy is set; with None it draws the reason instead.</summary>
+        private static void AddCullingExceptions(CmrDetailRegion region, object job)
+        {
             string section = ModText("ColonyManagerRedux.Livestock.CullingExceptionsHeader");
+            if (!CmrCompat.Livestock.CullExcess(job))
+            {
+                region.Rows.Add(new CmrDetailRow
+                {
+                    Label = ModText("ColonyManagerRedux.Livestock.DisabledBecauseCullExcessDisabled"),
+                    SectionTitle = section,
+                });
+                return;
+            }
             region.Rows.Add(CmrTabRows.Toggle(section, "ColonyManagerRedux.Livestock.CullTrained",
                 () => CmrCompat.Livestock.CullTrained(job),
                 value => CmrCompat.Livestock.SetCullTrained(job, value)));

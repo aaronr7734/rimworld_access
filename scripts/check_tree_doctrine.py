@@ -56,6 +56,7 @@ TOP_CLASS = re.compile(r"^\s{0,8}(?:\[[^\]]*\]\s*)*(?:public|internal|sealed|abs
 # Legitimate Expanded presenters: the expansion state lives in a FOREIGN object
 # they mirror, or they only describe rows for a shared-tree host.
 TREE_EXEMPT = {
+    "CmrDetailRow": "mirrors Colony Manager's own per-row expansion via live Func reads",
     "CmrLogsDetails": "mirrors Colony Manager's own SelectedLog per tab; SetSelectedLog is the toggle",
     "QmMainScope": "mirrors Quartermaster's own _buffCollapsed set, which its window draws from",
     "QmExclusionScope": "mirrors Quartermaster's own _leftCollapsed and _rightCollapsed sets, which its window draws from",

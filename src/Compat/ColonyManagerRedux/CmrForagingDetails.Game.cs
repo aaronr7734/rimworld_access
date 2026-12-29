@@ -56,11 +56,9 @@ namespace RimWorldAccess.Shell
         private static void AddThreshold(CmrDetailRegion region, object job)
         {
             CmrTabRows.AddThresholdRows(region, job, "Foraging",
-                "RimWorldAccess.Cmr.Threshold.TargetCountRow",
                 () => ThresholdText(job, "ColonyManagerRedux.Foraging.TargetCount"),
                 () => Flatten(ThresholdText(job, "ColonyManagerRedux.Foraging.TargetCountTooltip")),
                 () => CmrCompat.Foraging.OpenThresholdDetails(job),
-                () => CmrCompat.Foraging.TargetLabel(job),
                 () => CmrCompat.Foraging.SyncFilterAndAllowed(job),
                 value => CmrCompat.Foraging.SetSyncFilterAndAllowed(job, value));
         }

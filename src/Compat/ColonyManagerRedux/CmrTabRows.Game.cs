@@ -189,52 +189,19 @@ namespace RimWorldAccess.Shell
         /// <summary>
         /// The threshold section's own row run, shared by every trigger-driven tab
         /// (<see cref="CmrHuntingDetails"/>, <see cref="CmrForestryDetails"/>, <see cref="CmrForagingDetails"/>,
-        /// <see cref="CmrMiningDetails"/>): the opener label/tooltip and the stepper's own value are the
-        /// tab's own composed wording (<c>ThresholdText</c> stays with each provider, since its argument
-        /// list differs tab to tab), passed in already composed; everything else -- the count's own
-        /// 0..MaxUpperThreshold range, AllowAnyThreshold, CountAllOnMap, and the reach/path pair -- is the
-        /// shared trigger base every threshold job carries. Returns the section title so a caller with
+        /// <see cref="CmrMiningDetails"/>). The opener's label and tooltip come in already composed,
+        /// since their argument list differs tab to tab; the rest is the trigger's own rows, then the
+        /// sync, reach and path toggles the tabs draw after it. Returns the section title so a caller with
         /// trailing rows of its own (Hunting's meat shortcuts) can keep grouping under it.
         /// </summary>
         public static string AddThresholdRows(CmrDetailRegion region, object job, string tabKeyPrefix,
-            string targetCountRowLabelKey, Func<string> openerLabel, Func<string> openerTooltip,
-            Action openDetails, Func<string> targetLabel, Func<bool> syncGet, Action<bool> syncSet)
+            Func<string> openerLabel, Func<string> openerTooltip, Action openDetails,
+            Func<bool> syncGet, Action<bool> syncSet)
         {
             string section = ModText("ColonyManagerRedux.Threshold");
 
-            region.Rows.Add(new CmrDetailRow
-            {
-                Label = Flatten(openerLabel()),
-                Tooltip = () => Flatten(CmrCompat.Threshold.JobWithCountFailureNote(job, openerTooltip())),
-                Role = ElementRole.Button,
-                SectionTitle = section,
-                Activate = openDetails,
-                OpensWindow = true,
-            });
-
-            region.Rows.Add(new CmrDetailRow
-            {
-                Label = targetCountRowLabelKey.Translate(),
-                Role = ElementRole.Stepper,
-                SectionTitle = section,
-                Value = targetLabel,
-                CanAdjust = direction => CanStepThresholdCount(job, direction),
-                Adjust = direction => StepThresholdCount(job, direction),
-                Numeric = new CmrNumericSpec
-                {
-                    Min = 0,
-                    Max = CmrCompat.Threshold.JobMaxUpperThreshold(job),
-                    Current = () => CmrCompat.Threshold.JobTargetCount(job),
-                    Apply = value => CmrCompat.Threshold.SetJobTargetCount(job, value),
-                },
-            });
-
-            region.Rows.Add(Toggle(section, "ColonyManagerRedux.Threshold.AllowAnyThreshold",
-                () => CmrCompat.Threshold.JobAllowAnyThreshold(job),
-                value => CmrCompat.Threshold.SetJobAllowAnyThreshold(job, value)));
-            region.Rows.Add(Toggle(section, "ColonyManagerRedux.Threshold.CountAllOnMap",
-                () => CmrCompat.Threshold.JobCountAllOnMap(job),
-                value => CmrCompat.Threshold.SetJobCountAllOnMap(job, value)));
+            CmrThresholdRows.AddTriggerConfig(region.Rows, section, CmrCompat.JobTrigger(job),
+                openerLabel, openerTooltip, openDetails);
 
             // The mod pairs the shared "synchronize threshold" label with a tab-specific tip.
             region.Rows.Add(Toggle(section, "ColonyManagerRedux.SyncFilterAndAllowed", syncGet, syncSet,
@@ -248,20 +215,6 @@ namespace RimWorldAccess.Shell
                 value => CmrCompat.JobBase.SetUsePathBasedDistance(job, value)));
 
             return section;
-        }
-
-        private static bool CanStepThresholdCount(object job, int direction)
-        {
-            int count = CmrCompat.Threshold.JobTargetCount(job);
-            return direction < 0 ? count > 0 : count < CmrCompat.Threshold.JobMaxUpperThreshold(job);
-        }
-
-        /// <summary>One keyboard step along the same 0..MaxUpperThreshold range the mod's slider spans.</summary>
-        private static void StepThresholdCount(object job, int direction)
-        {
-            int max = CmrCompat.Threshold.JobMaxUpperThreshold(job);
-            float stepped = SliderStep.Stepped(CmrCompat.Threshold.JobTargetCount(job), direction, 0f, max, -1f);
-            CmrCompat.Threshold.SetJobTargetCount(job, Mathf.RoundToInt(stepped));
         }
 
         public static CmrDetailRow SearchRow(string labelKey, Func<QuickSearchWidget> widget,

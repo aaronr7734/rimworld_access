@@ -33,6 +33,7 @@ namespace RimWorldAccess.Shell
             {
                 var region = new CmrDetailRegion("RimWorldAccess.Cmr.Power.OverallRegion".Translate());
                 region.Rows.Add(PeriodRow(overall, trading));
+                CmrHistoryRows.AddCopyRow(region, overall, sign: 0);
                 CmrHistoryRows.AddChapterRows(region, overall, sign: 1, signed: false, sortByLatest: true);
                 regions.Add(region);
             }
@@ -78,11 +79,7 @@ namespace RimWorldAccess.Shell
         private static CmrDetailRegion BuildSigned(string name, object trading, int sign)
         {
             var region = new CmrDetailRegion(name);
-            CmrDetailRow options = CmrHistoryRows.OptionsRow(trading);
-            if (options != null)
-            {
-                region.Rows.Add(options);
-            }
+            CmrHistoryRows.AddCopyRow(region, trading, sign);
             CmrHistoryRows.AddChapterRows(region, trading, sign, signed: true, sortByLatest: true);
             return region;
         }

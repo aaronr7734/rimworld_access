@@ -56,6 +56,12 @@ namespace RimWorldAccess.Shell
             var region = new CmrDetailRegion("RimWorldAccess.Cmr.OptionsRegion".Translate());
             AddTargetResource(region, job);
             AddThreshold(region, job);
+            if (CmrCompat.Hunting.KillForMeAvailable)
+            {
+                region.Rows.Add(CmrTabRows.Toggle(null, "ColonyManagerRedux.Hunting.UseKillForMe",
+                    () => CmrCompat.Hunting.UseKillForMe(job),
+                    value => CmrCompat.Hunting.SetUseKillForMe(job, value)));
+            }
             AddUnforbidCorpses(region, job);
             AddHuntingGrounds(region, job);
             return region;
@@ -101,11 +107,9 @@ namespace RimWorldAccess.Shell
         private static void AddThreshold(CmrDetailRegion region, object job)
         {
             string section = CmrTabRows.AddThresholdRows(region, job, "Hunting",
-                "RimWorldAccess.Cmr.Threshold.TargetCountRow",
                 () => ThresholdText(job, "ColonyManagerRedux.Hunting.TargetCount"),
                 () => Flatten(ThresholdText(job, "ColonyManagerRedux.Hunting.TargetCountTooltip")),
                 () => CmrCompat.Hunting.OpenThresholdDetails(job),
-                () => CmrCompat.Hunting.TargetLabel(job),
                 () => CmrCompat.Hunting.SyncFilterAndAllowed(job),
                 value => CmrCompat.Hunting.SetSyncFilterAndAllowed(job, value));
 

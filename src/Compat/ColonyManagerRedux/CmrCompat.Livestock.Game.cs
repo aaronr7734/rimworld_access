@@ -51,6 +51,17 @@ namespace RimWorldAccess
             private static readonly MethodInfo cullingStrategySetter;
             private static readonly MethodInfo cullExcessGetter;
 
+            private static readonly MethodInfo tradeCullingBlockerGetter;
+
+            private static readonly FieldInfo meatModeField;
+            private static readonly FieldInfo meatThresholdField;
+            private static readonly MethodInfo meatInCorpsesGetter;
+            private static readonly MethodInfo meatInDesignationsGetter;
+            private static readonly MethodInfo cacheUpdateMethod;
+            private static readonly MethodInfo cacheLabelMethod;
+            private static readonly FieldInfo minimumCountsField;
+            private static readonly FieldInfo newMinimumCountsField;
+
             private static readonly FieldInfo cullTrainedField;
             private static readonly FieldInfo cullPregnantField;
             private static readonly FieldInfo cullBondedField;
@@ -161,6 +172,21 @@ namespace RimWorldAccess
                 cullingStrategySetter = surface.Required("ManagerJob_Livestock.CullingStrategy setter",
                     Setter(cullingStrategyProperty));
                 cullExcessGetter = Getter(surface.Property(jobType, "CullExcess"));
+                tradeCullingBlockerGetter = Getter(surface.Property(jobType, "CurrentTradeCullingBlocker"));
+
+                meatModeField = surface.Field(jobType, "MeatMode");
+                meatThresholdField = surface.Field(jobType, "MeatThreshold");
+                meatInCorpsesGetter = Getter(surface.Property(jobType, "MeatInCorpsesCache"));
+                meatInDesignationsGetter = Getter(surface.Property(jobType, "MeatInSlaughterDesignationsCache"));
+                Type cacheType = meatInCorpsesGetter != null ? meatInCorpsesGetter.ReturnType : null;
+                cacheUpdateMethod = surface.Method(cacheType, "DoUpdateIfNeeded", Type.EmptyTypes);
+                if (cacheType != null)
+                {
+                    cacheLabelMethod = surface.Method(surface.Type("ColonyManagerRedux.Utilities"), "CountLabel",
+                        new[] { cacheType });
+                }
+                minimumCountsField = surface.Field(jobType, "MinimumCounts");
+                newMinimumCountsField = surface.Field(tabType, "_newMinimumCounts");
 
                 cullTrainedField = surface.Field(jobType, "CullTrained");
                 cullPregnantField = surface.Field(jobType, "CullPregnant");
@@ -327,8 +353,17 @@ namespace RimWorldAccess
 
             public static int CountTarget(object job, int index)
             {
-                var targets = CountTargets(job);
-                return targets != null && index >= 0 && index < targets.Length ? targets[index] : 0;
+                return CountAt(CountTargets(job), index);
+            }
+
+            public static int MinimumCount(object job, int index)
+            {
+                return CountAt(MinimumCounts(job), index);
+            }
+
+            private static int CountAt(int[] counts, int index)
+            {
+                return counts != null && index >= 0 && index < counts.Length ? counts[index] : 0;
             }
 
             /// <summary>
@@ -340,32 +375,34 @@ namespace RimWorldAccess
             /// </summary>
             public static void SetCountTarget(object tab, object job, int index, int value)
             {
-                var targets = CountTargets(job);
-                if (targets == null || index < 0 || index >= targets.Length)
-                {
-                    return;
-                }
-                try
-                {
-                    targets[index] = value;
-                }
-                catch (Exception ex)
-                {
-                    Fail("SetCountTarget", ex);
-                    return;
-                }
-                RefreshCountText(tab, index, value);
+                SetCount(CountTargets(job), newCountsField, tab, index, value);
             }
 
-            private static void RefreshCountText(object tab, int index, int value)
+            /// <summary>MUTATION-C: mirrors <c>ManagerTab_Livestock.DoCountField</c>, which the minimum-count grid shares; no method wraps the write.</summary>
+            public static void SetMinimumCount(object tab, object job, int index, int value)
             {
-                if (!ready || tab == null || newCountsField == null)
+                SetCount(MinimumCounts(job), newMinimumCountsField, tab, index, value);
+            }
+
+            private static void SetCount(int[] counts, FieldInfo textField, object tab, int index, int value)
+            {
+                if (counts == null || index < 0 || index >= counts.Length)
+                {
+                    return;
+                }
+                counts[index] = value;
+                RefreshCountText(textField, tab, index, value);
+            }
+
+            private static void RefreshCountText(FieldInfo textField, object tab, int index, int value)
+            {
+                if (!ready || tab == null || textField == null)
                 {
                     return;
                 }
                 try
                 {
-                    var texts = newCountsField.GetValue(tab) as string[];
+                    var texts = textField.GetValue(tab) as string[];
                     if (texts != null && index >= 0 && index < texts.Length)
                     {
                         texts[index] = value.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -375,6 +412,11 @@ namespace RimWorldAccess
                 {
                     Fail("RefreshCountText", ex);
                 }
+            }
+
+            private static int[] MinimumCounts(object job)
+            {
+                return FieldValue(minimumCountsField, job, "MinimumCounts") as int[];
             }
 
             private static int[] CountTargets(object job)
@@ -555,6 +597,64 @@ namespace RimWorldAccess
             public static bool CullExcess(object job)
             {
                 return Flag(cullExcessGetter, job, "CullExcess");
+            }
+
+            /// <summary>The name of whatever keeps animals marked for trade from being sold, or null while nothing does.</summary>
+            public static string TradeCullingBlocker(object job)
+            {
+                object blocker = Get(tradeCullingBlockerGetter, job, "CurrentTradeCullingBlocker");
+                return blocker == null ? null : blocker.ToString();
+            }
+
+            /// <summary>The mod draws the meat section's controls only for the butchering strategy.</summary>
+            public static bool Butchers(object job)
+            {
+                return CullingStrategyName(CullingStrategy(job)) == "Butcher";
+            }
+
+            /// <summary>The meat modes in declaration order, the order the mod's radio run draws them.</summary>
+            public static object[] MeatModeValues()
+            {
+                return EnumValues(meatModeField == null ? null : meatModeField.FieldType);
+            }
+
+            public static object MeatMode(object job)
+            {
+                return FieldValue(meatModeField, job, "MeatMode");
+            }
+
+            /// <summary>The meat radio's own click body: a bare field write.</summary>
+            public static void SetMeatMode(object job, object value)
+            {
+                SetField(meatModeField, job, value, "SetMeatMode");
+            }
+
+            /// <summary>The meat target, a threshold trigger apart from the job's own pawnkind trigger.</summary>
+            public static object MeatThreshold(object job)
+            {
+                return FieldValue(meatThresholdField, job, "MeatThreshold");
+            }
+
+            public static string MeatInCorpses(object job)
+            {
+                return CachedCountLabel(meatInCorpsesGetter, job, "MeatInCorpsesCache");
+            }
+
+            public static string MeatInDesignations(object job)
+            {
+                return CachedCountLabel(meatInDesignationsGetter, job, "MeatInSlaughterDesignationsCache");
+            }
+
+            /// <summary>Kicks the multi-tick cache if it is due, then labels the count it last finished.</summary>
+            private static string CachedCountLabel(MethodInfo cacheGetter, object job, string member)
+            {
+                object cache = Get(cacheGetter, job, member);
+                if (cache == null)
+                {
+                    return "0";
+                }
+                Call(cacheUpdateMethod, cache, new object[0], member);
+                return Call(cacheLabelMethod, null, new[] { cache }, member) as string ?? "0";
             }
 
             // Plain-field toggles. Every one is a Utilities.DrawToggle ref-bool.

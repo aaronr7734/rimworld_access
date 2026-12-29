@@ -58,12 +58,12 @@ namespace RimWorldAccess.Shell
             object silver = CmrCompat.History.JobHistory(job);
             if (silver != null)
             {
-                regions.Add(BuildHistory(ModText("ColonyManagerRedux.Trading.SilverBalance"), silver));
+                regions.Add(CmrHistoryRows.BuildRegion(ModText("ColonyManagerRedux.Trading.SilverBalance"), silver));
             }
             object volume = CmrCompat.Trading.TradeVolumeHistory(job);
             if (volume != null)
             {
-                regions.Add(BuildHistory(ModText("ColonyManagerRedux.Trading.TradeVolume"), volume));
+                regions.Add(CmrHistoryRows.BuildRegion(ModText("ColonyManagerRedux.Trading.TradeVolume"), volume));
             }
             return regions;
         }
@@ -447,18 +447,6 @@ namespace RimWorldAccess.Shell
                 () => CmrCompat.Trading.StockArea(job),
                 area => CmrCompat.Trading.SetStockArea(job, area),
                 () => CmrCompat.JobBase.MapOf(job)));
-            return region;
-        }
-
-        private static CmrDetailRegion BuildHistory(string name, object history)
-        {
-            var region = new CmrDetailRegion(name);
-            CmrDetailRow options = CmrHistoryRows.OptionsRow(history);
-            if (options != null)
-            {
-                region.Rows.Add(options);
-            }
-            CmrHistoryRows.AddChapterRows(region, history, sign: 1, signed: false, sortByLatest: false);
             return region;
         }
     }

@@ -94,6 +94,43 @@ namespace RimWorldAccess.Shell
         /// control twice. Null for a row that shadows no captured button.
         /// </summary>
         public string CapturedTwin;
+
+        public ElementDescription Describe()
+        {
+            var d = new ElementDescription();
+            d.Label = Label;
+            d.Role = Role;
+            d.Disabled = Disabled;
+            if (Check != null)
+            {
+                d.Check = Check();
+            }
+            if (Selected != null)
+            {
+                d.Selected = Selected();
+            }
+            if (Value != null)
+            {
+                d.Value = Value();
+                d.ValueBlank = Role == ElementRole.TextField && string.IsNullOrEmpty(d.Value);
+            }
+            if (Expanded != null)
+            {
+                d.Expanded = Expanded();
+            }
+            if (CanAdjust != null && (Role == ElementRole.Slider || Role == ElementRole.Stepper))
+            {
+                d.AtMinimum = !CanAdjust(-1);
+                d.AtMaximum = !CanAdjust(1);
+            }
+            // A count or name row's Enter opens an edit session, so it is not inert for the proceed seam.
+            d.EntersEditOnAccept = Numeric != null || Text != null;
+            if (Tooltip != null)
+            {
+                d.Extras = Tooltip();
+            }
+            return d;
+        }
     }
 
     internal sealed class CmrPickerChoice
@@ -163,10 +200,29 @@ namespace RimWorldAccess.Shell
         private Action onExit;
 
         /// <summary>
+        /// Opens whichever entry the row takes, or returns false for a row that takes none.
+        /// <paramref name="live"/> finds the row again at apply time.
+        /// </summary>
+        public bool TryBeginEdit(CmrDetailRow row, Func<CmrDetailRow> live, Action onChanged, Action onExit)
+        {
+            if (row.Numeric != null)
+            {
+                BeginCountEdit(row.Label, () => live()?.Numeric, onChanged, onExit);
+                return true;
+            }
+            if (row.Text != null)
+            {
+                BeginTextEdit(row.Label, () => live()?.Text, onChanged, onExit);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
         /// Opens numeric entry for a count row. The spec is RE-RESOLVED at apply time: rows are
         /// rebuilt on every refresh, so a captured spec would write through a row that is already gone.
         /// </summary>
-        public void BeginCountEdit(string label, Func<CmrNumericSpec> resolve, Action onChanged,
+        private void BeginCountEdit(string label, Func<CmrNumericSpec> resolve, Action onChanged,
             Action onExit)
         {
             CmrNumericSpec spec = resolve == null ? null : resolve();
@@ -186,7 +242,7 @@ namespace RimWorldAccess.Shell
         /// Opens text entry for a name or search row, with <see cref="BeginCountEdit"/>'s
         /// re-resolve-at-apply contract. A file name the vanilla filename check rejects never commits.
         /// </summary>
-        public void BeginTextEdit(string label, Func<CmrTextSpec> resolve, Action onChanged,
+        private void BeginTextEdit(string label, Func<CmrTextSpec> resolve, Action onChanged,
             Action onExit)
         {
             CmrTextSpec spec = resolve == null ? null : resolve();

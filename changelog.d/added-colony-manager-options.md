@@ -1,0 +1,1 @@
+Added support for the new options in Colony Manager Redux: targets that grow and shrink with your colony, jobs with no threshold, livestock butchered for meat or marked for trade, and history copied as CSV. The Overview tab lists the selected job's history, and the threshold window has its hit points and quality sliders.

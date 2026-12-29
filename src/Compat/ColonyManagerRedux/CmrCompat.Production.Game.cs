@@ -65,7 +65,6 @@ namespace RimWorldAccess
             private static readonly MethodInfo recipeSetter;
             private static readonly MethodInfo modeGetter;
             private static readonly MethodInfo modeSetter;
-            private static readonly MethodInfo triggerThresholdGetter;
 
             private static readonly FieldInfo autoTargetFromLinksField;
             private static readonly FieldInfo autoRestrictIngredientsFromLinksField;
@@ -106,9 +105,6 @@ namespace RimWorldAccess
             private static readonly MethodInfo resolvedOutputDefsMethod;
             private static readonly MethodInfo representativeThingDefMethod;
 
-            private static readonly MethodInfo targetLabelGetter;
-            private static readonly MethodInfo statusTooltipGetter;
-            private static readonly MethodInfo detailsWindowGetter;
 
             private static readonly FieldInfo visibleRecipesField;
             private static readonly FieldInfo recipeSearchField;
@@ -159,7 +155,6 @@ namespace RimWorldAccess
                 modeGetter = Getter(modeProperty);
                 modeSetter = surface.Required("ManagerJob_Production.Mode setter", Setter(modeProperty));
 
-                triggerThresholdGetter = Getter(surface.Property(jobType, "TriggerThreshold"));
 
                 autoTargetFromLinksField = surface.Field(jobType, "AutoTargetFromLinks");
                 autoRestrictIngredientsFromLinksField =
@@ -201,9 +196,6 @@ namespace RimWorldAccess
                 representativeThingDefMethod =
                     surface.Method(resolversType, "RepresentativeThingDef", new[] { typeof(RecipeDef) });
 
-                targetLabelGetter = Getter(surface.Property(triggerType, "TargetLabel"));
-                statusTooltipGetter = Getter(surface.Property(triggerType, "StatusTooltip"));
-                detailsWindowGetter = Getter(surface.Property(triggerType, "DetailsWindow"));
 
                 visibleRecipesField = surface.Field(tabType, "_visibleRecipes");
                 recipeSearchField = surface.Field(tabType, "_quickSearchWidget");
@@ -525,62 +517,6 @@ namespace RimWorldAccess
                 object current = Get(modeGetter, job, "Mode");
                 return current != null && productionModeConsumeSurplus != null
                     && current.Equals(productionModeConsumeSurplus);
-            }
-
-            // ------------------------------------------------------------------
-            // Threshold.
-            // ------------------------------------------------------------------
-
-            /// <summary>
-            /// Opens the mod's own threshold details window, exactly as clicking the ConsumeSurplus
-            /// threshold label does. Unlike <see cref="Hunting.OpenThresholdDetails"/>, this tab
-            /// passes no onOpenFilterDetails delegate, so there is no extra field write to reproduce.
-            /// </summary>
-            public static void OpenThresholdDetails(object job)
-            {
-                object trigger = Trigger(job);
-                if (trigger == null || detailsWindowGetter == null)
-                {
-                    return;
-                }
-                if (Get(detailsWindowGetter, trigger, "DetailsWindow") is Window window)
-                {
-                    // Adding after the frame ends keeps the activating Enter out of the new window's
-                    // own event stream.
-                    LongEventHandler.ExecuteWhenFinished(() => Find.WindowStack.Add(window));
-                }
-            }
-
-            public static string ThresholdStatus(object job)
-            {
-                return Get(statusTooltipGetter, Trigger(job), "StatusTooltip") as string ?? "";
-            }
-
-            /// <summary>The label Trigger_Threshold.DrawTriggerConfig draws when handed none, as ConsumeSurplus does.</summary>
-            public static string ThresholdCountLabel(object job)
-            {
-                object trigger = Trigger(job);
-                string targetLabel = Get(targetLabelGetter, trigger, "TargetLabel") as string ?? "";
-                return TranslateMod("ColonyManagerRedux.Thresholds.ThresholdCount",
-                    Threshold.CurrentCountLabel(trigger), targetLabel) + ":";
-            }
-
-            /// <summary>The status row's hover text as ManagerTab_Production.DrawThresholdReadOnly composes it.</summary>
-            public static string ThresholdCountTooltip(object job)
-            {
-                object trigger = Trigger(job);
-                if (trigger == null)
-                {
-                    return "";
-                }
-                string targetLabel = Get(targetLabelGetter, trigger, "TargetLabel") as string ?? "";
-                return Threshold.WithCountFailureNote(trigger, TranslateMod("ColonyManagerRedux.Thresholds.ThresholdCountTooltip",
-                    Threshold.CurrentCountLabel(trigger), targetLabel));
-            }
-
-            private static object Trigger(object job)
-            {
-                return Get(triggerThresholdGetter, job, "TriggerThreshold");
             }
 
             // ------------------------------------------------------------------

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Verse;
 using static RimWorldAccess.Shell.CompatText;
 
@@ -11,64 +12,75 @@ namespace RimWorldAccess.Shell
     /// </summary>
     internal static class CmrHistoryRows
     {
+        public static CmrDetailRegion BuildRegion(string name, object history)
+        {
+            var region = new CmrDetailRegion(name);
+            AddOptionsRow(region, history);
+            AddChapterRows(region, history, sign: 1, signed: false, sortByLatest: false);
+            return region;
+        }
+
         /// <summary>
         /// The cog <c>History.DrawPlot</c> draws while recording, as a picker holding its own float
         /// menu's options; the overlay's click-to-enable row in its place while recording is off.
-        /// Null for a plot drawn without options.
         /// </summary>
-        public static CmrDetailRow OptionsRow(object history)
+        public static void AddOptionsRow(CmrDetailRegion region, object history)
         {
-            if (!CmrCompat.History.RecordsHistory())
+            if (AddRecordingDisabledRow(region) || !CmrCompat.History.DrawsOptions(history))
             {
-                return new CmrDetailRow
-                {
-                    Label = ModText("ColonyManagerRedux.History.HistoryRecordingDisabled").CapitalizeFirst(),
-                    Tooltip = () => ModText("ColonyManagerRedux.History.ClickToEnableHistoryRecording").CapitalizeFirst(),
-                    Role = ElementRole.Button,
-                    Activate = CmrCompat.History.EnableRecording,
-                };
+                return;
             }
-            if (!CmrCompat.History.DrawsOptions(history))
-            {
-                return null;
-            }
-            return new CmrDetailRow
+            region.Rows.Add(new CmrDetailRow
             {
                 Label = ModText("ColonyManagerRedux.History.Period"),
                 Role = ElementRole.ComboBox,
                 Value = () => PeriodLabel(CmrCompat.History.PeriodShown(history)),
-                Choices = () => OptionChoices(history),
-            };
+                // The periods lead the menu; what follows leaves this row's value alone, so nothing echoes it.
+                Choices = () => CmrCompat.History.OptionsMenu(history)
+                    .Select((option, index) => new CmrPickerChoice(option.Label, option.action,
+                        confirmation: index < CmrCompat.History.PeriodCount() ? null : "")).ToList(),
+            });
+        }
+
+        /// <summary>The cog of a Power tab plot, whose menu is a single option because one button sets the period for all three.</summary>
+        public static void AddCopyRow(CmrDetailRegion region, object history, int sign)
+        {
+            if (AddRecordingDisabledRow(region))
+            {
+                return;
+            }
+            foreach (FloatMenuOption option in CmrCompat.History.OptionsMenu(history, sign, copyOnly: true))
+            {
+                region.Rows.Add(new CmrDetailRow
+                {
+                    Label = option.Label,
+                    Role = ElementRole.Button,
+                    Activate = option.action,
+                    OpensWindow = true, // the mod's own message announces the copy
+                });
+            }
+        }
+
+        private static bool AddRecordingDisabledRow(CmrDetailRegion region)
+        {
+            if (CmrCompat.History.RecordsHistory())
+            {
+                return false;
+            }
+            region.Rows.Add(new CmrDetailRow
+            {
+                Label = ModText("ColonyManagerRedux.History.HistoryRecordingDisabled").CapitalizeFirst(),
+                Tooltip = () => ModText("ColonyManagerRedux.History.ClickToEnableHistoryRecording").CapitalizeFirst(),
+                Role = ElementRole.Button,
+                Activate = CmrCompat.History.EnableRecording,
+            });
+            return true;
         }
 
         public static string PeriodLabel(int period)
         {
             return ModText("ColonyManagerRedux.History.PeriodShown." + CmrCompat.History.PeriodName(period))
                 .CapitalizeFirst();
-        }
-
-        /// <summary>History.DrawPlot's cog menu, in its order and with its own option labels.</summary>
-        private static List<CmrPickerChoice> OptionChoices(object history)
-        {
-            var choices = new List<CmrPickerChoice>();
-            string periodWord = ModText("ColonyManagerRedux.History.Period");
-            int count = CmrCompat.History.PeriodCount();
-            for (int i = 0; i < count; i++)
-            {
-                int index = i;
-                choices.Add(new CmrPickerChoice(periodWord + ": " + PeriodLabel(index),
-                    () => CmrCompat.History.SetPeriodShown(history, index)));
-            }
-            if (CmrCompat.History.OffersLegendToggle(history))
-            {
-                choices.Add(new CmrPickerChoice(ModText("ColonyManagerRedux.History.ShowHideLegend"),
-                    () => CmrCompat.History.ToggleInlineLegend(history)));
-            }
-            choices.Add(new CmrPickerChoice(ModText("ColonyManagerRedux.History.ClearThisJob"),
-                () => Find.WindowStack.Add(new Dialog_Confirm(
-                    ModText("ColonyManagerRedux.History.ClearThisJob.Confirm"),
-                    () => CmrCompat.History.Clear(history)))));
-            return choices;
         }
 
         /// <summary>

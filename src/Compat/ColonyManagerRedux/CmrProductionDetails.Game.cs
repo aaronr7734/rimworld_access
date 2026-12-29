@@ -241,85 +241,73 @@ namespace RimWorldAccess.Shell
         }
 
         /// <summary>
-        /// The threshold row set both modes share (tab 546-665): the status/cog row, the target row
-        /// (a plain readout while <c>AutoTargetFromLinks</c> is computing it for MaintainStock,
-        /// otherwise editable), the ConsumeSurplus-only AllowAnyThreshold toggle, and CountAllOnMap.
+        /// Consume-surplus jobs get the threshold run the other tabs have. Maintain-stock jobs have no
+        /// details window, so the mod lays the window's target settings out here instead
+        /// (ManagerTab_Production.DrawThresholdReadOnly).
         /// </summary>
         private static void AddThreshold(CmrDetailRegion region, object job)
         {
             string section = ModText("ColonyManagerRedux.Threshold");
-            bool maintainStock = CmrCompat.Production.IsMaintainStock(job);
-            bool consumeSurplus = CmrCompat.Production.IsConsumeSurplus(job);
-
-            var statusRow = new CmrDetailRow
+            object trigger = CmrCompat.JobTrigger(job);
+            if (!CmrCompat.Production.IsMaintainStock(job))
             {
-                Label = Flatten(consumeSurplus
-                    ? CmrCompat.Production.ThresholdCountLabel(job)
-                    : CmrCompat.Production.ThresholdStatus(job)),
-                // In MaintainStock the mod deliberately ships no threshold-details window
-                // (tab 562-576) yet reuses the same tooltip whose leading paragraph says to
-                // click for one; a row with no Activate must not speak that instruction, so
-                // only the Target/Current tail (after the key's own blank line) remains.
-                Tooltip = consumeSurplus
-                    ? (Func<string>)(() => Flatten(CmrCompat.Production.ThresholdCountTooltip(job)))
-                    : () => Flatten(CompatText.AfterFirstParagraph(
-                        CmrCompat.Production.ThresholdCountTooltip(job))),
-                Role = consumeSurplus ? ElementRole.Button : ElementRole.None,
-                SectionTitle = section,
-            };
-            if (consumeSurplus)
-            {
-                statusRow.Activate = () => CmrCompat.Production.OpenThresholdDetails(job);
-                statusRow.OpensWindow = true;
+                CmrThresholdRows.AddTriggerConfig(region.Rows, section, trigger,
+                    () => ModArgs("ColonyManagerRedux.Thresholds.ThresholdCount",
+                        CmrCompat.Threshold.CurrentCountLabel(trigger), CmrCompat.Threshold.TargetLabel(trigger)),
+                    () => ModArgs("ColonyManagerRedux.Thresholds.ThresholdCountTooltip",
+                        CmrCompat.Threshold.CurrentCountLabel(trigger), CmrCompat.Threshold.ShortTargetLabel(trigger)),
+                    () => CmrCompat.Threshold.OpenDetails(trigger, null));
+                return;
             }
-            region.Rows.Add(statusRow);
 
-            if (maintainStock && CmrCompat.Production.AutoTargetFromLinks(job))
+            bool hasThreshold = CmrCompat.Threshold.HasThreshold(trigger);
+            bool autoTarget = CmrCompat.Production.AutoTargetFromLinks(job);
+            bool scaled = CmrCompat.Threshold.IsScaled(trigger);
+            region.Rows.Add(new CmrDetailRow
+            {
+                Label = Flatten(CmrCompat.Threshold.StatusTooltip(trigger)),
+                Tooltip = () => Flatten(CmrCompat.Threshold.WithCountFailureNote(trigger, hasThreshold
+                    ? ModArgs("ColonyManagerRedux.Thresholds.ThresholdCountReadOnlyTooltip",
+                        CmrCompat.Threshold.CurrentCountLabel(trigger), CmrCompat.Threshold.TargetLabel(trigger))
+                    : ModText(CmrCompat.Threshold.NoThresholdKey + ".Tip"))),
+                SectionTitle = section,
+            });
+
+            if (hasThreshold && autoTarget)
             {
                 region.Rows.Add(new CmrDetailRow
                 {
                     Label = ModArgs("ColonyManagerRedux.Production.AutoTargetFromLinks.ComputedTarget",
-                        CmrCompat.Threshold.JobTargetCount(job)),
+                        CmrCompat.Threshold.TargetCount(trigger)),
                     Tooltip = ModTip("ColonyManagerRedux.Production.AutoTargetFromLinks.ComputedTarget.Tip"),
-                    Role = ElementRole.None,
                     SectionTitle = section,
                 });
             }
-            else
+            else if (hasThreshold && scaled)
             {
-                region.Rows.Add(new CmrDetailRow
+                region.Rows.Add(CmrThresholdRows.AmountRow(section, trigger));
+                region.Rows.Add(CmrThresholdRows.BaseRow(section, trigger));
+            }
+            else if (hasThreshold)
+            {
+                region.Rows.Add(CmrThresholdRows.CountRow(section, trigger,
+                    () => CmrCompat.Threshold.TargetCount(trigger).ToString(CultureInfo.InvariantCulture)));
+            }
+
+            if (CmrCompat.Threshold.CanScale)
+            {
+                region.Rows.Add(CmrTabRows.Toggle(section, CmrCompat.Threshold.NoThresholdKey,
+                    () => !CmrCompat.Threshold.HasThreshold(trigger),
+                    value => CmrCompat.Threshold.SetHasThreshold(trigger, !value)));
+                if (hasThreshold && !autoTarget)
                 {
-                    Label = "RimWorldAccess.Cmr.Threshold.TargetCountRow".Translate(),
-                    Role = ElementRole.Stepper,
-                    SectionTitle = section,
-                    Value = () => CmrCompat.Threshold.JobTargetCount(job).ToString(CultureInfo.InvariantCulture),
-                    CanAdjust = direction => CanStepTargetCount(job, direction),
-                    Adjust = direction => StepTargetCount(job, direction),
-                    // No upper bound on typed entry: the mod's own field accepts any count and
-                    // raises MaxUpperThreshold to match (tab 637-644), which SetTargetCount
-                    // reproduces -- clamping to the CURRENT max would reject what the field takes.
-                    Numeric = new CmrNumericSpec
-                    {
-                        Min = 0,
-                        Max = int.MaxValue,
-                        Current = () => CmrCompat.Threshold.JobTargetCount(job),
-                        Apply = value => CmrCompat.Threshold.SetJobTargetCount(job, value),
-                    },
-                });
+                    AddScaledConfig(region, section, trigger, scaled);
+                }
             }
 
-            if (consumeSurplus)
-            {
-                region.Rows.Add(CmrTabRows.Toggle(section, "ColonyManagerRedux.Threshold.AllowAnyThreshold",
-                    () => CmrCompat.Threshold.JobAllowAnyThreshold(job),
-                    value => CmrCompat.Threshold.SetJobAllowAnyThreshold(job, value)));
-            }
+            CmrThresholdRows.AddCountToggles(region.Rows, section, trigger);
 
-            region.Rows.Add(CmrTabRows.Toggle(section, "ColonyManagerRedux.Threshold.CountAllOnMap",
-                () => CmrCompat.Threshold.JobCountAllOnMap(job),
-                value => CmrCompat.Threshold.SetJobCountAllOnMap(job, value)));
-
-            if (maintainStock && CmrCompat.Production.ShowsQualityRange(job))
+            if (CmrCompat.Production.ShowsQualityRange(job))
             {
                 region.Rows.Add(new CmrDetailRow
                 {
@@ -336,23 +324,29 @@ namespace RimWorldAccess.Shell
             }
         }
 
+        /// <summary>The scaled-target toggle and, while it is on, the unit to scale with, the worked-out target and the unit's settings (Trigger_Threshold.DrawScaledConfig).</summary>
+        private static void AddScaledConfig(CmrDetailRegion region, string section, object trigger, bool scaled)
+        {
+            region.Rows.Add(CmrTabRows.Toggle(section, "ColonyManagerRedux.Threshold.Scaled",
+                () => CmrCompat.Threshold.IsScaled(trigger),
+                value => CmrCompat.Threshold.SetScaled(trigger, value)));
+            if (!scaled)
+            {
+                return;
+            }
+            region.Rows.Add(CmrThresholdRows.TargetModeRow(section, trigger, includeFixed: false));
+            region.Rows.Add(new CmrDetailRow
+            {
+                Label = Flatten(CmrCompat.Threshold.ScaledFormula(trigger)),
+                Tooltip = ModTip("ColonyManagerRedux.Threshold.Scaled.FormulaTip"),
+                SectionTitle = section,
+            });
+            region.Rows.AddRange(CmrThresholdRows.ScalerRows(section, trigger));
+        }
+
         private static string QualityRangeValue(QualityRange range)
         {
             return "RimWorldAccess.Shell.FilterTree.RangeValue".Translate(range.min.GetLabel(), range.max.GetLabel());
-        }
-
-        private static bool CanStepTargetCount(object job, int direction)
-        {
-            int count = CmrCompat.Threshold.JobTargetCount(job);
-            return direction < 0 ? count > 0 : count < CmrCompat.Threshold.JobMaxUpperThreshold(job);
-        }
-
-        /// <summary>One keyboard step along the same 0..MaxUpperThreshold range the mod's slider spans.</summary>
-        private static void StepTargetCount(object job, int direction)
-        {
-            int max = CmrCompat.Threshold.JobMaxUpperThreshold(job);
-            float stepped = SliderStep.Stepped(CmrCompat.Threshold.JobTargetCount(job), direction, 0f, max, -1f);
-            CmrCompat.Threshold.SetJobTargetCount(job, Mathf.RoundToInt(stepped));
         }
 
         /// <summary>
@@ -422,43 +416,35 @@ namespace RimWorldAccess.Shell
             }
         }
 
+        /// <summary>The buffer's upper end: the target, or the slider's maximum for a job with none (tab DrawLinkedDemandBufferCount).</summary>
+        private static int MaxBuffer(object job)
+        {
+            object trigger = CmrCompat.JobTrigger(job);
+            return Math.Max(1, CmrCompat.Threshold.HasThreshold(trigger)
+                ? CmrCompat.Threshold.TargetCount(trigger)
+                : CmrCompat.Threshold.MaxUpperThreshold(trigger));
+        }
+
         private static CmrDetailRow BufferCountRow(string section, object job)
         {
-            // The label clamps exactly as the mod's own caption does (tab 734-741); the raw field
-            // is not clamped by its getter.
-            int shownBuffer = Mathf.Clamp(CmrCompat.Production.LinkedDemandBufferCount(job),
-                1, Math.Max(1, CmrCompat.Threshold.JobTargetCount(job)));
+            // Clamped as the mod's own caption and slider are; the raw field is not.
+            Func<int> current = () => Mathf.Clamp(CmrCompat.Production.LinkedDemandBufferCount(job), 1, MaxBuffer(job));
             return new CmrDetailRow
             {
-                Label = ModArgs("ColonyManagerRedux.Production.LinkedDemandBufferCount",
-                    shownBuffer),
+                Label = ModArgs("ColonyManagerRedux.Production.LinkedDemandBufferCount", current()),
                 Tooltip = ModTip("ColonyManagerRedux.Production.LinkedDemandBufferCount.Tip"),
                 Role = ElementRole.Stepper,
                 SectionTitle = section,
-                CanAdjust = direction => CanStepBuffer(job, direction),
-                Adjust = direction => StepBuffer(job, direction),
+                CanAdjust = direction => direction < 0 ? current() > 1 : current() < MaxBuffer(job),
+                Adjust = direction => CmrCompat.Production.SetLinkedDemandBufferCount(job, current() + direction),
                 Numeric = new CmrNumericSpec
                 {
                     Min = 1,
-                    Max = Math.Max(1, CmrCompat.Threshold.JobTargetCount(job)),
-                    Current = () => CmrCompat.Production.LinkedDemandBufferCount(job),
+                    Max = MaxBuffer(job),
+                    Current = current,
                     Apply = value => CmrCompat.Production.SetLinkedDemandBufferCount(job, value),
                 },
             };
-        }
-
-        private static bool CanStepBuffer(object job, int direction)
-        {
-            int max = Math.Max(1, CmrCompat.Threshold.JobTargetCount(job));
-            int current = CmrCompat.Production.LinkedDemandBufferCount(job);
-            return direction < 0 ? current > 1 : current < max;
-        }
-
-        private static void StepBuffer(object job, int direction)
-        {
-            int max = Math.Max(1, CmrCompat.Threshold.JobTargetCount(job));
-            int stepped = Mathf.Clamp(CmrCompat.Production.LinkedDemandBufferCount(job) + direction, 1, max);
-            CmrCompat.Production.SetLinkedDemandBufferCount(job, stepped);
         }
 
         private static CmrDetailRow LinkedJobRow(string section, object tab, object other,
@@ -844,6 +830,14 @@ namespace RimWorldAccess.Shell
             }
 
             List<ThingDef> allIngredients = CmrCompat.Production.OptionalIngredientOptions(recipe);
+            if (allIngredients.Count == 0)
+            {
+                region.Rows.Add(new CmrDetailRow
+                {
+                    Label = Flatten(ModText("ColonyManagerRedux.Production.NoIngredientChoices")),
+                });
+                return region;
+            }
             Func<ThingDef, bool> isAllowed = def => CmrCompat.Production.IngredientAllowed(job, def);
             Action<ThingDef, bool> setAllowed = (def, allow) => CmrCompat.Production.SetIngredientAllowed(job, def, allow);
 

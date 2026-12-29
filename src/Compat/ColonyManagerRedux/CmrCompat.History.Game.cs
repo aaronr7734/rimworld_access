@@ -17,9 +17,9 @@ namespace RimWorldAccess
         /// chapter's latest and highest count instead. <c>Chapter</c> is an internal type nested in a
         /// second partial declaration of <c>History</c>, so every chapter reader is reflected.
         ///
-        /// MUTATION VEHICLES. <see cref="SetPeriodShown"/> and <see cref="ToggleInlineLegend"/> are
-        /// the properties' own setters, the writes the cog's options perform; <see cref="Clear"/> is
-        /// the method its confirmation runs. <see cref="EnableRecording"/> is a hand copy, marked.
+        /// MUTATION VEHICLES. <see cref="OptionsMenu"/> hands over the cog menu's own options, and
+        /// <see cref="SetPeriodShown"/> is the property's own setter. <see cref="EnableRecording"/> is a
+        /// hand copy, marked.
         /// </summary>
         internal static class History
         {
@@ -37,10 +37,8 @@ namespace RimWorldAccess
             private static readonly MethodInfo yAxisSuffixGetter;
             private static readonly FieldInfo chaptersField;
             private static readonly MethodInfo drawOptionsGetter;
-            private static readonly MethodInfo allowTogglingLegendGetter;
-            private static readonly MethodInfo drawInlineLegendGetter;
-            private static readonly MethodInfo drawInlineLegendSetter;
-            private static readonly MethodInfo clearMethod;
+            private static readonly MethodInfo copyOnlyOptionsSetter;
+            private static readonly MethodInfo optionsMenuMethod;
 
             private static readonly FieldInfo chapterLabelField;
             private static readonly MethodInfo historyLabelGetter;
@@ -86,11 +84,10 @@ namespace RimWorldAccess
                 yAxisSuffixGetter = Getter(surface.Property(historyType, "YAxisSuffix"));
                 chaptersField = surface.Field(historyType, "_chapters");
                 drawOptionsGetter = Getter(surface.Property(historyType, "DrawOptions"));
-                allowTogglingLegendGetter = Getter(surface.Property(historyType, "AllowTogglingLegend"));
-                PropertyInfo inlineLegendProperty = surface.Property(historyType, "DrawInlineLegend");
-                drawInlineLegendGetter = Getter(inlineLegendProperty);
-                drawInlineLegendSetter = surface.Required("History.DrawInlineLegend setter", Setter(inlineLegendProperty));
-                clearMethod = surface.Method(historyType, "Clear", Type.EmptyTypes);
+                copyOnlyOptionsSetter = surface.Required("History.CopyOnlyOptions setter",
+                    Setter(surface.Property(historyType, "CopyOnlyOptions")));
+                optionsMenuMethod = surface.Method(historyType, "OptionsMenuOptions",
+                    new[] { typeof(bool), typeof(bool) });
 
                 chapterLabelField = surface.Field(chapterType, "label");
                 historyLabelGetter = Getter(surface.Property(historyLabelType, "Label"));
@@ -219,44 +216,30 @@ namespace RimWorldAccess
                 return Get(drawOptionsGetter, history, "DrawsOptions") is bool value && value;
             }
 
-            /// <summary>The cog's show/hide-legend option, offered only for a toggleable legend of several chapters.</summary>
-            public static bool OffersLegendToggle(object history)
+            /// <summary>
+            /// The cog menu's own options for a plot of the given sign, 0 for an unsigned one.
+            /// <paramref name="copyOnly"/> narrows them as the Power tab does around each plot it draws.
+            /// </summary>
+            public static List<FloatMenuOption> OptionsMenu(object history, int sign = 0, bool copyOnly = false)
             {
-                return Get(allowTogglingLegendGetter, history, "OffersLegendToggle") is bool allowed && allowed
-                    && Chapters(history).Count > 1;
-            }
-
-            public static void ToggleInlineLegend(object history)
-            {
-                if (!ready || history == null)
+                if (ready && history != null)
                 {
-                    return;
+                    try
+                    {
+                        copyOnlyOptionsSetter.Invoke(history, new object[] { copyOnly });
+                        return (List<FloatMenuOption>)optionsMenuMethod.Invoke(history,
+                            new object[] { sign > 0, sign < 0 });
+                    }
+                    catch (Exception ex)
+                    {
+                        Fail("OptionsMenu", ex);
+                    }
+                    finally
+                    {
+                        copyOnlyOptionsSetter.Invoke(history, new object[] { false });
+                    }
                 }
-                bool shown = Get(drawInlineLegendGetter, history, "ToggleInlineLegend") is bool value && value;
-                try
-                {
-                    drawInlineLegendSetter.Invoke(history, new object[] { !shown });
-                }
-                catch (Exception ex)
-                {
-                    Fail("ToggleInlineLegend", ex);
-                }
-            }
-
-            public static void Clear(object history)
-            {
-                if (!ready || history == null)
-                {
-                    return;
-                }
-                try
-                {
-                    clearMethod.Invoke(history, null);
-                }
-                catch (Exception ex)
-                {
-                    Fail("Clear", ex);
-                }
+                return new List<FloatMenuOption>();
             }
 
             public static string YAxisSuffix(object history)
