@@ -33,6 +33,16 @@ namespace RimWorldAccess.Shell
     /// </summary>
     internal static class ThingFilterTreeSync
     {
+        /// <summary>The panel's fixed controls above the tree, standing in for a row's vanilla object.</summary>
+        internal enum PanelControl
+        {
+            ClearAll,
+            AllowAll,
+            HitPoints,
+            Quality,
+            MentalBreakChance
+        }
+
         private static readonly List<FilterTreeScopeBase> scopes = new List<FilterTreeScopeBase>();
 
         // The openMask is a literal at each vanilla call site, never exposed by an API, and it
@@ -280,40 +290,101 @@ namespace RimWorldAccess.Shell
             panelState.scrollPosition = scroll;
         }
 
+        private static bool IsFocused(PanelControl control)
+        {
+            return focusedReference is PanelControl focused && focused == control;
+        }
+
+        /// <summary>Rings a focused Clear All or Allow All, the button pair that heads the panel (<c>DoThingFilterConfigWindow</c>'s own rects).</summary>
+        private static void DrawButtonRing(Rect panel)
+        {
+            float width = (panel.width - 2f) / 2f - 3f - 1.5f;
+            var button = new Rect(panel.x + 3f, panel.y + 3f, width, 24f);
+            if (IsFocused(PanelControl.AllowAll))
+            {
+                button.x = button.xMax + 3f;
+            }
+            else if (!IsFocused(PanelControl.ClearAll))
+            {
+                return;
+            }
+            FocusRing.Draw(button);
+        }
+
+        /// <summary>Rings a focused range slider, called after it drew at <paramref name="y"/> in the panel's scroll view, and scrolls back up to it.</summary>
+        private static void DrawRangeRing(PanelControl control, float y, float width)
+        {
+            if (!IsFocused(control))
+            {
+                return;
+            }
+            FocusRing.Draw(new Rect(20f, y, width - 20f, 32f));
+            if (panelState != null && y < panelState.scrollPosition.y)
+            {
+                pendingScrollDelta = y - panelState.scrollPosition.y;
+            }
+        }
+
         [HarmonyPatch(typeof(ThingFilterUI), nameof(ThingFilterUI.DoThingFilterConfigWindow))]
         internal static class PanelPatch
         {
             [HarmonyPrefix]
-            public static void Prefix(ThingFilterUI.UIState state, ThingFilter filter, int openMask)
+            public static void Prefix(Rect rect, ThingFilterUI.UIState state, ThingFilter filter, int openMask,
+                out Rect __state)
             {
+                // Vanilla shrinks its own rect argument as it draws, and a postfix would see that.
+                __state = rect;
                 BeginPanel(filter, state, openMask);
             }
 
             [HarmonyPostfix]
-            public static void Postfix()
+            public static void Postfix(Rect __state)
             {
+                DrawButtonRing(__state);
                 ApplyScroll();
                 EndPanel();
             }
         }
 
-        /// <summary>The range editor's type-in box: these two private statics each draw one Widgets.FloatRange for their filter.</summary>
+        /// <summary>The range editor's type-in box and the focus ring: these private statics each draw one range slider for their filter.</summary>
         [HarmonyPatch(typeof(ThingFilterUI), "DrawHitPointsFilterConfig")]
         internal static class HitPointsRangeDrawPatch
         {
             [HarmonyPrefix]
-            public static void Prefix(ThingFilter __2, out bool __state)
+            public static void Prefix(float __0, ThingFilter __2, out (bool Edited, float Y) __state)
             {
-                __state = RangeEditMenuState.EnterRangeDraw(__2, RangeEditMenuState.RangeType.HitPoints);
+                __state = (RangeEditMenuState.EnterRangeDraw(__2, RangeEditMenuState.RangeType.HitPoints), __0);
+            }
+
+            [HarmonyPostfix]
+            public static void Postfix(float __1, (bool Edited, float Y) __state)
+            {
+                DrawRangeRing(PanelControl.HitPoints, __state.Y, __1);
             }
 
             [HarmonyFinalizer]
-            public static void Finalizer(bool __state)
+            public static void Finalizer((bool Edited, float Y) __state)
             {
-                if (__state)
+                if (__state.Edited)
                 {
                     RangeEditMenuState.ExitRangeDraw();
                 }
+            }
+        }
+
+        [HarmonyPatch(typeof(ThingFilterUI), "DrawQualityFilterConfig")]
+        internal static class QualityRangeDrawPatch
+        {
+            [HarmonyPrefix]
+            public static void Prefix(float __0, out float __state)
+            {
+                __state = __0;
+            }
+
+            [HarmonyPostfix]
+            public static void Postfix(float __1, float __state)
+            {
+                DrawRangeRing(PanelControl.Quality, __state, __1);
             }
         }
 
@@ -321,15 +392,21 @@ namespace RimWorldAccess.Shell
         internal static class MentalBreakRangeDrawPatch
         {
             [HarmonyPrefix]
-            public static void Prefix(ThingFilter __2, out bool __state)
+            public static void Prefix(float __0, ThingFilter __2, out (bool Edited, float Y) __state)
             {
-                __state = RangeEditMenuState.EnterRangeDraw(__2, RangeEditMenuState.RangeType.MentalBreakChance);
+                __state = (RangeEditMenuState.EnterRangeDraw(__2, RangeEditMenuState.RangeType.MentalBreakChance), __0);
+            }
+
+            [HarmonyPostfix]
+            public static void Postfix(float __1, (bool Edited, float Y) __state)
+            {
+                DrawRangeRing(PanelControl.MentalBreakChance, __state.Y, __1);
             }
 
             [HarmonyFinalizer]
-            public static void Finalizer(bool __state)
+            public static void Finalizer((bool Edited, float Y) __state)
             {
-                if (__state)
+                if (__state.Edited)
                 {
                     RangeEditMenuState.ExitRangeDraw();
                 }

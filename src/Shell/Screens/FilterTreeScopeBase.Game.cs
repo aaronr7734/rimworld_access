@@ -151,8 +151,9 @@ namespace RimWorldAccess.Shell
 
         /// <summary>For a filter panel vanilla is about to draw: whether this scope owns it and, if so,
         /// its model root plus the vanilla object under the cursor. <paramref name="focusedReference"/>
-        /// is null unless the cursor is in this panel's own region and on a tree row, so prefix rows and
-        /// Tabbed-away panels ring nothing.</summary>
+        /// is null unless the cursor is in this panel's own region, and is a
+        /// <see cref="ThingFilterTreeSync.PanelControl"/> on the fixed filter-action rows; a subclass's
+        /// own leading rows and Tabbed-away panels ring nothing here.</summary>
         internal bool TryResolveVisualPanel(ThingFilter filter, out InspectionTreeItem root,
             out object focusedReference)
         {
@@ -178,10 +179,41 @@ namespace RimWorldAccess.Shell
                     {
                         focusedReference = data.Reference;
                     }
+                    else if (current == null)
+                    {
+                        focusedReference = FocusedPanelControl(region);
+                    }
                 }
                 return true;
             }
             return false;
+        }
+
+        /// <summary>The panel control the cursor's filter-action row stands for, in <see cref="FilterActionRowCount"/>'s order, or null off those rows.</summary>
+        private object FocusedPanelControl(int region)
+        {
+            ListModel rows = Model.CurrentRegion;
+            int i = rows == null ? -1 : rows.Index - SubclassLeadingRowCountFor(region);
+            if (i < 0)
+            {
+                return null;
+            }
+            if (i < 2)
+            {
+                return i == 0 ? ThingFilterTreeSync.PanelControl.ClearAll : ThingFilterTreeSync.PanelControl.AllowAll;
+            }
+            i -= 2;
+            if (ShowHitPointsRangeFor(region) && i-- == 0)
+            {
+                return ThingFilterTreeSync.PanelControl.HitPoints;
+            }
+            if (ShowQualityRangeFor(region) && i-- == 0)
+            {
+                return ThingFilterTreeSync.PanelControl.Quality;
+            }
+            return ShowMentalBreakChanceRangeFor(region) && i == 0
+                ? ThingFilterTreeSync.PanelControl.MentalBreakChance
+                : (object)null;
         }
 
         /// <summary>Escape with no active search: close the screen and announce the return. Never called
