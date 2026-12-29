@@ -400,7 +400,7 @@ namespace RimWorldAccess.Shell
 
         private static CmrDetailRegion BuildSidePanel(object tab, object job)
         {
-            var region = new CmrDetailRegion("RimWorldAccess.Cmr.OptionsRegion".Translate());
+            var region = CmrDetailRegion.ForSettings();
 
             string modeSection = ModText("ColonyManagerRedux.Trading.Mode");
             string[] modes = CmrCompat.Trading.ModeNames();

@@ -36,9 +36,6 @@ namespace RimWorldAccess.Shell
 
         public Func<string> Value;
 
-        /// <summary>Whether an expandable row is open; activating it toggles and echoes the new word.</summary>
-        public Func<bool> Expanded;
-
         public Action Activate;
 
         public Action<CmrShortcutClick> ShortcutClick;
@@ -82,6 +79,9 @@ namespace RimWorldAccess.Shell
         /// <summary>True when <see cref="Activate"/> opens one of the mod's own windows, which announces itself.</summary>
         public bool OpensWindow;
 
+        /// <summary>True when <see cref="Activate"/> switches to a job's own tab, where the cursor then lands on its settings.</summary>
+        public bool GoesToJob;
+
         /// <summary>
         /// The mod's own heading for this row's section, spoken once when the cursor crosses into it
         /// so a flat row list keeps the grouping a sighted player reads off the headings.
@@ -114,10 +114,6 @@ namespace RimWorldAccess.Shell
                 d.Value = Value();
                 d.ValueBlank = Role == ElementRole.TextField && string.IsNullOrEmpty(d.Value);
             }
-            if (Expanded != null)
-            {
-                d.Expanded = Expanded();
-            }
             if (CanAdjust != null && (Role == ElementRole.Slider || Role == ElementRole.Stepper))
             {
                 d.AtMinimum = !CanAdjust(-1);
@@ -140,6 +136,8 @@ namespace RimWorldAccess.Shell
         public readonly string Tooltip;
         public readonly string Confirmation;
 
+        public bool Disabled;
+        public Func<bool> Checked; // for a setting among the actions: the menu shows its state and stays open
         public Func<object> DrillTo; // the identity of the row whose page opens after the choice
 
         public CmrPickerChoice(string label, Action choose, string tooltip = null, string confirmation = null)
@@ -326,7 +324,7 @@ namespace RimWorldAccess.Shell
                 {
                     startIndex = i;
                 }
-                var option = new FloatMenuOption(choice.Label, delegate
+                Action choose = delegate
                 {
                     if (choice.Choose != null)
                     {
@@ -336,7 +334,10 @@ namespace RimWorldAccess.Shell
                     {
                         onChosen();
                     }
-                });
+                };
+                var option = choice.Checked != null
+                    ? new CheckboxFloatMenuOption(choice.Label, choose, choice.Checked)
+                    : new FloatMenuOption(choice.Label, choice.Disabled ? null : choose);
                 if (choice.Tooltip != null)
                 {
                     option.tooltip = new TipSignal(choice.Tooltip);
@@ -358,12 +359,23 @@ namespace RimWorldAccess.Shell
         public readonly string Name;
         public readonly List<CmrDetailRow> Rows = new List<CmrDetailRow>();
 
+        /// <summary>Set when a tree follows <see cref="Rows"/>; every node's payload is a <see cref="CmrDetailRow"/>.</summary>
+        public List<TreeMirrorNode> Tree;
+
         /// <summary>Set when this region IS a pawn table; <see cref="Rows"/> stays empty then.</summary>
         public CmrDetailPawnTable Table;
+
+        /// <summary>Whether these are the job's own settings, where going to a job lands.</summary>
+        public bool IsSettings;
 
         public CmrDetailRegion(string name)
         {
             Name = name ?? "";
+        }
+
+        public static CmrDetailRegion ForSettings()
+        {
+            return new CmrDetailRegion("RimWorldAccess.Cmr.OptionsRegion".Translate()) { IsSettings = true };
         }
     }
 

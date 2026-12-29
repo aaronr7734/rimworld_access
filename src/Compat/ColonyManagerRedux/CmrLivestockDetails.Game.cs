@@ -37,7 +37,7 @@ namespace RimWorldAccess.Shell
             regions.Add(BuildAvailable(tab));
             if (job == null)
             {
-                var empty = new CmrDetailRegion("RimWorldAccess.Cmr.OptionsRegion".Translate());
+                var empty = CmrDetailRegion.ForSettings();
                 empty.Rows.Add(new CmrDetailRow { Label = ModText("ColonyManagerRedux.Livestock.NoPawnKindSelected") });
                 SettleToCurrent(empty, tab);
                 regions.Add(empty);
@@ -180,7 +180,7 @@ namespace RimWorldAccess.Shell
 
         private static CmrDetailRegion BuildOptions(object tab, object job)
         {
-            var region = new CmrDetailRegion("RimWorldAccess.Cmr.OptionsRegion".Translate());
+            var region = CmrDetailRegion.ForSettings();
             AddTargetCounts(region, tab, job);
             AddTaming(region, job);
             AddCulling(region, tab, job);

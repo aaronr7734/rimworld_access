@@ -75,7 +75,7 @@ namespace RimWorldAccess.Shell
                     Label = label,
                     Role = ElementRole.Button,
                     Activate = () => CmrCompat.GoTo(target, job),
-                    Confirmation = "RimWorldAccess.Cmr.TabSwitched".Translate(CmrCompat.TabLabel(target)),
+                    GoesToJob = true,
                 });
             }
             else
@@ -292,7 +292,7 @@ namespace RimWorldAccess.Shell
             }
             WorkTypeDef workType = CmrCompat.Overview.CurrentWorkType(tab);
             string name = workType != null
-                ? workType.gerundLabel.CapitalizeFirst()
+                ? "RimWorldAccess.Cmr.Overview.WorkersFor".Translate(workType.gerundLabel).ToString()
                 : "RimWorldAccess.Cmr.Overview.WorkersRegion".Translate().ToString();
             var region = new CmrDetailRegion(name);
             if (table.Rows.Count > 0)

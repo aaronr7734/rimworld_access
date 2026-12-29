@@ -64,10 +64,11 @@ namespace RimWorldAccess
         private static readonly MethodInfo jobIsSuspendedSetter;
         private static readonly MethodInfo jobIsCompletedGetter;
         private static readonly MethodInfo jobIsManagedGetter;
-        private static readonly MethodInfo jobSuspendedTooltipGetter;
-        private static readonly MethodInfo jobCompletedTooltipGetter;
         private static readonly MethodInfo jobSuspendedByErrorTooltipGetter;
         private static readonly MethodInfo jobCausedExceptionGetter;
+        private static readonly MethodInfo jobErrorTextGetter;
+        private static readonly MethodInfo jobForceUpdatePendingGetter;
+        private static readonly Type jobProblemType;
         private static readonly MethodInfo jobTriggerGetter;
         private static readonly MethodInfo jobUpdateIntervalGetter;
         private static readonly MethodInfo jobTicksSinceLastUpdateGetter;
@@ -75,6 +76,7 @@ namespace RimWorldAccess
 
         private static readonly MethodInfo triggerStatusTooltipGetter;
         private static readonly MethodInfo updateIntervalLabelGetter;
+        private static readonly MethodInfo updateIntervalTicksGetter;
 
         private static readonly bool ready;
 
@@ -133,11 +135,12 @@ namespace RimWorldAccess
             jobIsSuspendedSetter = surface.Required("ManagerJob.IsSuspended setter", Setter(isSuspendedProperty));
             jobIsCompletedGetter = Getter(surface.Property(managerJobType, "IsCompleted"));
             jobIsManagedGetter = Getter(surface.Property(managerJobType, "IsManaged"));
-            jobSuspendedTooltipGetter = Getter(surface.Property(managerJobType, "IsSuspendedTooltip"));
-            jobCompletedTooltipGetter = Getter(surface.Property(managerJobType, "IsCompletedTooltip"));
             jobSuspendedByErrorTooltipGetter =
                 Getter(surface.Property(managerJobType, "IsSuspendedDueToExceptionTooltip"));
             jobCausedExceptionGetter = Getter(surface.Property(managerJobType, "CausedException"));
+            jobErrorTextGetter = Getter(surface.Property(managerJobType, "CausedExceptionText"));
+            jobForceUpdatePendingGetter = Getter(surface.Property(managerJobType, "IsForceUpdatePending"));
+            jobProblemType = surface.Type("ColonyManagerRedux.JobProblemException");
             jobTriggerGetter = Getter(surface.Property(managerJobType, "Trigger"));
             jobUpdateIntervalGetter = Getter(surface.Property(managerJobType, "UpdateInterval"));
             jobTicksSinceLastUpdateGetter = Getter(surface.Property(managerJobType, "TicksSinceLastUpdate"));
@@ -145,6 +148,7 @@ namespace RimWorldAccess
 
             triggerStatusTooltipGetter = Getter(surface.Property(triggerType, "StatusTooltip"));
             updateIntervalLabelGetter = Getter(surface.Property(updateIntervalType, "Label"));
+            updateIntervalTicksGetter = Getter(surface.Property(updateIntervalType, "Ticks"));
 
             ready = surface.Ready;
         }
@@ -373,20 +377,26 @@ namespace RimWorldAccess
             return ReadBool(jobIsManagedGetter, job, "JobIsManaged");
         }
 
-        /// <summary>True when the job was suspended by an error rather than by the player.</summary>
+        /// <summary>True when the job carries an error, whether or not that suspended it.</summary>
         public static bool JobCausedException(object job)
         {
             return Read(jobCausedExceptionGetter, job, "JobCausedException") != null;
         }
 
-        public static string JobSuspendedTooltip(object job)
+        /// <summary>True for an error written for the player, such as a missing def; the job goes on running.</summary>
+        public static bool JobHasProblem(object job)
         {
-            return ReadString(jobSuspendedTooltipGetter, job, "JobSuspendedTooltip");
+            return jobProblemType != null && jobProblemType.IsInstanceOfType(Read(jobCausedExceptionGetter, job, "JobHasProblem"));
         }
 
-        public static string JobCompletedTooltip(object job)
+        public static string JobErrorText(object job)
         {
-            return ReadString(jobCompletedTooltipGetter, job, "JobCompletedTooltip");
+            return ReadString(jobErrorTextGetter, job, "JobErrorText");
+        }
+
+        public static bool JobForceUpdatePending(object job)
+        {
+            return ReadBool(jobForceUpdatePendingGetter, job, "JobForceUpdatePending");
         }
 
         public static string JobSuspendedByErrorTooltip(object job)
@@ -416,6 +426,14 @@ namespace RimWorldAccess
         {
             object interval = Read(jobUpdateIntervalGetter, job, "JobUpdateIntervalLabel");
             return interval == null ? "" : ReadString(updateIntervalLabelGetter, interval, "UpdateIntervalLabel");
+        }
+
+        /// <summary>By tick count, the form the mod saves an interval in; the default can be an instance outside the options.</summary>
+        public static bool JobHasUpdateInterval(object job, object interval)
+        {
+            object current = Read(jobUpdateIntervalGetter, job, "JobHasUpdateInterval");
+            return current != null && Equals(Read(updateIntervalTicksGetter, current, "UpdateIntervalTicks"),
+                Read(updateIntervalTicksGetter, interval, "UpdateIntervalTicks"));
         }
 
         public static int JobTicksSinceLastUpdate(object job)

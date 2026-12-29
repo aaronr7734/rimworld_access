@@ -40,7 +40,7 @@ namespace RimWorldAccess
             private static MethodInfo targetBaseGetter;
             private static MethodInfo targetBaseSetter;
             private static MethodInfo scaledFormulaGetter;
-            private static MethodInfo modeLabelWidthGetter;
+            private static MemberInfo modeLabelWidth;
             private static MethodInfo allowsBuildingsGetter;
             private static MethodInfo countInstalledGetter;
             private static MethodInfo countInstalledSetter;
@@ -99,7 +99,7 @@ namespace RimWorldAccess
                 targetBaseGetter = Getter(targetBase);
                 targetBaseSetter = surface.Required("Trigger_Threshold.TargetBase setter", Setter(targetBase));
                 scaledFormulaGetter = Getter(surface.Property(triggerType, "ScaledFormula"));
-                modeLabelWidthGetter = Getter(surface.Property(triggerType, "TargetModeLabelWidth"));
+                modeLabelWidth = ReflectionSurface.TryFieldOrProperty(triggerType, "TargetModeLabelWidth"); // only places the focus ring
 
                 allowsBuildingsGetter = Getter(surface.Property(triggerType, "AllowsBuildings"));
                 PropertyInfo countInstalled = surface.Property(triggerType, "CountInstalledBuildings");
@@ -143,6 +143,12 @@ namespace RimWorldAccess
                 selectRaceMethod = surface.Method(animalsScalerType, "SelectRace", new[] { typeof(ThingDef) });
 
                 return surface.Ready;
+            }
+
+            /// <summary>Whether a job's trigger is a threshold; livestock and power jobs have other kinds.</summary>
+            public static bool IsTrigger(object trigger)
+            {
+                return ready && triggerType.IsInstanceOfType(trigger);
             }
 
             /// <summary>False only for a job set to "No threshold", which has no target to edit.</summary>
@@ -279,7 +285,7 @@ namespace RimWorldAccess
             /// <summary>The label column's width in the details window's target rows; needs the small font.</summary>
             public static float ModeLabelWidth(object trigger)
             {
-                return Get(modeLabelWidthGetter, trigger, "TargetModeLabelWidth") is float width ? width : 0f;
+                return modeLabelWidth != null && ReflectionSurface.ValueOf(modeLabelWidth, trigger) is float width ? width : 0f;
             }
 
             /// <summary>Whether the filter lets any building through, which is when the mod offers the installed-buildings toggle.</summary>

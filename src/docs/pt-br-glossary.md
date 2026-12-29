@@ -934,10 +934,6 @@ says "classificável"/"crescente"/"decrescente" per Section 2).
 The following short English keys are grammatically ambiguous out of context. Each was resolved by
 reading the C# call site (`grep -rn "<key>" src/`), not guessed from the key name alone.
 
-- **`RimWorldAccess.Cmr.Active`** ("Active", `src/Compat/ColonyManagerRedux/CmrManagerScope.Game.cs`)
-  — appended as a standalone status fragment describing whether a Colony Manager job is active.
-  Ruling: **Ativo** (masculine singular, invariable state token — §3.3 Strategy D; do not try to
-  agree it with "tarefa" or any other noun, since it is spoken as a bare status word).
 - **`RimWorldAccess.Compat.RimTalk.Memory.LayerActive`** ("Active",
   `src/Compat/RimTalk/RimTalkMemoryCompat.Game.cs`) — a subsection header for a memory layer's
   active/inactive state. Ruling: **Ativo** (same invariable state token, consistent with the

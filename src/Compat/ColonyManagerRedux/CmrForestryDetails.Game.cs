@@ -50,7 +50,7 @@ namespace RimWorldAccess.Shell
 
         private static CmrDetailRegion BuildOptions(object job)
         {
-            var region = new CmrDetailRegion("RimWorldAccess.Cmr.OptionsRegion".Translate());
+            var region = CmrDetailRegion.ForSettings();
             AddJobType(region, job);
             if (CmrCompat.Forestry.IsClearArea(job))
             {

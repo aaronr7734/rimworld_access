@@ -46,7 +46,7 @@ namespace RimWorldAccess.Shell
 
         private static CmrDetailRegion BuildOptions(object job)
         {
-            var region = new CmrDetailRegion("RimWorldAccess.Cmr.OptionsRegion".Translate());
+            var region = CmrDetailRegion.ForSettings();
             AddThreshold(region, job);
             AddForagingArea(region, job);
             AddForceFullyMature(region, job);

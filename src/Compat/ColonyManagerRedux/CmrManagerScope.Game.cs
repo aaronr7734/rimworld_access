@@ -22,7 +22,7 @@ namespace RimWorldAccess.Shell
     /// <c>MainTabWindow</c> overrides neither <c>OnAcceptKeyPressed</c> nor <c>OnCancelKeyPressed</c>,
     /// so <see cref="ScreenScope"/>'s defaults are correct.
     /// </summary>
-    internal sealed class CmrManagerScope : ScreenScope
+    internal sealed class CmrManagerScope : TreeRegionScope
     {
         private const int TabsRegion = 0;
         private const int JobsRegion = 1;
@@ -37,9 +37,11 @@ namespace RimWorldAccess.Shell
         private static readonly object JobSearchSentinel = new object();
         private CmrDetailRow jobSearchRow;
 
-        private readonly List<CmrOverviewGroup> entryGroups = new List<CmrOverviewGroup>();
         private readonly List<CmrDetailRegion> detailRegions = new List<CmrDetailRegion>();
         private readonly HashSet<string> capturedTwins = new HashSet<string>();
+        private readonly TreePanel jobsPanel; // the Overview's jobs while they are grouped
+        private readonly TreePanel detailPanel; // a detail region's CmrDetailRegion.Tree; no tab has two
+        private bool jobsGrouped;
         private object currentTab;
         private object jobTracker;
 
@@ -61,11 +63,14 @@ namespace RimWorldAccess.Shell
         public CmrManagerScope(Window window)
         {
             this.window = window;
+            jobsPanel = CreatePanel();
+            detailPanel = CreatePanel();
             // The unified Alt+I drill-in, claimed only while the focused row names a carded def, so
             // the chord falls through everywhere else on this screen.
             Claim(SharedMenuGrammar.Info, e => OpenRowInfoCard(), when: CurrentRowHasInfoCard);
             Claim(SharedMenuGrammar.Cancel, e => ExitDrill(), when: () => drill != null);
-            Claim("cmrManager.contextMenu", e => OpenRowContextMenu(), when: () => CurrentDetailRow()?.ContextMenu != null);
+            Claim("cmrManager.contextMenu", e => OpenRowContextMenu(),
+                when: () => CurrentDetailRow()?.ContextMenu != null || CurrentJobRow() != null || CurrentGroup() != null);
             Claim("cmrManager.delete", e => DeleteCurrentRow(), when: () => CurrentDetailRow()?.Delete != null);
 
             Claim("cmrManager.cyclePriorityDown", e => AdjustCurrentCell(-1), when: () => CurrentCellAdjustable());
@@ -99,10 +104,21 @@ namespace RimWorldAccess.Shell
         protected override string CapturedButtonTip(int captureIndex, string rawLabel)
         {
             const string copyKey = "ColonyManagerRedux.Common.Copy";
+            const string manageKey = "ColonyManagerRedux.Common.Manage";
+            const string deleteKey = "ColonyManagerRedux.Common.Delete";
             const string purgeKey = "ColonyManagerRedux.History.PurgeAll";
             if (rawLabel == CompatText.ModText(copyKey))
             {
                 return FlattenTooltip(CompatText.ModText(copyKey + ".Tip"));
+            }
+            if (rawLabel == CompatText.ModText(manageKey))
+            {
+                return FlattenTooltip(CompatText.ModText(manageKey + ".Tip"));
+            }
+            if (rawLabel == CompatText.ModText(deleteKey))
+            {
+                // The rest is a Shift-click shortcut.
+                return FlattenTooltip(CompatText.FirstParagraph(CompatText.ModText(deleteKey + ".Tip")));
             }
             if (rawLabel == CompatText.ModText(purgeKey))
             {
@@ -153,6 +169,116 @@ namespace RimWorldAccess.Shell
             return index >= 0 && index < detailRegions.Count ? detailRegions[index] : null;
         }
 
+        // ---- Trees ----
+
+        protected override string TreeRegionLabel => "";
+
+        protected override TreePanel PanelFor(int region)
+        {
+            if (region == JobsRegion)
+            {
+                return jobsGrouped ? jobsPanel : null;
+            }
+            return DetailRegion(region)?.Tree != null ? detailPanel : null;
+        }
+
+        /// <summary>A detail region's own rows sit above its tree.</summary>
+        protected override int PrefixRowCountFor(int region)
+        {
+            CmrDetailRegion detail = DetailRegion(region);
+            return detail?.Tree == null ? 0 : detail.Rows.Count;
+        }
+
+        protected override ElementDescription DescribePrefixRow(int region, int index)
+        {
+            return DescribeDetailRow(region, index);
+        }
+
+        protected override void ActivatePrefixRow(int region, int index)
+        {
+            ActivateDetailRow(region, index);
+        }
+
+        protected override bool CanAdjustPrefixRow(int region, int index)
+        {
+            return CanAdjustDetailRow(region, index);
+        }
+
+        protected override void AdjustPrefixRow(int region, int index, int direction)
+        {
+            AdjustDetailRow(region, index, direction);
+        }
+
+        protected override bool ShouldAutoExpandForSearch(InspectionTreeItem item)
+        {
+            return item.AutoExpandForSearch;
+        }
+
+        protected override ElementDescription DescribeTreeNode(InspectionTreeItem item)
+        {
+            object payload = MirrorNodeOf(item).Payload;
+            ElementDescription d;
+            if (payload is CmrDetailRow row)
+            {
+                d = row.Describe();
+            }
+            else if (payload is CmrOverviewGroup group)
+            {
+                d = new ElementDescription { Label = group.Header + " (" + group.Jobs.Count + ")" };
+            }
+            else
+            {
+                d = DescribeJob(payload);
+            }
+            if (item.IsExpandable)
+            {
+                d.Role = ElementRole.TreeItem;
+                d.Expanded = item.IsExpanded;
+            }
+            return d;
+        }
+
+        protected override void ActivateTreeNode(InspectionTreeItem item)
+        {
+            if (item.IsExpandable)
+            {
+                PerformActivateExpandToggle(item);
+            }
+            else if (Model.RegionIndex == JobsRegion)
+            {
+                ToggleJobSuspended(MirrorNodeOf(item).Payload);
+            }
+            else
+            {
+                ActivateDetailRow(Model.RegionIndex, Model.CurrentRegion.Index);
+            }
+        }
+
+        /// <summary>The job under the cursor in the jobs list, or null on a group, the search box, or elsewhere.</summary>
+        private object CurrentJobRow()
+        {
+            ListModel region = Model.CurrentRegion;
+            return Model.RegionIndex == JobsRegion && region != null ? JobAt(region.Index) : null;
+        }
+
+        private object JobAt(int index)
+        {
+            if (jobsGrouped)
+            {
+                object payload = index >= 0 && index < jobsPanel.Tree.Count
+                    ? MirrorNodeOf(jobsPanel.Tree.Visible[index]).Payload : null;
+                return payload is CmrOverviewGroup ? null : payload;
+            }
+            object job = index >= 0 && index < jobs.Count ? jobs[index] : null;
+            return job == JobSearchSentinel ? null : job;
+        }
+
+        private CmrOverviewGroup CurrentGroup()
+        {
+            return jobsGrouped && Model.RegionIndex == JobsRegion
+                ? MirrorNodeOf(CurrentTreeItem())?.Payload as CmrOverviewGroup : null;
+        }
+
         private CmrDetailRow DetailRow(int region, int index)
         {
             if (region == JobsRegion)
@@ -160,11 +286,18 @@ namespace RimWorldAccess.Shell
                 return index >= 0 && index < jobs.Count && jobs[index] == JobSearchSentinel ? jobSearchRow : null;
             }
             CmrDetailRegion detail = DetailRegion(region);
-            if (detail == null || index < 0 || index >= detail.Rows.Count)
+            if (detail == null || index < 0)
             {
                 return null;
             }
-            return detail.Rows[index];
+            if (index < detail.Rows.Count)
+            {
+                return detail.Rows[index];
+            }
+            int treeIndex = index - detail.Rows.Count;
+            return detail.Tree != null && treeIndex < detailPanel.Tree.Count
+                ? MirrorNodeOf(detailPanel.Tree.Visible[treeIndex]).Payload as CmrDetailRow
+                : null;
         }
 
         /// <summary>The embedded pawn table a detail region carries, or null for a flat row region.</summary>
@@ -183,7 +316,7 @@ namespace RimWorldAccess.Shell
         {
             tabs.Clear();
             jobs.Clear();
-            entryGroups.Clear();
+            jobsGrouped = false;
             detailRegions.Clear();
             currentTab = null;
             jobTracker = null;
@@ -230,9 +363,12 @@ namespace RimWorldAccess.Shell
             // The detail pane belongs to the job the tab has selected. The selected job may be null:
             // providers with job-independent regions still answer, the rest return nothing.
             object selectedJob = CmrCompat.TabSelectedJob(currentTab);
+            AddJobError(selectedJob);
             detailRegions.AddRange(CmrJobDetails.Build(currentTab, selectedJob));
             WatchManageCommit(selectedJob);
             ApplyDrill();
+            MirrorDetailTree();
+            base.RefreshContent();
 
             capturedTwins.Clear();
             for (int r = 0; r < detailRegions.Count; r++)
@@ -283,7 +419,7 @@ namespace RimWorldAccess.Shell
             }
             tabs.Clear();
             jobs.Clear();
-            entryGroups.Clear();
+            jobsGrouped = false;
             var page = new CmrDetailRegion(owner.Label);
             page.Rows.AddRange(owner.Drill());
             detailRegions.Clear();
@@ -367,98 +503,51 @@ namespace RimWorldAccess.Shell
             jobs.Add(JobSearchSentinel);
         }
 
-        /// <summary>Overview: header rows carry a null job; collapse is the mod's own persisted state.</summary>
+        /// <summary>The Overview's list: flat while ungrouped, else a tree whose folding is the mod's own persisted state.</summary>
         private void AddOverviewEntries()
         {
-            foreach (CmrOverviewGroup group in CmrCompat.OverviewList.Groups(currentTab))
+            object tab = currentTab;
+            List<CmrOverviewGroup> groups = CmrCompat.OverviewList.Groups(tab);
+            jobsGrouped = groups.Exists(group => group.Header != null);
+            if (!jobsGrouped)
             {
-                if (group.Header != null)
+                foreach (CmrOverviewGroup group in groups)
                 {
-                    jobs.Add(null);
-                    entryGroups.Add(group);
-                    if (CmrCompat.OverviewList.IsCollapsed(currentTab, group.Key))
-                    {
-                        continue;
-                    }
+                    jobs.AddRange(group.Jobs);
                 }
-                foreach (object job in group.Jobs)
-                {
-                    jobs.Add(job);
-                    entryGroups.Add(group);
-                }
+                return;
             }
-        }
-
-        private CmrOverviewGroup HeaderAt(int index)
-        {
-            return index >= 0 && index < jobs.Count && jobs[index] == null && index < entryGroups.Count
-                ? entryGroups[index]
-                : null;
-        }
-
-        private ElementDescription DescribeGroupHeader(CmrOverviewGroup group)
-        {
-            return new ElementDescription
+            MirrorTree(jobsPanel, JobsRegion, groups.ConvertAll(group => new TreeMirrorNode
             {
-                Label = group.Header + " (" + group.Jobs.Count + ")",
-                Role = ElementRole.TreeItem,
-                Expanded = !CmrCompat.OverviewList.IsCollapsed(currentTab, group.Key),
-            };
+                Key = group.Key,
+                Label = group.Header ?? "",
+                Payload = group,
+                BuildChildren = () => group.Jobs.ConvertAll(job => new TreeMirrorNode
+                {
+                    Key = job,
+                    Label = CmrCompat.JobLabel(job),
+                    Payload = job,
+                }),
+                IsOpen = () => !CmrCompat.OverviewList.IsCollapsed(tab, group.Key),
+                SetOpen = open => CmrCompat.OverviewList.SetCollapsed(tab, group.Key, !open),
+            }));
+        }
+
+        private void MirrorDetailTree()
+        {
+            int index = detailRegions.FindIndex(region => region.Tree != null);
+            if (index >= 0)
+            {
+                MirrorTree(detailPanel, FirstDetailRegion + index, detailRegions[index].Tree);
+            }
         }
 
         private void OpenGroupActions(CmrOverviewGroup group)
         {
             bool opened = CmrRowEditor.OpenPicker(CmrOverviewDetails.GroupActionChoices(currentTab, group), null,
-                group.Header, delegate
-                {
-                    RefreshModel();
-                    AnnounceCurrentItem();
-                });
+                group.Header, RefreshModel);
             if (!opened)
             {
-                AnnounceCurrentItem();
-            }
-        }
-
-        private bool CanAdjustOverviewEntry(int index, int direction)
-        {
-            if (!CmrCompat.OverviewList.HandlesTab(currentTab) || index < 0 || index >= entryGroups.Count)
-            {
-                return false;
-            }
-            CmrOverviewGroup header = HeaderAt(index);
-            if (header != null)
-            {
-                return CmrCompat.OverviewList.IsCollapsed(currentTab, header.Key) == (direction > 0);
-            }
-            return direction < 0 && entryGroups[index] != null && entryGroups[index].Header != null;
-        }
-
-        private void AdjustOverviewEntry(int index, int direction)
-        {
-            CmrOverviewGroup header = HeaderAt(index);
-            if (header != null)
-            {
-                CmrCompat.OverviewList.SetCollapsed(currentTab, header.Key, direction < 0);
-                RefreshModel();
-                TolkHelper.SpeakData(AnnouncementComposer.ComposeStateChange(
-                    DescribeGroupHeader(header), TranslatedShellVocabulary.Instance));
-                return;
-            }
-            int headerIndex = -1;
-            for (int i = index - 1; i >= 0; i--)
-            {
-                if (jobs[i] == null)
-                {
-                    headerIndex = i;
-                    break;
-                }
-            }
-            ListModel region = Model.CurrentRegion;
-            if (region != null && headerIndex >= 0)
-            {
-                region.MoveTo(headerIndex);
-                NotifyCursorSettled();
                 AnnounceCurrentItem();
             }
         }
@@ -508,6 +597,10 @@ namespace RimWorldAccess.Shell
             {
                 return tabs.Count;
             }
+            if (PanelFor(region) != null)
+            {
+                return base.ContentItemCount(region);
+            }
             if (region == JobsRegion)
             {
                 return jobs.Count;
@@ -525,6 +618,10 @@ namespace RimWorldAccess.Shell
             if (region == TabsRegion)
             {
                 return DescribeTabRow(index);
+            }
+            if (PanelFor(region) != null)
+            {
+                return base.DescribeContentItem(region, index);
             }
             if (region == JobsRegion)
             {
@@ -545,26 +642,25 @@ namespace RimWorldAccess.Shell
                 ActivateTabRow(index);
                 return;
             }
+            if (PanelFor(region) != null)
+            {
+                base.ActivateContentItem(region, index);
+                return;
+            }
             if (region == JobsRegion)
             {
-                // On the Logs tab a job row IS the log filter and draws no stamp, so Enter toggles the
-                // filter there and the suspend stamp everywhere else.
-                CmrOverviewGroup header = HeaderAt(index);
                 if (DetailRow(region, index) != null)
                 {
                     ActivateDetailRow(region, index);
                 }
-                else if (header != null)
-                {
-                    OpenGroupActions(header);
-                }
                 else if (CmrCompat.Logs.HandlesTab(currentTab))
                 {
+                    // A job row there IS the log filter.
                     ToggleLogFilter(index);
                 }
                 else
                 {
-                    ToggleJobSuspended(index);
+                    ToggleJobSuspended(JobAt(index));
                 }
                 return;
             }
@@ -590,11 +686,7 @@ namespace RimWorldAccess.Shell
                 }
                 return;
             }
-            if (region != JobsRegion || index < 0 || index >= jobs.Count || currentTab == null)
-            {
-                return;
-            }
-            object job = jobs[index];
+            object job = region == JobsRegion && currentTab != null ? JobAt(index) : null;
             if (job != null && !ReferenceEquals(CmrCompat.TabSelectedJob(currentTab), job))
             {
                 CmrCompat.SelectJob(currentTab, job);
@@ -636,12 +728,35 @@ namespace RimWorldAccess.Shell
             }
             CmrCompat.GoTo(tab);
             RefreshModel();
-            // The regions are new rows under old indexes, so no cursor carries over from the last tab.
+            ResetTabCursors();
+            TolkHelper.SpeakData("RimWorldAccess.Cmr.TabSwitched".Translate(CmrCompat.TabLabel(tab)).ToString());
+        }
+
+        /// <summary>A new tab's regions are new rows under old indexes, so no cursor carries over.</summary>
+        private void ResetTabCursors()
+        {
             for (int region = JobsRegion; region < Model.RegionCount; region++)
             {
                 Model.Region(region).MoveFirst();
             }
-            TolkHelper.SpeakData("RimWorldAccess.Cmr.TabSwitched".Translate(CmrCompat.TabLabel(tab)).ToString());
+        }
+
+        /// <summary>After a jump that switched tabs: names the tab, then reads the first of the job's settings.</summary>
+        private void LandOnJob()
+        {
+            // The one region every tab has: a cursor left in a region the new tab lacks would be relocated aloud.
+            Model.MoveToRegion(TabsRegion);
+            RefreshModel();
+            ResetTabCursors();
+            TolkHelper.SpeakData("RimWorldAccess.Cmr.TabSwitched".Translate(CmrCompat.TabLabel(currentTab)).ToString());
+            LandOnSettings();
+        }
+
+        private void LandOnSettings()
+        {
+            int settings = Math.Max(0, detailRegions.FindIndex(region => region.IsSettings));
+            LandCursorAt(detailRegions.Count > 0 ? FirstDetailRegion + settings : JobsRegion, 0, announce: false);
+            AnnounceRegion();
         }
 
         private static void SpeakTabRefusal(object tab)
@@ -656,72 +771,142 @@ namespace RimWorldAccess.Shell
 
         private ElementDescription DescribeJobRow(int index)
         {
-            var d = new ElementDescription();
-            if (index < 0 || index >= jobs.Count)
+            object job = JobAt(index);
+            if (job != null)
             {
-                return d;
+                return DescribeJob(job);
             }
-            CmrOverviewGroup header = HeaderAt(index);
-            if (header != null)
+            CmrDetailRow search = DetailRow(JobsRegion, index);
+            return search != null ? DescribeDetailRow(search) : new ElementDescription();
+        }
+
+        /// <summary>
+        /// The job's name, its sub-label in the OWNING tab's words, then its state. Livestock's name and
+        /// sub-label both spell out the herd counts its status line gives, so only that line is kept.
+        /// </summary>
+        private ElementDescription DescribeJob(object job)
+        {
+            object jobTab = CmrCompat.JobTab(job) ?? currentTab;
+            var d = new ElementDescription { Label = CmrCompat.JobLabel(job), Role = ElementRole.MenuItem };
+            if (!CmrCompat.Livestock.HandlesTab(jobTab))
             {
-                return DescribeGroupHeader(header);
+                string mainLabel = FlattenTooltip(CmrCompat.TabGetMainLabel(jobTab, job));
+                if (!string.IsNullOrEmpty(mainLabel))
+                {
+                    d.Label = mainLabel;
+                }
+                string subLabel = CmrCompat.TabGetSubLabel(jobTab, job);
+                d.Value = (string.IsNullOrEmpty(subLabel) ? CmrCompat.JobTargetsLabel(job) : subLabel).Replace(" | ", ", ");
             }
-            object job = jobs[index];
-            if (job == JobSearchSentinel)
-            {
-                return DescribeDetailRow(jobSearchRow);
-            }
-            object jobTab = CmrCompat.JobTab(job);
-            string mainLabel = FlattenTooltip(CmrCompat.TabGetMainLabel(jobTab ?? currentTab, job));
-            d.Label = string.IsNullOrEmpty(mainLabel) ? CmrCompat.JobLabel(job) : mainLabel;
-            d.Role = ElementRole.MenuItem;
-            // The sub-label in the OWNING tab's own words, exactly what the sighted row composes;
-            // the base virtual is TargetsLabel, kept as the decline fallback.
-            string subLabel = CmrCompat.TabGetSubLabel(jobTab ?? currentTab, job);
-            d.Value = string.IsNullOrEmpty(subLabel) ? CmrCompat.JobTargetsLabel(job) : subLabel;
-            d.Extras = ComposeJobStatus(job);
+            d.Extras = ComposeJobStatus(job, d.Label);
             return d;
         }
 
         /// <summary>
-        /// The job's state, the tooltip the sighted stamp carries for it, the progress bar's status
-        /// text, then the clock's last-update reading and check interval — the mod's own row order.
+        /// Any state but the ordinary one, the progress bar's status text, then the clock's last update
+        /// and check interval. A scaled target is given as its count; the sum behind it is in the settings.
         /// </summary>
-        private static string ComposeJobStatus(object job)
+        private static string ComposeJobStatus(object job, string label)
         {
             var parts = new List<string>();
             if (CmrCompat.JobIsSuspended(job))
             {
-                bool byError = CmrCompat.JobCausedException(job);
-                parts.Add((byError
-                    ? "RimWorldAccess.Cmr.SuspendedByError"
-                    : "RimWorldAccess.Cmr.Suspended").Translate());
-                parts.Add(FlattenTooltip(byError
-                    ? CmrCompat.JobSuspendedByErrorTooltip(job)
-                    : CmrCompat.JobSuspendedTooltip(job)));
+                parts.Add(CmrCompat.JobCausedException(job) && !CmrCompat.JobHasProblem(job)
+                    ? FlattenTooltip(CmrCompat.JobSuspendedByErrorTooltip(job))
+                    : "RimWorldAccess.Cmr.Suspended".Translate().ToString());
             }
             else if (CmrCompat.JobIsCompleted(job))
             {
                 parts.Add("RimWorldAccess.Cmr.Completed".Translate());
-                parts.Add(FlattenTooltip(CmrCompat.JobCompletedTooltip(job)));
             }
             else if (!CmrCompat.JobIsManaged(job))
             {
                 parts.Add("RimWorldAccess.Cmr.NotManaged".Translate());
             }
-            else
+
+            if (CmrCompat.JobHasProblem(job))
             {
-                parts.Add("RimWorldAccess.Cmr.Active".Translate());
+                parts.Add(FlattenTooltip(CmrCompat.JobErrorText(job)));
             }
 
-            parts.Add(FlattenTooltip(CmrCompat.JobProgressTooltip(job)));
-            parts.Add(CmrCompat.JobHasBeenUpdated(job)
+            string status = CmrCompat.JobProgressTooltip(job) ?? "";
+            if (status.StartsWith(label + ":", StringComparison.Ordinal))
+            {
+                status = status.Substring(label.Length + 1).TrimStart();
+            }
+            object trigger = CmrCompat.JobTrigger(job);
+            if (CmrCompat.Threshold.IsTrigger(trigger) && CmrCompat.Threshold.IsScaled(trigger))
+            {
+                status = status.Replace(CmrCompat.Threshold.TargetLabel(trigger), CmrCompat.Threshold.ShortTargetLabel(trigger));
+            }
+            parts.Add(FlattenTooltip(status));
+            parts.Add(CmrCompat.JobForceUpdatePending(job)
+                ? FlattenTooltip(CompatText.ModText("ColonyManagerRedux.Job.ForceUpdatePendingTooltip"))
+                : CmrCompat.JobHasBeenUpdated(job)
                 ? "RimWorldAccess.Cmr.UpdatedAgo".Translate(
                     CmrCompat.JobTicksSinceLastUpdate(job).ToStringTicksToPeriod()).ToString()
                 : "RimWorldAccess.Cmr.NeverUpdated".Translate().ToString());
-            parts.Add("RimWorldAccess.Cmr.ChecksInterval"
-                .Translate(CmrCompat.JobUpdateIntervalLabel(job)).ToString());
+            parts.Add(IntervalText(CmrCompat.JobUpdateIntervalLabel(job)));
             return JoinSentences(parts);
+        }
+
+        /// <summary>The red panel a tab draws above everything else for a job that failed.</summary>
+        private void AddJobError(object job)
+        {
+            if (job == null || !CmrCompat.JobCausedException(job))
+            {
+                return;
+            }
+            var error = new CmrDetailRegion("RimWorldAccess.Cmr.ErrorRegion".Translate());
+            error.Rows.Add(new CmrDetailRow { Label = FlattenTooltip(CmrCompat.JobErrorText(job)) });
+            detailRegions.Add(error);
+        }
+
+        private static string IntervalText(string interval)
+        {
+            return "RimWorldAccess.Cmr.ChecksInterval".Translate(interval.UncapitalizeFirst()).ToString();
+        }
+
+        /// <summary>The job row's icon, stamp and clock: go to its tab, suspend or resume, update now, and how often managers check it.</summary>
+        private void OpenJobMenu(object job)
+        {
+            var only = new CmrOverviewGroup(null, null, new List<object> { job }, null);
+            var choices = new List<CmrPickerChoice>();
+            object tab = CmrCompat.JobTab(job);
+            if (!ReferenceEquals(tab, currentTab) && CmrCompat.TabEnabled(tab))
+            {
+                choices.Add(new CmrPickerChoice(CompatText.ModArgs("ColonyManagerRedux.Common.GoToJob",
+                    CmrCompat.JobLabel(job).UncapitalizeFirst()), delegate
+                {
+                    CmrCompat.GoTo(tab, job);
+                    LandOnJob();
+                    SuppressNextEntryAnnouncement(); // the menu's pop would read the landing again
+                }));
+            }
+            choices.Add(new CmrPickerChoice((CmrCompat.JobIsSuspended(job)
+                ? "RimWorldAccess.Cmr.ResumeJob" : "RimWorldAccess.Cmr.SuspendJob").Translate(),
+                delegate
+                {
+                    ToggleJobSuspended(job);
+                    SuppressNextEntryAnnouncement();
+                }));
+            string forceUpdate = CompatText.ModText("ColonyManagerRedux.Job.ForceUpdate");
+            choices.Add(CmrCompat.OverviewList.CanForceUpdate(job)
+                ? new CmrPickerChoice(forceUpdate, () => CmrCompat.OverviewList.ForceUpdate(job))
+                : new CmrPickerChoice(forceUpdate + " (" + CompatText.ModText("ColonyManagerRedux.Job.AlreadyUpdatingOrSuspended") + ")", null)
+                {
+                    Disabled = true,
+                });
+            foreach (object interval in CmrCompat.OverviewList.UpdateIntervalOptions())
+            {
+                object chosen = interval;
+                choices.Add(new CmrPickerChoice(IntervalText(CmrCompat.OverviewList.UpdateIntervalLabel(chosen)),
+                    () => CmrCompat.OverviewList.SetUpdateIntervalAll(only, chosen))
+                {
+                    Checked = () => CmrCompat.JobHasUpdateInterval(job, chosen),
+                });
+            }
+            CmrRowEditor.OpenPicker(choices, null, CmrCompat.JobLabel(job), null);
         }
 
         /// <summary>
@@ -744,19 +929,20 @@ namespace RimWorldAccess.Shell
                 : "RimWorldAccess.Cmr.Logs.FilterApplied".Translate(CmrCompat.JobLabel(job)).ToString());
         }
 
-        private void ToggleJobSuspended(int index)
+        private void ToggleJobSuspended(object job)
         {
-            if (index < 0 || index >= jobs.Count)
-            {
-                return;
-            }
-            object job = jobs[index];
+            bool onRow = ReferenceEquals(CurrentJobRow(), job);
             bool suspended = !CmrCompat.JobIsSuspended(job);
             CmrCompat.SetJobSuspended(job, suspended);
             RefreshModel();
             TolkHelper.SpeakData((suspended
                 ? "RimWorldAccess.Cmr.JobSuspended"
                 : "RimWorldAccess.Cmr.JobUnsuspended").Translate(CmrCompat.JobLabel(job)).ToString());
+            if (onRow && !ReferenceEquals(CurrentJobRow(), job))
+            {
+                // Grouped by status, the job left for a folded group.
+                LandCursorAt(JobsRegion, Model.CurrentRegion.Index);
+            }
         }
 
         // The selected job's detail rows (provider-supplied; see CmrDetailRow).
@@ -808,6 +994,11 @@ namespace RimWorldAccess.Shell
             }
             bool opensWindow = row.OpensWindow;
             row.Activate();
+            if (row.GoesToJob)
+            {
+                LandOnJob();
+                return;
+            }
             RefreshModel();
             if (lostDrill != null)
             {
@@ -839,8 +1030,7 @@ namespace RimWorldAccess.Shell
                 TolkHelper.SpeakData(row.Confirmation);
                 return;
             }
-            if (row != null && (row.Check != null || row.Selected != null || row.Value != null
-                || row.Expanded != null))
+            if (row != null && (row.Check != null || row.Selected != null || row.Value != null))
             {
                 TolkHelper.SpeakData(AnnouncementComposer.ComposeStateChange(
                     DescribeDetailRow(row), TranslatedShellVocabulary.Instance));
@@ -1110,10 +1300,11 @@ namespace RimWorldAccess.Shell
 
         protected override bool CanAdjustContentItem(int region, int index)
         {
-            if (region == JobsRegion)
-            {
-                return CanAdjustOverviewEntry(index, -1) || CanAdjustOverviewEntry(index, 1);
-            }
+            return PanelFor(region) != null ? base.CanAdjustContentItem(region, index) : CanAdjustDetailRow(region, index);
+        }
+
+        private bool CanAdjustDetailRow(int region, int index)
+        {
             CmrDetailRow row = DetailRow(region, index);
             return row != null && row.Adjust != null
                 && (row.CanAdjust == null || row.CanAdjust(-1) || row.CanAdjust(1));
@@ -1121,18 +1312,16 @@ namespace RimWorldAccess.Shell
 
         protected override void AdjustContentItem(int region, int index, int direction)
         {
-            if (region == JobsRegion)
+            if (PanelFor(region) != null)
             {
-                if (CanAdjustOverviewEntry(index, direction))
-                {
-                    AdjustOverviewEntry(index, direction);
-                }
-                else
-                {
-                    AnnounceCurrentItem();
-                }
+                base.AdjustContentItem(region, index, direction);
                 return;
             }
+            AdjustDetailRow(region, index, direction);
+        }
+
+        private void AdjustDetailRow(int region, int index, int direction)
+        {
             CmrDetailRow row = DetailRow(region, index);
             if (row == null || row.Adjust == null)
             {
@@ -1158,6 +1347,16 @@ namespace RimWorldAccess.Shell
 
         private void OpenRowContextMenu()
         {
+            object job = CurrentJobRow();
+            CmrOverviewGroup group = CurrentGroup();
+            if (job != null || group != null)
+            {
+                if (job != null)
+                    OpenJobMenu(job);
+                else
+                    OpenGroupActions(group);
+                return;
+            }
             ListModel region = Model.CurrentRegion;
             CmrDetailRow row = CurrentDetailRow();
             if (region != null && row != null)
@@ -1247,6 +1446,12 @@ namespace RimWorldAccess.Shell
         }
 
         // Section headings and typeahead.
+
+        protected override string ContentRegionEntryDetail(int region)
+        {
+            CmrDetailRegion detail = DetailRegion(region);
+            return detail != null && detail.Rows.Exists(row => row.ShortcutClick != null) ? CmrTabRows.ModifiersTip : null;
+        }
 
         /// <summary>
         /// Folds the mod's own heading for a group of controls into the landing announcement of the

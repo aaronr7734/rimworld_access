@@ -105,7 +105,6 @@ namespace RimWorldAccess
             private static readonly MethodInfo resolvedOutputDefsMethod;
             private static readonly MethodInfo representativeThingDefMethod;
 
-
             private static readonly FieldInfo visibleRecipesField;
             private static readonly FieldInfo recipeSearchField;
             private static readonly MethodInfo updateVisibleRecipesMethod;
@@ -155,7 +154,6 @@ namespace RimWorldAccess
                 modeGetter = Getter(modeProperty);
                 modeSetter = surface.Required("ManagerJob_Production.Mode setter", Setter(modeProperty));
 
-
                 autoTargetFromLinksField = surface.Field(jobType, "AutoTargetFromLinks");
                 autoRestrictIngredientsFromLinksField =
                     surface.Field(jobType, "AutoRestrictIngredientsFromLinks");
@@ -195,7 +193,6 @@ namespace RimWorldAccess
                     surface.Method(jobType, "ResolvedOutputDefs", new[] { typeof(RecipeDef) });
                 representativeThingDefMethod =
                     surface.Method(resolversType, "RepresentativeThingDef", new[] { typeof(RecipeDef) });
-
 
                 visibleRecipesField = surface.Field(tabType, "_visibleRecipes");
                 recipeSearchField = surface.Field(tabType, "_quickSearchWidget");
@@ -1298,11 +1295,6 @@ namespace RimWorldAccess
             // Plumbing, gated on this block's own Ready. Getter/Setter/Fail are the enclosing
             // surface's helpers.
             // ------------------------------------------------------------------
-
-            private static string TranslateMod(string key, params NamedArgument[] args)
-            {
-                return TranslatorFormattedStringExtensions.Translate(key, args).Resolve();
-            }
 
             private static object[] EnumValues(Type enumType)
             {

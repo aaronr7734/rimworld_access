@@ -304,22 +304,30 @@ namespace RimWorldAccess
                 }
             }
 
-            /// <summary>The refresh icon's click body: untouch every job the mod's own eligibility rule allows; returns how many.</summary>
-            public static int ForceUpdateAll(CmrOverviewGroup group)
+            /// <summary>The refresh icon's click body: untouch every job the mod's own eligibility rule allows.</summary>
+            public static void ForceUpdateAll(CmrOverviewGroup group)
             {
                 var eligible = CallGeneric(eligibleForForceUpdateDefinition, group, isSuspendedGetter, "ForceUpdateAll",
                     shouldDoNowGetter) as IEnumerable;
-                int count = 0;
                 if (eligible == null)
                 {
-                    return count;
+                    return;
                 }
                 foreach (object job in eligible)
                 {
-                    Call(untouchMethod, job, null, "ForceUpdateAll");
-                    count++;
+                    ForceUpdate(job);
                 }
-                return count;
+            }
+
+            /// <summary><c>UpdateInterval.CanForceUpdate</c>, the gate on one job's own option.</summary>
+            public static bool CanForceUpdate(object job)
+            {
+                return !JobIsSuspended(job) && Read(shouldDoNowGetter, job, "ShouldDoNow") is bool due && !due;
+            }
+
+            public static void ForceUpdate(object job)
+            {
+                Call(untouchMethod, job, null, "ForceUpdate");
             }
 
             public static List<object> UpdateIntervalOptions()

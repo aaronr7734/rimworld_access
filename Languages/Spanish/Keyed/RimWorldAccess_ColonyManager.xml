@@ -23,10 +23,9 @@
        shows with an error box around the row rather than a plain paused stamp;
        "Not managed" is a job that exists but was never handed to the manager. -->
   <RimWorldAccess.Cmr.Suspended>Suspendido</RimWorldAccess.Cmr.Suspended>
-  <RimWorldAccess.Cmr.SuspendedByError>Suspendido por un error</RimWorldAccess.Cmr.SuspendedByError>
+  <RimWorldAccess.Cmr.ErrorRegion>Error del trabajo</RimWorldAccess.Cmr.ErrorRegion>
   <RimWorldAccess.Cmr.Completed>Objetivo alcanzado</RimWorldAccess.Cmr.Completed>
   <RimWorldAccess.Cmr.NotManaged>No gestionado</RimWorldAccess.Cmr.NotManaged>
-  <RimWorldAccess.Cmr.Active>Activo</RimWorldAccess.Cmr.Active>
 
   <!-- Spoken when the Manage! toolbar button commits a job to the manager, the
        moment its state turns from "Not managed" to managed. -->
@@ -42,6 +41,9 @@
   <!-- Spoken after suspending or resuming a job. {0} = the job's own label. -->
   <RimWorldAccess.Cmr.JobSuspended>{0}: suspendido.</RimWorldAccess.Cmr.JobSuspended>
   <RimWorldAccess.Cmr.JobUnsuspended>{0}: activo de nuevo.</RimWorldAccess.Cmr.JobUnsuspended>
+  <RimWorldAccess.Cmr.Overview.WorkersFor>Colonos aptos para {0}</RimWorldAccess.Cmr.Overview.WorkersFor>
+  <RimWorldAccess.Cmr.SuspendJob>Suspender trabajo</RimWorldAccess.Cmr.SuspendJob>
+  <RimWorldAccess.Cmr.ResumeJob>Reanudar trabajo</RimWorldAccess.Cmr.ResumeJob>
 
   <!-- The selected job's settings column. The mod draws it with no heading of its
        own (the headings inside it, one per group of settings, are the mod's and

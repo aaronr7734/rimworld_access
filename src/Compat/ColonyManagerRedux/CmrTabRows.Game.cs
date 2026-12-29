@@ -63,7 +63,10 @@ namespace RimWorldAccess.Shell
             }
         }
 
-        /// <summary>The mod's mouse-modifier tooltip line is replaced by its keyboard twin.</summary>
+        /// <summary>The keyboard twin of the modifier line the mod puts in every shortcut's tooltip; said once, on entering the section.</summary>
+        public static string ModifiersTip => "RimWorldAccess.Cmr.Shortcuts.ModifiersTip".Translate(
+            KeyboardHelper.CtrlLabelFor(KeyCode.Return)).ToString();
+
         public static void AddShortcutRow<T>(CmrDetailRegion region, List<T> matching, List<T> all,
             string label, string tip, bool isAllRow, Func<T, bool> isAllowed, Action<T, bool> setAllowed)
         {
@@ -76,12 +79,7 @@ namespace RimWorldAccess.Shell
             region.Rows.Add(new CmrDetailRow
             {
                 Label = label,
-                Tooltip = () => CompatText.JoinSentences(new List<string>
-                {
-                    Flatten(tip),
-                    "RimWorldAccess.Cmr.Shortcuts.ModifiersTip".Translate(
-                        KeyboardHelper.CtrlLabelFor(KeyCode.Return)).ToString(),
-                }),
+                Tooltip = () => Flatten(tip),
                 Role = ElementRole.Checkbox,
                 Check = () => CmrSubsetToggle.StateOf(matching.Count, AllowedCount(matching, isAllowed)),
                 Activate = () => click(CmrShortcutClick.Toggle),

@@ -23,10 +23,9 @@
        shows with an error box around the row rather than a plain paused stamp;
        "Not managed" is a job that exists but was never handed to the manager. -->
   <RimWorldAccess.Cmr.Suspended>已暂停</RimWorldAccess.Cmr.Suspended>
-  <RimWorldAccess.Cmr.SuspendedByError>因错误而暂停</RimWorldAccess.Cmr.SuspendedByError>
+  <RimWorldAccess.Cmr.ErrorRegion>任务错误</RimWorldAccess.Cmr.ErrorRegion>
   <RimWorldAccess.Cmr.Completed>已达到目标</RimWorldAccess.Cmr.Completed>
   <RimWorldAccess.Cmr.NotManaged>未托管</RimWorldAccess.Cmr.NotManaged>
-  <RimWorldAccess.Cmr.Active>活跃</RimWorldAccess.Cmr.Active>
 
   <!-- Spoken when the Manage! toolbar button commits a job to the manager, the
        moment its state turns from "Not managed" to managed. -->
@@ -42,6 +41,9 @@
   <!-- Spoken after suspending or resuming a job. {0} = the job's own label. -->
   <RimWorldAccess.Cmr.JobSuspended>{0} 已暂停。</RimWorldAccess.Cmr.JobSuspended>
   <RimWorldAccess.Cmr.JobUnsuspended>{0} 已重新激活。</RimWorldAccess.Cmr.JobUnsuspended>
+  <RimWorldAccess.Cmr.Overview.WorkersFor>能做{0}的殖民者</RimWorldAccess.Cmr.Overview.WorkersFor>
+  <RimWorldAccess.Cmr.SuspendJob>暂停任务</RimWorldAccess.Cmr.SuspendJob>
+  <RimWorldAccess.Cmr.ResumeJob>恢复任务</RimWorldAccess.Cmr.ResumeJob>
 
   <!-- The selected job's settings column. The mod draws it with no heading of its
        own (the headings inside it, one per group of settings, are the mod's and

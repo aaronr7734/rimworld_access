@@ -23,10 +23,9 @@
        shows with an error box around the row rather than a plain paused stamp;
        "Not managed" is a job that exists but was never handed to the manager. -->
   <RimWorldAccess.Cmr.Suspended>Призупинено</RimWorldAccess.Cmr.Suspended>
-  <RimWorldAccess.Cmr.SuspendedByError>Призупинено через помилку</RimWorldAccess.Cmr.SuspendedByError>
+  <RimWorldAccess.Cmr.ErrorRegion>Помилка завдання</RimWorldAccess.Cmr.ErrorRegion>
   <RimWorldAccess.Cmr.Completed>Ціль досягнуто</RimWorldAccess.Cmr.Completed>
   <RimWorldAccess.Cmr.NotManaged>Не керується</RimWorldAccess.Cmr.NotManaged>
-  <RimWorldAccess.Cmr.Active>Активне</RimWorldAccess.Cmr.Active>
 
   <!-- Spoken when the Manage! toolbar button commits a job to the manager, the
        moment its state turns from "Not managed" to managed. -->
@@ -42,6 +41,9 @@
   <!-- Spoken after suspending or resuming a job. {0} = the job's own label. -->
   <RimWorldAccess.Cmr.JobSuspended>{0} призупинено.</RimWorldAccess.Cmr.JobSuspended>
   <RimWorldAccess.Cmr.JobUnsuspended>{0} знову активне.</RimWorldAccess.Cmr.JobUnsuspended>
+  <RimWorldAccess.Cmr.Overview.WorkersFor>Колоністи для роботи: {0}</RimWorldAccess.Cmr.Overview.WorkersFor>
+  <RimWorldAccess.Cmr.SuspendJob>Призупинити завдання</RimWorldAccess.Cmr.SuspendJob>
+  <RimWorldAccess.Cmr.ResumeJob>Відновити завдання</RimWorldAccess.Cmr.ResumeJob>
 
   <!-- The selected job's settings column. The mod draws it with no heading of its
        own (the headings inside it, one per group of settings, are the mod's and

@@ -52,7 +52,7 @@ namespace RimWorldAccess.Shell
 
         private static CmrDetailRegion BuildOptions(object job)
         {
-            var region = new CmrDetailRegion("RimWorldAccess.Cmr.OptionsRegion".Translate());
+            var region = CmrDetailRegion.ForSettings();
             AddThreshold(region, job);
             AddTaskPriorityOrder(region, job);
             AddMining(region, job);

@@ -5,17 +5,15 @@ using static RimWorldAccess.Shell.CompatText;
 namespace RimWorldAccess.Shell
 {
     /// <summary>
-    /// The Logs tab's detail rows: one region, one row per kept log entry, each expandable into its
-    /// own go-to row and detail lines. Mirrors <c>ManagerTab_Logs.DoMainContent</c>'s filter and
+    /// The Logs tab's detail rows: one region, a tree of the kept log entries over their go-to rows and
+    /// detail lines. Mirrors <c>ManagerTab_Logs.DoMainContent</c>'s filter and
     /// order exactly: newest first, filtered by the settings' show-no-work-done flag and, when a job
     /// is selected, to that job's own logs (the scope's Enter-toggles-filter on a Jobs row, not this
     /// provider, drives that selection).
     ///
-    /// The mod draws two independent click zones per log row: the icon (always live, jumps straight
-    /// to the job's tab) and the label/date area (toggles expansion). One row carries one Enter
-    /// behavior, so the log row's own Activate is the expand/collapse toggle -- the bigger target and
-    /// the row's primary identity -- and the icon's jump becomes a child row that appears only while
-    /// expanded, alongside the log's own detail lines.
+    /// Each log is a tree branch. The mod keeps one entry open at a time, so opening a second here
+    /// moves its open entry and leaves both open in the tree. The row's icon, a jump to the job, is the
+    /// branch's first child.
     /// </summary>
     internal sealed class CmrLogsDetails : ICmrJobDetailsProvider
     {
@@ -44,10 +42,7 @@ namespace RimWorldAccess.Shell
                 });
                 return regions;
             }
-            for (int i = 0; i < kept.Count; i++)
-            {
-                AddLogRows(region, tab, kept[i]);
-            }
+            region.Tree = kept.ConvertAll(log => LogNode(tab, log));
             return regions;
         }
 
@@ -74,52 +69,55 @@ namespace RimWorldAccess.Shell
             return kept;
         }
 
-        private static void AddLogRows(CmrDetailRegion region, object tab, object log)
+        private static TreeMirrorNode LogNode(object tab, object log)
         {
-            region.Rows.Add(new CmrDetailRow
-            {
-                Label = Flatten(CmrCompat.Logs.LogLabelCap(log)),
-                Value = () => CmrCompat.Logs.LogDate(log),
-                Expanded = () => IsExpanded(tab, log),
-                Tooltip = () => LogTooltip(tab, log),
-                Role = ElementRole.None,
-                Activate = () => CmrCompat.Logs.SetSelectedLog(tab, IsExpanded(tab, log) ? null : log),
-            });
-            if (!IsExpanded(tab, log))
-            {
-                return;
-            }
-            AddGoToRow(region, log);
             List<object> details = CmrCompat.Logs.LogDetails(log);
-            for (int i = 0; i < details.Count; i++)
+            bool hasJob = CmrCompat.Logs.LogHasJob(log);
+            string label = Flatten(CmrCompat.Logs.LogLabelCap(log));
+            return new TreeMirrorNode
             {
-                region.Rows.Add(DetailRow(details[i]));
-            }
-        }
-
-        private static bool IsExpanded(object tab, object log)
-        {
-            return ReferenceEquals(CmrCompat.Logs.SelectedLog(tab), log);
-        }
-
-        /// <summary>The mod's own expand hint (ClickToExpandCollapse, both label and date zones carry it, ManagerTab_Logs.cs:254-275), plus the icon's dead-job note (:243-250) folded in since a job-less log gets no go-to row to carry it on.</summary>
-        private static string LogTooltip(object tab, object log)
-        {
-            bool expanded = IsExpanded(tab, log);
-            var parts = new List<string>
-            {
-                ModArgs("ColonyManagerRedux.Logs.ClickToExpandCollapse",
-                    ModText(expanded ? "ColonyManagerRedux.Logs.Collapse" : "ColonyManagerRedux.Logs.Expand")),
+                Key = log,
+                Label = label,
+                Payload = new CmrDetailRow
+                {
+                    Label = label,
+                    Value = () => CmrCompat.Logs.LogDate(log),
+                    Tooltip = () => hasJob ? null : ModText("ColonyManagerRedux.Logs.JobDoesNotExist"),
+                },
+                Source = log,
+                SourceStamp = details.Count * 2 + (hasJob ? 1 : 0),
+                BuildChildren = () => LogChildren(log, details),
+                IsOpen = () => ReferenceEquals(CmrCompat.Logs.SelectedLog(tab), log),
+                SetOpen = delegate(bool open)
+                {
+                    if (open || ReferenceEquals(CmrCompat.Logs.SelectedLog(tab), log))
+                    {
+                        CmrCompat.Logs.SetSelectedLog(tab, open ? log : null);
+                    }
+                },
+                FollowsForeignClose = false,
+                SearchInside = false,
             };
-            if (!CmrCompat.Logs.LogHasJob(log))
+        }
+
+        private static List<TreeMirrorNode> LogChildren(object log, List<object> details)
+        {
+            var children = new List<TreeMirrorNode>();
+            AddGoToRow(children, log);
+            foreach (object detail in details)
             {
-                parts.Add(ModText("ColonyManagerRedux.Logs.JobDoesNotExist"));
+                children.Add(Leaf(detail, DetailRow(detail)));
             }
-            return CompatText.JoinSentences(parts);
+            return children;
+        }
+
+        private static TreeMirrorNode Leaf(object key, CmrDetailRow row)
+        {
+            return new TreeMirrorNode { Key = key, Label = row.Label, Payload = row };
         }
 
         /// <summary>The icon's own jump, present only for a log whose job still exists (ManagerTab_Logs.cs:215-241).</summary>
-        private static void AddGoToRow(CmrDetailRegion region, object log)
+        private static void AddGoToRow(List<TreeMirrorNode> children, object log)
         {
             if (!CmrCompat.Logs.LogHasJob(log))
             {
@@ -133,23 +131,23 @@ namespace RimWorldAccess.Shell
             string label = ModArgs("ColonyManagerRedux.Common.GoToJob", CmrCompat.Logs.LogJobLabel(log));
             if (CmrCompat.TabEnabled(jobTab))
             {
-                region.Rows.Add(new CmrDetailRow
+                children.Add(Leaf(jobTab, new CmrDetailRow
                 {
                     Label = label,
                     Role = ElementRole.Button,
                     Activate = () => CmrCompat.Logs.GoToJobTab(log),
-                    Confirmation = "RimWorldAccess.Cmr.TabSwitched".Translate(CmrCompat.TabLabel(jobTab)),
-                });
+                    GoesToJob = true,
+                }));
                 return;
             }
-            region.Rows.Add(new CmrDetailRow
+            children.Add(Leaf(jobTab, new CmrDetailRow
             {
                 Label = label,
                 Tooltip = () => CmrCompat.TabLabel(jobTab) + " "
                     + Flatten(ModArgs("ColonyManagerRedux.Common.TabDisabledBecause",
                         CmrCompat.TabDisabledReason(jobTab))),
                 Role = ElementRole.None,
-            });
+            }));
         }
 
         private static CmrDetailRow DetailRow(object details)

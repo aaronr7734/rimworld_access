@@ -53,7 +53,7 @@ namespace RimWorldAccess.Shell
 
         private static CmrDetailRegion BuildOptions(object job)
         {
-            var region = new CmrDetailRegion("RimWorldAccess.Cmr.OptionsRegion".Translate());
+            var region = CmrDetailRegion.ForSettings();
             AddTargetResource(region, job);
             AddThreshold(region, job);
             if (CmrCompat.Hunting.KillForMeAvailable)

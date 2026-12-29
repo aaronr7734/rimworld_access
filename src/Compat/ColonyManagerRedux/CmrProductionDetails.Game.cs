@@ -87,30 +87,34 @@ namespace RimWorldAccess.Shell
                 }
                 return region;
             }
-            foreach (KeyValuePair<ThingDef, List<RecipeDef>> group in CmrCompat.Production.WorkbenchGroups(tab))
-            {
-                ThingDef workbench = group.Key;
-                Func<bool> expanded = () => !CmrCompat.Production.IsWorkbenchGroupCollapsed(tab, workbench);
-                region.Rows.Add(new CmrDetailRow
-                {
-                    Label = workbench.LabelCap + " (" + group.Value.Count + ")",
-                    Role = ElementRole.TreeItem,
-                    Expanded = expanded,
-                    OnSettle = () => CmrCompat.Production.ShowSubTab(tab, 0),
-                    Activate = () => CmrCompat.Production.SetWorkbenchGroupCollapsed(tab, workbench, expanded()),
-                    CanAdjust = direction => expanded() == (direction < 0),
-                    Adjust = direction => CmrCompat.Production.SetWorkbenchGroupCollapsed(tab, workbench, direction < 0),
-                    InfoCardDef = workbench,
-                });
-                if (expanded())
-                {
-                    foreach (RecipeDef recipe in group.Value)
-                    {
-                        region.Rows.Add(RecipeRow(tab, recipe));
-                    }
-                }
-            }
+            region.Tree = CmrCompat.Production.WorkbenchGroups(tab)
+                .ConvertAll(group => WorkbenchNode(tab, group.Key, group.Value));
             return region;
+        }
+
+        private static TreeMirrorNode WorkbenchNode(object tab, ThingDef workbench, List<RecipeDef> recipes)
+        {
+            return new TreeMirrorNode
+            {
+                Key = workbench,
+                Label = workbench.LabelCap,
+                Payload = new CmrDetailRow
+                {
+                    Label = workbench.LabelCap + " (" + recipes.Count + ")",
+                    OnSettle = () => CmrCompat.Production.ShowSubTab(tab, 0),
+                    InfoCardDef = workbench,
+                },
+                Source = recipes,
+                SourceStamp = recipes.Count,
+                BuildChildren = () => recipes.ConvertAll(recipe => new TreeMirrorNode
+                {
+                    Key = recipe,
+                    Label = recipe.LabelCap,
+                    Payload = RecipeRow(tab, recipe),
+                }),
+                IsOpen = () => !CmrCompat.Production.IsWorkbenchGroupCollapsed(tab, workbench),
+                SetOpen = open => CmrCompat.Production.SetWorkbenchGroupCollapsed(tab, workbench, !open),
+            };
         }
 
         private static CmrDetailRow RecipeRow(object tab, RecipeDef recipe)
@@ -143,7 +147,7 @@ namespace RimWorldAccess.Shell
 
         private static CmrDetailRegion BuildOptions(object tab, object job)
         {
-            var region = new CmrDetailRegion("RimWorldAccess.Cmr.OptionsRegion".Translate());
+            var region = CmrDetailRegion.ForSettings();
             AddRecipe(region, tab, job);
             AddMode(region, job);
             AddThreshold(region, job);
