@@ -6,6 +6,15 @@ Older changes (before version 2.0) are in the [pre-2.0 changelog archive](https:
 
 <!-- BUILD_CHANGELOG_INSERT: release notes are compiled here from changelog.d/ fragments by scripts/build_changelog.py. Do not remove this marker. -->
 
+## [2.0 RC 14] - 2026-12-29
+
+This update adds Rimbody support, so you can decide which of your colonists need to hit the gym.
+
+### Added
+
+- Added support for Rimbody. Set a pawn's muscle and body fat goals with Show Body Info, on their Character tab or when choosing starting colonists.
+
+
 ## [2.0 RC 13] - 2026-12-21
 
 Just one small fix this time.
