@@ -220,6 +220,22 @@ Ajout de la prise en charge de Rimbody. Fixez les objectifs de muscle et de grai
 Vous pouvez rouvrir ce message à tout moment depuis Quoi de neuf dans le menu principal ou le menu pause.\n
 Appuyez sur Échap, ou choisissez Fermer, quand vous avez terminé. Merci d'y jouer, et bon jeu !</RimWorldAccess.WhatsNew.Message.2_0_rc14>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc15>Cette mise à jour ajoute la prise en charge de Quartermaster. Il trouve la meilleure armure que votre colonie peut fabriquer, et il ne demandera pas d'où vient le cuir. Cette mise à jour remet aussi Colony Manager Redux en état de marche.\n
+Nouveautés.\n
+Ajout de la prise en charge de Quartermaster, dans le menu F12. Il liste les meilleures armures et armes que votre colonie peut fabriquer, et Entrée sur un objet permet de le fabriquer.\n
+Ajout de la prise en charge des dernières options de Colony Manager Redux, comme les objectifs qui augmentent avec votre colonie.\n
+Changements.\n
+Les tâches de l'onglet Vue d'ensemble de Colony Manager Redux se lisent bien plus vite. Crochet droit sur une tâche ouvre un menu pour y aller, la suspendre, la mettre à jour tout de suite ou changer la fréquence de vérification.\n
+Corrections.\n
+Correction de la dernière mise à jour de Colony Manager Redux, qui cassait les réglages des tâches dans ses onglets Chasse, Sylviculture, Cueillette, Collecte de ressources et Commerce.\n
+Correction des touches Entrée et Échap, qui ne fonctionnaient pas dans les zones de texte sur certains ordinateurs Windows.\n
+Correction des zones de texte des fenêtres de mods, qui refusaient de se fermer quand elles étaient vides.\n
+Correction des zones de texte dans les tableaux de mods, qui n'annonçaient pas leur ligne et leur colonne, comme "Adulte, Femelle".\n
+Correction des journaux et des groupes de tâches de Colony Manager Redux, qui ignoraient le réglage Rashad déteste les arborescences.\n
+Correction de la touche Tab, qui émettait un son dans les menus où elle ne menait nulle part.\n
+Vous pouvez rouvrir ce message à tout moment depuis Quoi de neuf dans le menu principal ou le menu pause.\n
+Appuyez sur Échap, ou choisissez Fermer, quand vous avez terminé. Merci d'y jouer, et bon jeu !</RimWorldAccess.WhatsNew.Message.2_0_rc15>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access a été mis à jour. Choisissez Ouvrir le journal des modifications pour lire ce qui a changé sur le site web.</RimWorldAccess.WhatsNew.Message.Default>
 

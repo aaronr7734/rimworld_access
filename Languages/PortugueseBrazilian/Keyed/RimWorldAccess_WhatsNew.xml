@@ -221,6 +221,22 @@ Adicionado suporte ao Rimbody. Defina as metas de músculo e de gordura corporal
 Você pode reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
 Pressione Esc, ou escolha Fechar, quando terminar. Obrigado por jogar, e aproveite!</RimWorldAccess.WhatsNew.Message.2_0_rc14>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc15>Esta atualização adiciona suporte ao Quartermaster. Ele encontra a melhor armadura que a sua colônia consegue fazer, e não vai perguntar de onde veio o couro. Esta atualização também faz o Colony Manager Redux voltar a funcionar direito.\n
+Novidades.\n
+Adicionado suporte ao Quartermaster, no menu F12. Ele lista as melhores armaduras e armas que a sua colônia consegue fazer, e o Enter em um item permite fabricá-lo.\n
+Adicionado suporte às opções mais novas do Colony Manager Redux, como metas que crescem com a sua colônia.\n
+Mudanças.\n
+Os trabalhos na aba Visão geral do Colony Manager Redux são lidos com muito menos texto. O Colchete Direito em um trabalho abre um menu para ir até ele, suspendê-lo, atualizá-lo agora ou mudar a frequência com que é verificado.\n
+Correções.\n
+Corrigida a atualização mais recente do Colony Manager Redux, que quebrava as configurações dos trabalhos nas abas Caça, Silvicultura, Coleta, Extração de recursos e Comércio.\n
+Corrigidos o Enter e o Esc, que não funcionavam em caixas de texto em alguns computadores Windows.\n
+Corrigidas as caixas de texto em janelas de mods, que se recusavam a fechar quando estavam vazias.\n
+Corrigidas as caixas de texto em tabelas de mods, que não diziam sua linha e coluna, como "Adulto, Fêmea".\n
+Corrigidos os registros e os grupos de trabalhos do Colony Manager Redux, que ignoravam a configuração Rashad odeia árvores.\n
+Corrigido o Tab, que fazia um som em menus onde não tinha para onde ir.\n
+Você pode reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
+Pressione Esc, ou escolha Fechar, quando terminar. Obrigado por jogar, e aproveite!</RimWorldAccess.WhatsNew.Message.2_0_rc15>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>O RimWorld Access foi atualizado. Escolha Abrir changelog para ler o que mudou no site.</RimWorldAccess.WhatsNew.Message.Default>
 

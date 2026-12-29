@@ -220,6 +220,22 @@ Unterstützung für Rimbody. Die Muskel- und Körperfettziele einer Person legst
 Du kannst diese Mitteilung jederzeit über "Neuigkeiten" im Hauptmenü oder im Pausenmenü wieder öffnen.\n
 Drücke Escape oder wähle "Schließen", wenn du fertig bist. Danke fürs Spielen und viel Spaß!</RimWorldAccess.WhatsNew.Message.2_0_rc14>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc15>Dieses Update bringt Unterstützung für Quartermaster. Die Mod findet die beste Rüstung, die deine Kolonie herstellen kann, und fragt nicht, woher das Leder kommt. Außerdem funktioniert Colony Manager Redux mit diesem Update wieder richtig.\n
+Neue Funktionen.\n
+Unterstützung für Quartermaster hinzugefügt, im F12-Menü. Die Mod listet die besten Rüstungen und Waffen auf, die deine Kolonie herstellen kann, und mit Enter auf einem Gegenstand kannst du ihn herstellen.\n
+Unterstützung für die neuesten Optionen von Colony Manager Redux hinzugefügt, etwa Zielmengen, die mit deiner Kolonie wachsen.\n
+Änderungen.\n
+Aufgaben im Übersicht-Tab von Colony Manager Redux werden viel kürzer vorgelesen. Die rechte eckige Klammer auf einer Aufgabe öffnet ein Menü, um zu ihr zu gehen, sie zu stoppen, sie sofort zu aktualisieren oder zu ändern, wie oft sie geprüft wird.\n
+Fehlerbehebungen.\n
+Behoben: Das neueste Update von Colony Manager Redux machte die Aufgabeneinstellungen in den Tabs Jagd, Forstwirtschaft, Sammeln, Rohstoffabbau und Handel unbrauchbar.\n
+Behoben: Enter und Escape funktionierten auf manchen Windows-Computern in Textfeldern nicht.\n
+Behoben: Textfelder in Mod-Fenstern ließen sich nicht schließen, wenn sie leer waren.\n
+Behoben: Textfelder in Mod-Tabellen nannten ihre Zeile und Spalte nicht, etwa "Erwachsen, Weiblich".\n
+Behoben: Die Protokolle und Aufgabengruppen von Colony Manager Redux ignorierten die Einstellung "Rashad hasst Baumansichten".\n
+Behoben: Tab machte in Menüs ein Geräusch, in denen es nirgendwohin führte.\n
+Du kannst diese Mitteilung jederzeit über "Neuigkeiten" im Hauptmenü oder im Pausenmenü wieder öffnen.\n
+Drücke Escape oder wähle "Schließen", wenn du fertig bist. Danke fürs Spielen und viel Spaß!</RimWorldAccess.WhatsNew.Message.2_0_rc15>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access wurde aktualisiert. Die Änderungen findest du auf der Webseite. Wähle dazu "Änderungsprotokoll im Browser öffnen".</RimWorldAccess.WhatsNew.Message.Default>
 

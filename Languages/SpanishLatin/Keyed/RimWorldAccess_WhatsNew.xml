@@ -221,6 +221,22 @@ Se agregó compatibilidad con Rimbody. Define los objetivos de músculo y grasa 
 Puedes volver a abrir esto en cualquier momento desde Novedades en el menú principal o el menú de pausa.\n
 Presiona Escape, o elige Cerrar, cuando hayas terminado. Gracias por jugar, ¡y que lo disfrutes!</RimWorldAccess.WhatsNew.Message.2_0_rc14>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc15>Esta actualización agrega compatibilidad con Quartermaster. Encuentra la mejor armadura que tu colonia puede fabricar, y no preguntará de dónde salió el cuero. Esta actualización también hace que Colony Manager Redux vuelva a funcionar como debe.\n
+Funciones nuevas.\n
+Se agregó compatibilidad con Quartermaster, en el menú F12. Muestra las mejores armaduras y armas que tu colonia puede fabricar, y Enter sobre un objeto te permite fabricarlo.\n
+Se agregó compatibilidad con las opciones más recientes de Colony Manager Redux, como objetivos que crecen con tu colonia.\n
+Cambios.\n
+Los trabajos de la pestaña Resumen de Colony Manager Redux se leen con mucho menos texto. El corchete derecho sobre un trabajo abre un menú para ir a él, suspenderlo, actualizarlo ahora o cambiar cada cuánto se revisa.\n
+Correcciones.\n
+Se corrigió que la última actualización de Colony Manager Redux arruinara la configuración de los trabajos en sus pestañas Caza, Silvicultura, Recolección, Obtención de recursos y Comercio.\n
+Se corrigió que Enter y Escape no funcionaran en los cuadros de texto en algunas computadoras con Windows.\n
+Se corrigió que los cuadros de texto de las ventanas de mods no se cerraran cuando estaban vacíos.\n
+Se corrigió que los cuadros de texto de las tablas de mods no dijeran su fila y columna, como "Adulto, Hembra".\n
+Se corrigió que los registros y los grupos de trabajos de Colony Manager Redux ignoraran la opción Rashad odia las vistas de árbol.\n
+Se corrigió que Tab hiciera un sonido en menús donde no tenía adónde ir.\n
+Puedes volver a abrir esto en cualquier momento desde Novedades en el menú principal o el menú de pausa.\n
+Presiona Escape, o elige Cerrar, cuando hayas terminado. Gracias por jugar, ¡y que lo disfrutes!</RimWorldAccess.WhatsNew.Message.2_0_rc15>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access se ha actualizado. Elige Abrir registro de cambios para leer qué cambió en el sitio web.</RimWorldAccess.WhatsNew.Message.Default>
 

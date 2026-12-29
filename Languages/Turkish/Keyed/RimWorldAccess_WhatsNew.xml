@@ -221,6 +221,22 @@ Rimbody desteği eklendi. Bir kişinin kas ve vücut yağı hedeflerini, Biyogra
 Bunu istediğin zaman ana menüdeki veya duraklatma menüsündeki Yenilikler'den yeniden açabilirsin.\n
 İşin bittiğinde Escape'e bas veya Kapat'ı seç. Oynadığın için teşekkürler, iyi oyunlar!</RimWorldAccess.WhatsNew.Message.2_0_rc14>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc15>Bu güncelleme Quartermaster desteği ekliyor. Kolonin yapabileceği en iyi zırhı buluyor ve derinin nereden geldiğini sormuyor. Bu güncelleme Colony Manager Redux'u da yeniden düzgün çalışır hale getiriyor.\n
+Yeni özellikler.\n
+F12 menüsündeki Quartermaster için destek eklendi. Kolonin yapabileceği en iyi zırhları ve silahları listeliyor, bir eşyada Enter onu üretmeni sağlıyor.\n
+Colony Manager Redux'un en yeni seçenekleri için destek eklendi, örneğin koloninle birlikte büyüyen hedefler.\n
+Değişiklikler.\n
+Colony Manager Redux'un Genel bakış sekmesindeki işler çok daha kısa okunuyor. Bir işte Sağ Köşeli Parantez, işe gitmek, onu askıya almak, hemen güncellemek veya ne sıklıkta denetlendiğini değiştirmek için bir menü açıyor.\n
+Düzeltmeler.\n
+Colony Manager Redux'un en son güncellemesinin Avcılık, Ormancılık, Toplayıcılık, Kaynak toplama ve Ticaret sekmelerindeki iş ayarlarını bozması düzeltildi.\n
+Bazı Windows bilgisayarlarda Enter ve Escape'in metin kutularında çalışmaması düzeltildi.\n
+Mod pencerelerindeki metin kutularının boşken kapanmaması düzeltildi.\n
+Mod tablolarındaki metin kutularının satırını ve sütununu söylememesi düzeltildi, örneğin "Yetişkin, Dişi".\n
+Colony Manager Redux'un günlüklerinin ve iş gruplarının "Rashad ağaç görünümlerinden nefret eder" ayarını yok sayması düzeltildi.\n
+Tab'ın gidecek yeri olmayan menülerde ses çıkarması düzeltildi.\n
+Bunu istediğin zaman ana menüdeki veya duraklatma menüsündeki Yenilikler'den yeniden açabilirsin.\n
+İşin bittiğinde Escape'e bas veya Kapat'ı seç. Oynadığın için teşekkürler, iyi oyunlar!</RimWorldAccess.WhatsNew.Message.2_0_rc15>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access güncellendi. Web sitesinde neyin değiştiğini okumak için 'Değişiklik günlüğünü aç' seçeneğini seç.</RimWorldAccess.WhatsNew.Message.Default>
 

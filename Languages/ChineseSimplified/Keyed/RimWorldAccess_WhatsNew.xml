@@ -220,6 +220,22 @@ RimTalk、RimWorld Together 和 Animal Traits 在最新更新后，再次可以�
 你可以随时从主菜单或暂停菜单中的「更新说明」重新打开这段内容。\n
 完成后按 Escape 键，或选择「关闭」。感谢你的游玩，祝你游戏愉快！</RimWorldAccess.WhatsNew.Message.2_0_rc14>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc15>这次更新加入了对 Quartermaster 的支持。它会找出你的殖民地能制作的最好护甲，而且绝不会问皮革是从哪儿来的。这次更新还让 Colony Manager Redux 恢复了正常。\n
+新功能。\n
+新增对 Quartermaster 的支持，可在 F12 菜单中打开。它会列出你的殖民地能制作的最好的护甲和武器，在物品上按回车即可制作。\n
+新增对 Colony Manager Redux 最新选项的支持，比如随殖民地规模增长的目标数量。\n
+改动。\n
+Colony Manager Redux 概览选项卡中的任务读出的内容少了很多。在任务上按右方括号会打开菜单，可以前往该任务、暂停它、立即更新它，或更改检查频率。\n
+修复。\n
+修复了 Colony Manager Redux 最新更新导致狩猎、林业、采集、资源采集和交易选项卡的任务设置失效的问题。\n
+修复了在部分 Windows 电脑上，回车和 Escape 在文本框中不起作用的问题。\n
+修复了模组窗口中的文本框为空时无法关闭的问题。\n
+修复了模组表格中的文本框不读出所在行和列的问题，比如"成年，雌性"。\n
+修复了 Colony Manager Redux 的日志和任务分组忽略"Rashad 讨厌树形视图"设置的问题。\n
+修复了在没有其他位置可去的菜单中按 Tab 仍会发出声音的问题。\n
+你可以随时从主菜单或暂停菜单中的「更新说明」重新打开这段内容。\n
+完成后按 Escape 键，或选择「关闭」。感谢你的游玩，祝你游戏愉快！</RimWorldAccess.WhatsNew.Message.2_0_rc15>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access 已更新。请选择「打开更新日志」以在网站上阅读更新内容。</RimWorldAccess.WhatsNew.Message.Default>
 

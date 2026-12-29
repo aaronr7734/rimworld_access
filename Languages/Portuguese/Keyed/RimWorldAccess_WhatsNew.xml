@@ -221,6 +221,22 @@ Adicionado suporte ao Rimbody. Define os objectivos de músculo e de gordura cor
 Podes reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
 Pressiona Escape, ou escolhe Fechar, quando terminares. Obrigado por jogares, e diverte-te!</RimWorldAccess.WhatsNew.Message.2_0_rc14>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc15>Esta actualização adiciona suporte para o Quartermaster. Ele encontra a melhor armadura que a tua colónia consegue fazer, e não vai perguntar de onde veio o couro. Esta actualização também põe o Colony Manager Redux a funcionar como deve ser outra vez.\n
+Novas funcionalidades.\n
+Adicionado suporte para o Quartermaster, no menu F12. Lista as melhores armaduras e armas que a tua colónia consegue fazer, e o Enter num item permite fabricá-lo.\n
+Adicionado suporte para as opções mais recentes do Colony Manager Redux, como metas que crescem com a tua colónia.\n
+Alterações.\n
+Os trabalhos no separador Visão geral do Colony Manager Redux lêem-se com muito menos texto. O Parêntese Recto Direito num trabalho abre um menu para ir até ele, suspendê-lo, actualizá-lo já ou mudar a frequência com que é verificado.\n
+Correcções.\n
+Corrigida a actualização mais recente do Colony Manager Redux, que estragava as definições dos trabalhos nos separadores Caça, Silvicultura, Recolecção, Recolha de recursos e Comércio.\n
+Corrigidos o Enter e o Escape, que não funcionavam nas caixas de texto em alguns computadores Windows.\n
+Corrigidas as caixas de texto em janelas de mods, que se recusavam a fechar quando estavam vazias.\n
+Corrigidas as caixas de texto em tabelas de mods, que não diziam a sua linha e coluna, como "Adulto, Fêmea".\n
+Corrigidos os registos e os grupos de trabalhos do Colony Manager Redux, que ignoravam a definição Rashad odeia árvores.\n
+Corrigido o Tab, que fazia um som em menus onde não tinha para onde ir.\n
+Podes reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
+Pressiona Escape, ou escolhe Fechar, quando terminares. Obrigado por jogares, e diverte-te!</RimWorldAccess.WhatsNew.Message.2_0_rc15>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>O RimWorld Access foi actualizado. Escolhe Abrir changelog para leres o que mudou no site.</RimWorldAccess.WhatsNew.Message.Default>
 
