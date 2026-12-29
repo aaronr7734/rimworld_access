@@ -603,6 +603,16 @@ namespace RimWorldAccess.Shell
                     continue;
                 }
 
+                // A captionless text button with its text, and often a tick, drawn over it by hand.
+                if (row.Kind == WidgetKind.Button && fusion[i].KindOverride == null && string.IsNullOrWhiteSpace(row.Label)
+                    && CaptionDrawnInside(consumed, i))
+                {
+                    consumed[i + 1] = true;
+                    fusion[i].LabelIndex = i + 1;
+                    ApplyMarkerPromotion(ref fusion[i], FindOverlappingMarker(checkTex, row, row));
+                    continue;
+                }
+
                 if (row.Kind == WidgetKind.Slider && fusion[i].ValueTextIndex < 0)
                 {
                     FuseTrailingValueReadout(consumed, fusion, i);

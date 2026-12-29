@@ -745,6 +745,21 @@ namespace RimWorldAccess.Shell
             return true;
         }
 
+        /// <summary>The very next row is plain text lying inside this control's box, on its line.</summary>
+        private bool CaptionDrawnInside(bool[] consumed, int controlIndex)
+        {
+            int next = controlIndex + 1;
+            if (next >= captureRows.Count || consumed[next])
+            {
+                return false;
+            }
+            CapturedWidget control = captureRows[controlIndex];
+            CapturedWidget text = captureRows[next];
+            // Small text may still carry a heading guess here; inside a button it is that button's caption.
+            return text.Kind == WidgetKind.Label && text.Composite == CompositeMember.None && !string.IsNullOrWhiteSpace(text.Label)
+                && text.Clip.Equals(control.Clip) && DetachedCaption.InsideOnLine(control.Box(), text.Box());
+        }
+
         /// <summary>After a blank slider's caption search: a value caption ("Weight: 10") just right of a name reads its value; the name names it.</summary>
         private int ResolveSecondaryCaption(bool[] consumed, FusionResult[] fusion, int sliderIndex, int captionIndex, int headingBoundary)
         {
