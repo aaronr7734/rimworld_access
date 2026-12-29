@@ -336,6 +336,12 @@ namespace RimWorldAccess.Shell
             NotifyCursorMoved();
         }
 
+        /// <summary>For a cursor key that found nowhere to go: the dispatcher's tick for this frame stays silent.</summary>
+        internal static void NotifyCursorStayed()
+        {
+            lastCursorTickFrame = Time.frameCount;
+        }
+
         /// <summary>
         /// The same tick for a handler that moved the cursor by a route the shared grammar
         /// cannot classify. The frame stamp makes the dispatcher's own later call a no-op.

@@ -814,7 +814,10 @@ namespace RimWorldAccess.Shell
                 return;
             // One section is nowhere to go; re-announcing it on every Tab is pure noise.
             if (Model.NonEmptyRegionCount < 2)
+            {
+                ShellDispatcherPatch.NotifyCursorStayed();
                 return;
+            }
             MoveResult result = forward ? Model.NextRegion() : Model.PreviousRegion();
             if (result.Kind == MoveKind.Empty)
                 return;
