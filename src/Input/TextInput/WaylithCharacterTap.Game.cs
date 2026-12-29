@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
@@ -26,6 +27,14 @@ namespace RimWorldAccess
 
         // Holds the platform's observer registration; disposing it would detach the tap.
         private static IDisposable registration;
+
+        // The game's own key queue and its Key value for each non-typing key, by PhysicalKey value.
+        private static MethodInfo queueKeyChange;
+        private static MethodInfo queueKeyRepeat;
+        private static readonly Dictionary<int, object> editingKeys = new Dictionary<int, object>();
+        private static Func<bool> isComposing;
+        private static bool composingLastPass;
+        private static bool sinkOpen;
 
         private static bool platformResolved;
 
@@ -88,6 +97,7 @@ namespace RimWorldAccess
                     return;
                 }
 
+                ResolveEditingKeys(windowing, queue.DeclaringType);
                 queueTextInput = (Action<char>)Delegate.CreateDelegate(typeof(Action<char>), queue);
                 object observer = Activator.CreateInstance(EmitObserver(observerInterface, windowing));
                 registration = (IDisposable)addObserver.Invoke(platform, new[] { observer });
@@ -96,6 +106,60 @@ namespace RimWorldAccess
             {
                 ModLogger.Error("Waylith character tap failed to install: " + ex);
             }
+        }
+
+        private static void ResolveEditingKeys(Assembly windowing, Type inputSystem)
+        {
+            Type physicalKey = windowing.GetType("Waylith.Windowing.PhysicalKey", true);
+            Type key = inputSystem.Assembly.GetType("UnityEngine.InputSystem.Key", true);
+            queueKeyChange = AccessTools.Method(inputSystem, "QueueKeyChange", new[] { key, typeof(bool) });
+            queueKeyRepeat = AccessTools.Method(inputSystem, "QueueKeyRepeat", new[] { key });
+            foreach (string name in new[] { "Enter", "NumpadEnter", "Escape", "Tab", "Backspace", "Delete", "Home", "End",
+                "PageUp", "PageDown", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight" })
+            {
+                string gameName = name.StartsWith("Arrow") ? name.Substring("Arrow".Length) + "Arrow" : name;
+                editingKeys[Convert.ToInt32(Enum.Parse(physicalKey, name))] = Enum.Parse(key, gameName);
+            }
+        }
+
+        /// <summary>Samples whether a composition is live, for <see cref="OnComposingKey"/>.</summary>
+        private static void SampleComposition(bool editSinkActive)
+        {
+            sinkOpen = editSinkActive;
+            if (!editSinkActive)
+            {
+                composingLastPass = false;
+                return;
+            }
+            if (isComposing == null)
+            {
+                Type window = WindowingAssembly.GetType("Waylith.Windowing.IWindow", true);
+                var windows = (System.Collections.IList)Platform.GetType().GetProperty("Windows").GetValue(Platform);
+                object textInput = window.GetProperty("TextInput").GetValue(windows[0]);
+                isComposing = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), textInput,
+                    WindowingAssembly.GetType("Waylith.Windowing.ITextInput", true).GetProperty("IsComposing").GetGetMethod());
+            }
+            composingLastPass = isComposing();
+        }
+
+        /// <summary>
+        /// Called from the emitted observer with a KeyDown the platform marks as part of a composition.
+        /// During a text session Windows marks any key a text service handled, even with nothing being
+        /// composed, and the game drops every marked key: Enter and Escape then never arrive and the
+        /// edit cannot be left. Those keys are queued here as the game would have queued them. One
+        /// pressed while a composition was live, last pass included, belongs to it.
+        /// </summary>
+        public static void OnComposingKey(int physicalKey, bool isRepeat)
+        {
+            if (!sinkOpen || composingLastPass || isComposing()
+                || !editingKeys.TryGetValue(physicalKey, out object key))
+            {
+                return;
+            }
+            if (isRepeat)
+                queueKeyRepeat.Invoke(null, new[] { key });
+            else
+                queueKeyChange.Invoke(null, new[] { key, true });
         }
 
         private static bool editSessionOpen;
@@ -117,6 +181,8 @@ namespace RimWorldAccess
                 imeCheckedLanguage = LanguageDatabase.activeLanguage;
                 languageUsesIme = ImeInputHost.LanguageUsesIme();
             }
+            if (registration != null)
+                SampleComposition(editSinkActive);
             bool wanted = editSinkActive && registration != null && !languageUsesIme;
             if (wanted == editSessionOpen)
                 return;
@@ -151,9 +217,10 @@ namespace RimWorldAccess
         /// <summary>
         /// Emits <c>OnEvent(IWindow window, in EventRecord e)</c> as:
         /// <code>
-        /// if (e.Kind != WindowEventKind.KeyDown || window.TextInput.IsActive) return;
+        /// if (e.Kind != WindowEventKind.KeyDown) return;
         /// KeyEvent key = e.Key;
-        /// if (key.IsComposing) return;
+        /// if (key.IsComposing) { WaylithCharacterTap.OnComposingKey((int)key.Physical, key.IsRepeat); return; }
+        /// if (window.TextInput.IsActive) return;
         /// WaylithCharacterTap.OnKeyText(key.Text.ToString());
         /// </code>
         /// </summary>
@@ -176,6 +243,9 @@ namespace RimWorldAccess
             MethodInfo getIsComposing = keyEventType.GetProperty("IsComposing").GetGetMethod();
             MethodInfo getText = keyEventType.GetProperty("Text").GetGetMethod();
             MethodInfo spanToString = spanType.GetMethod("ToString", Type.EmptyTypes);
+            MethodInfo getPhysical = keyEventType.GetProperty("Physical").GetGetMethod();
+            MethodInfo getIsRepeat = keyEventType.GetProperty("IsRepeat").GetGetMethod();
+            MethodInfo composingCallback = typeof(WaylithCharacterTap).GetMethod(nameof(OnComposingKey));
             MethodInfo callback = typeof(WaylithCharacterTap).GetMethod(nameof(OnKeyText));
             int keyDown = Convert.ToInt32(Enum.Parse(kindType, "KeyDown"));
 
@@ -196,22 +266,30 @@ namespace RimWorldAccess
             LocalBuilder key = il.DeclareLocal(keyEventType);
             LocalBuilder text = il.DeclareLocal(spanType);
             Label done = il.DefineLabel();
+            Label typed = il.DefineLabel();
 
             il.Emit(OpCodes.Ldarg_2);
             il.Emit(OpCodes.Call, getKind);
             il.Emit(OpCodes.Ldc_I4, keyDown);
             il.Emit(OpCodes.Bne_Un, done);
 
-            il.Emit(OpCodes.Ldarg_1);
-            il.Emit(OpCodes.Callvirt, getTextInput);
-            il.Emit(OpCodes.Callvirt, getIsActive);
-            il.Emit(OpCodes.Brtrue, done);
-
             il.Emit(OpCodes.Ldarg_2);
             il.Emit(OpCodes.Call, getKey);
             il.Emit(OpCodes.Stloc, key);
             il.Emit(OpCodes.Ldloca, key);
             il.Emit(OpCodes.Call, getIsComposing);
+            il.Emit(OpCodes.Brfalse, typed);
+            il.Emit(OpCodes.Ldloca, key);
+            il.Emit(OpCodes.Call, getPhysical);
+            il.Emit(OpCodes.Ldloca, key);
+            il.Emit(OpCodes.Call, getIsRepeat);
+            il.Emit(OpCodes.Call, composingCallback);
+            il.Emit(OpCodes.Br, done);
+
+            il.MarkLabel(typed);
+            il.Emit(OpCodes.Ldarg_1);
+            il.Emit(OpCodes.Callvirt, getTextInput);
+            il.Emit(OpCodes.Callvirt, getIsActive);
             il.Emit(OpCodes.Brtrue, done);
 
             il.Emit(OpCodes.Ldloca, key);
