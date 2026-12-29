@@ -950,6 +950,11 @@
   <!-- Personality Plus: the Character tab row for the mod's personality button. {0} = the personality's name. -->
   <RimWorldAccess.Compat.PersonalityPlus.CharacterRow>Persönlichkeit: {0}</RimWorldAccess.Compat.PersonalityPlus.CharacterRow>
   <RimWorldAccess.Compat.PersonalityPlus.CharacterRowUnassigned>Persönlichkeit</RimWorldAccess.Compat.PersonalityPlus.CharacterRowUnassigned>
+  <!-- Rimbody: the body info window. {0} = how full the muscle gain bar is, as a percentage. -->
+  <RimWorldAccess.Compat.Rimbody.MuscleGoal>Muskelziel</RimWorldAccess.Compat.Rimbody.MuscleGoal>
+  <RimWorldAccess.Compat.Rimbody.FatGoal>Körperfettziel</RimWorldAccess.Compat.Rimbody.FatGoal>
+  <RimWorldAccess.Compat.Rimbody.MuscleGain>Muskelzuwachs: {0}</RimWorldAccess.Compat.Rimbody.MuscleGain>
+  <RimWorldAccess.Compat.Rimbody.RefreshBodyType>Körpertyp aktualisieren</RimWorldAccess.Compat.Rimbody.RefreshBodyType>
   <!-- PromptEnhanceCompat / PromptEnhanceAnnouncementScope / PromptEnhanceColorPickerScope:
        PromptEnhance's "Colony Status" main tab (Overview, task list, day-by-day History
        reading, Custom Areas) and its color-picker swatch grid, speech mods campaign S14.
