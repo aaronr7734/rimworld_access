@@ -79,6 +79,7 @@ namespace RimWorldAccess.Shell
                             // the whole line stays one row and a control below can fuse with all
                             // of it rather than stealing the last cell alone.
                             RelabelFoldedPair(prevRow, prevRow.Label + " " + label);
+                            prevRow.LabelPairSegments.Add(new KeyValuePair<string, Rect>(label, GuiSpace.ToScreen(rect)));
                             prevRow.Rect = GuiSpace.Union(prevRow.Rect, rect);
                             prevRow.ScreenRect = GuiSpace.Union(prevRow.ScreenRect, GuiSpace.ToScreen(rect));
                             prevRow.VisibleScreenRect = RectUnionVisible(prevRow.VisibleScreenRect, GuiSpace.VisibleScreenRect(rect));
@@ -104,6 +105,11 @@ namespace RimWorldAccess.Shell
                             nameHalf = prevRow.Label;
                             valueHalf = label;
                         }
+                        prevRow.LabelPairSegments = new List<KeyValuePair<string, Rect>>
+                        {
+                            new KeyValuePair<string, Rect>(prevRow.Label, prevRow.ScreenRect),
+                            new KeyValuePair<string, Rect>(label, GuiSpace.ToScreen(rect)),
+                        };
                         RelabelFoldedPair(prevRow, ComposeLabelPair(nameHalf, valueHalf));
                         prevRow.LabelPairName = nameHalf;
                         prevRow.Rect = GuiSpace.Union(prevRow.Rect, rect);

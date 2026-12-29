@@ -61,6 +61,7 @@
        inherited a neighbouring control's caption (BandLabelInheritance/GenericWindowScope).
        {0} is the inherited label, {1} the 1-based ordinal ("Ideology 2"). -->
   <RimWorldAccess.Shell.BandOrdinalLabel>{0} {1}</RimWorldAccess.Shell.BandOrdinalLabel>
+  <RimWorldAccess.Shell.GridFieldLabel>{0}, {1}</RimWorldAccess.Shell.GridFieldLabel>
 
   <!-- Silent content swap echo (S8, meaning campaign): a captured Button whose click replaced
        the window's whole page with no dialog, no menu, and no state change on the acted row

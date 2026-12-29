@@ -275,6 +275,9 @@ namespace RimWorldAccess.Shell
         // The NAME half of that fold, kept apart so a fresher value can be appended to it.
         public string LabelPairName;
 
+        /// <summary>The separate labels a folded pair was drawn as, in draw order, each with its own screen rect; null on any other row.</summary>
+        public List<KeyValuePair<string, Rect>> LabelPairSegments;
+
         // Label rows only: minted from a tip over a bare texture (an info or warning icon), not drawn text.
         public bool OrphanTip;
 

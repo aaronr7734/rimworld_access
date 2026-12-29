@@ -1119,6 +1119,7 @@ namespace RimWorldAccess.Shell
             // strictly before the visual-order sort below, so its own left-to-right reasoning
             // reads draw-order X positions exactly like every other geometric rule here.
             ApplyBandLabelInheritance();
+            ApplyFieldGridLabels();
             // A SEPARATE rule for a still-unlabeled Slider — see
             // ApplyBandLabelInheritance's own remarks for why this never contorts that one.
             ApplyVerticalSliderLabelInheritance();
@@ -1215,6 +1216,54 @@ namespace RimWorldAccess.Shell
                 string donorLabel = presentationRows[verdicts[i].DonorIndex].Label;
                 presentationRows[i].Label = "RimWorldAccess.Shell.BandOrdinalLabel"
                     .Translate(donorLabel, verdicts[i].Ordinal).ToString();
+            }
+        }
+
+        /// <summary>
+        /// Names the fields of a table of text boxes by row and column heading (<see cref="FieldGrid"/>).
+        /// Works from the captured rows, since the caption rules above have already spent the headings on
+        /// whichever field stood nearest.
+        /// </summary>
+        private void ApplyFieldGridLabels()
+        {
+            foreach (IGrouping<GuiSpace.ClipKey, PresentationRow> clip in presentationRows
+                .Where(r => r.Kind == WidgetKind.TextField && r.Source != null).GroupBy(r => r.Clip).ToList())
+            {
+                List<PresentationRow> fields = clip.ToList();
+                if (fields.Count < 4)
+                {
+                    continue;
+                }
+                var owners = new List<CapturedWidget>();
+                var texts = new List<string>();
+                var boxes = new List<LineBox>();
+                foreach (CapturedWidget label in captureRows)
+                {
+                    if (label.Kind != WidgetKind.Label || !label.Clip.Equals(clip.Key))
+                    {
+                        continue;
+                    }
+                    foreach (KeyValuePair<string, Rect> part in label.LabelPairSegments
+                        ?? new List<KeyValuePair<string, Rect>> { new KeyValuePair<string, Rect>(label.Label, label.ScreenRect) })
+                    {
+                        owners.Add(label);
+                        texts.Add(part.Key.StripTags().Trim());
+                        boxes.Add(part.Value.ToLineBox());
+                    }
+                }
+                FieldGridHeadings[] headings = FieldGrid.Compute(fields.Select(f => f.Source.Box()).ToList(), boxes);
+                for (int i = 0; i < fields.Count; i++)
+                {
+                    if (headings[i].Row < 0)
+                    {
+                        continue;
+                    }
+                    fields[i].Label = "RimWorldAccess.Shell.GridFieldLabel"
+                        .Translate(texts[headings[i].Row], texts[headings[i].Column]).ToString();
+                    CapturedWidget row = owners[headings[i].Row];
+                    CapturedWidget column = owners[headings[i].Column];
+                    presentationRows.RemoveAll(r => r.Source == row || r.Source == column);
+                }
             }
         }
 

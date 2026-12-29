@@ -49,6 +49,7 @@
   <RimWorldAccess.Shell.ScopeFailed>Поддержка программы экранного доступа для этого окна столкнулась с ошибкой. Нажмите Escape, чтобы закрыть окно.</RimWorldAccess.Shell.ScopeFailed>
 
   <RimWorldAccess.Shell.BandOrdinalLabel>{0} {1}</RimWorldAccess.Shell.BandOrdinalLabel>
+  <RimWorldAccess.Shell.GridFieldLabel>{0}, {1}</RimWorldAccess.Shell.GridFieldLabel>
 
   <RimWorldAccess.Shell.ContentChanged>Содержимое окна изменилось. {0_numCase ? элемент : элемента : элементов}.</RimWorldAccess.Shell.ContentChanged>
   <RimWorldAccess.Shell.ContentReordered>Порядок элементов изменён.</RimWorldAccess.Shell.ContentReordered>
