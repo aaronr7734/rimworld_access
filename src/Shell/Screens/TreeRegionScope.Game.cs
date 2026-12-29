@@ -59,6 +59,10 @@ namespace RimWorldAccess.Shell
             /// explicitly at every rebuild site rather than relying on fresh nodes never matching.
             /// </summary>
             internal InspectionTreeItem LastAnnouncedParent;
+
+            /// <summary>See <see cref="MirrorTree"/>; empty for a tree no window folds.</summary>
+            internal readonly Dictionary<InspectionTreeItem, MirrorState> MirrorStates =
+                new Dictionary<InspectionTreeItem, MirrorState>();
         }
 
         private readonly List<TreePanel> panels = new List<TreePanel>();
@@ -315,6 +319,17 @@ namespace RimWorldAccess.Shell
             for (int i = 0; i < panels.Count; i++)
             {
                 panels[i].LastAnnouncedParent = null;
+            }
+        }
+
+        /// <summary>Tabbing onto a row counts as a landing, so the first move into another group names it.</summary>
+        protected override void OnRegionChanged(MoveResult result)
+        {
+            base.OnRegionChanged(result);
+            InspectionTreeItem item = CurrentTreeItem();
+            if (item != null)
+            {
+                CurrentPanel.LastAnnouncedParent = item.Parent;
             }
         }
 

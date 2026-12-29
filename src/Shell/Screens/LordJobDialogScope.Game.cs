@@ -719,6 +719,7 @@ namespace RimWorldAccess.Shell
         /// </summary>
         protected override void OnRegionChanged(MoveResult result)
         {
+            base.OnRegionChanged(result);
             if (Model.RegionIndex == QualityRegion && previousRegionIndex != QualityRegion)
             {
                 lastRegionBeforeQuality = previousRegionIndex;
