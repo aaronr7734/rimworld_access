@@ -957,6 +957,33 @@
   <RimWorldAccess.Compat.Rimbody.FatGoal>Vücut yağı hedefi</RimWorldAccess.Compat.Rimbody.FatGoal>
   <RimWorldAccess.Compat.Rimbody.MuscleGain>Kazanılan kas: {0}</RimWorldAccess.Compat.Rimbody.MuscleGain>
   <RimWorldAccess.Compat.Rimbody.RefreshBodyType>Vücut tipini yenile</RimWorldAccess.Compat.Rimbody.RefreshBodyType>
+  <!-- Quartermaster: the gear planner tab and its dialogs. ScoreAt, Suggest and Group take one of the mod's own captions.
+       Craft: {0} = the mod's Craft caption, {1} = copies the stockpiles cover. CraftInSet: {1} = copies alongside the rest of the set, {2} = alone.
+       OutOfRange: {0} = the accuracy shown. Ratings: armor percentages. Excluded and Restored: {0} = the item. -->
+  <RimWorldAccess.Compat.Quartermaster.Views>Görünümler</RimWorldAccess.Compat.Quartermaster.Views>
+  <RimWorldAccess.Compat.Quartermaster.Settings>Ayarlar</RimWorldAccess.Compat.Quartermaster.Settings>
+  <RimWorldAccess.Compat.Quartermaster.Presets>Hazır ayarlar</RimWorldAccess.Compat.Quartermaster.Presets>
+  <RimWorldAccess.Compat.Quartermaster.SetSummary>Set özeti</RimWorldAccess.Compat.Quartermaster.SetSummary>
+  <RimWorldAccess.Compat.Quartermaster.MinCraftable>En az üretilebilir</RimWorldAccess.Compat.Quartermaster.MinCraftable>
+  <RimWorldAccess.Compat.Quartermaster.MaxPieces>En fazla parça</RimWorldAccess.Compat.Quartermaster.MaxPieces>
+  <RimWorldAccess.Compat.Quartermaster.ScoreAt>Puanlama menzili: {0}</RimWorldAccess.Compat.Quartermaster.ScoreAt>
+  <RimWorldAccess.Compat.Quartermaster.Blend>Zırh ve bonus dengesi</RimWorldAccess.Compat.Quartermaster.Blend>
+  <RimWorldAccess.Compat.Quartermaster.BlendValue>zırh %{0}, bonus %{1}</RimWorldAccess.Compat.Quartermaster.BlendValue>
+  <RimWorldAccess.Compat.Quartermaster.Refreshed>Liste yenilendi</RimWorldAccess.Compat.Quartermaster.Refreshed>
+  <RimWorldAccess.Compat.Quartermaster.OutOfRange>{0}, menzil dışı</RimWorldAccess.Compat.Quartermaster.OutOfRange>
+  <RimWorldAccess.Compat.Quartermaster.Craft>{0}, {1} adede yeter</RimWorldAccess.Compat.Quartermaster.Craft>
+  <RimWorldAccess.Compat.Quartermaster.CraftInSet>{0}, tüm setle birlikte {1} adede, tek başına {2} adede yeter</RimWorldAccess.Compat.Quartermaster.CraftInSet>
+  <RimWorldAccess.Compat.Quartermaster.ChooseMaterial>Malzeme seç</RimWorldAccess.Compat.Quartermaster.ChooseMaterial>
+  <RimWorldAccess.Compat.Quartermaster.HideItem>Eşyayı gizle</RimWorldAccess.Compat.Quartermaster.HideItem>
+  <RimWorldAccess.Compat.Quartermaster.Ratings>Keskin {0}, künt {1}, ısı {2}</RimWorldAccess.Compat.Quartermaster.Ratings>
+  <RimWorldAccess.Compat.Quartermaster.PresetDetails>Hazır ayar ayrıntıları</RimWorldAccess.Compat.Quartermaster.PresetDetails>
+  <RimWorldAccess.Compat.Quartermaster.BodySections>Vücut bölümleri</RimWorldAccess.Compat.Quartermaster.BodySections>
+  <RimWorldAccess.Compat.Quartermaster.Filters>Filtreler</RimWorldAccess.Compat.Quartermaster.Filters>
+  <RimWorldAccess.Compat.Quartermaster.PinnedHere>{0} sabitlendi</RimWorldAccess.Compat.Quartermaster.PinnedHere>
+  <RimWorldAccess.Compat.Quartermaster.Suggest>Öner: {0}</RimWorldAccess.Compat.Quartermaster.Suggest>
+  <RimWorldAccess.Compat.Quartermaster.Group>Grupla: {0}</RimWorldAccess.Compat.Quartermaster.Group>
+  <RimWorldAccess.Compat.Quartermaster.Excluded>{0} hariç tutuldu</RimWorldAccess.Compat.Quartermaster.Excluded>
+  <RimWorldAccess.Compat.Quartermaster.Restored>{0} geri alındı</RimWorldAccess.Compat.Quartermaster.Restored>
   <!-- PromptEnhanceCompat / PromptEnhanceAnnouncementScope / PromptEnhanceColorPickerScope:
        PromptEnhance's "Colony Status" main tab (Overview, task list, day-by-day History
        reading, Custom Areas) and its color-picker swatch grid, speech mods campaign S14.

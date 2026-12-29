@@ -1,0 +1,1 @@
+Added support for Quartermaster. Its tab, in the F12 menu, lists the best armor, weapons and stat-boosting gear your colony can make. Press Enter on an item to craft it, choose its material or hide it.

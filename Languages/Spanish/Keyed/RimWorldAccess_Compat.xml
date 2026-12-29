@@ -953,6 +953,33 @@
   <RimWorldAccess.Compat.Rimbody.FatGoal>Objetivo de grasa corporal</RimWorldAccess.Compat.Rimbody.FatGoal>
   <RimWorldAccess.Compat.Rimbody.MuscleGain>Músculo ganado: {0}</RimWorldAccess.Compat.Rimbody.MuscleGain>
   <RimWorldAccess.Compat.Rimbody.RefreshBodyType>Actualizar el tipo de cuerpo</RimWorldAccess.Compat.Rimbody.RefreshBodyType>
+  <!-- Quartermaster: the gear planner tab and its dialogs. ScoreAt, Suggest and Group take one of the mod's own captions.
+       Craft: {0} = the mod's Craft caption, {1} = copies the stockpiles cover. CraftInSet: {1} = copies alongside the rest of the set, {2} = alone.
+       OutOfRange: {0} = the accuracy shown. Ratings: armor percentages. Excluded and Restored: {0} = the item. -->
+  <RimWorldAccess.Compat.Quartermaster.Views>Vistas</RimWorldAccess.Compat.Quartermaster.Views>
+  <RimWorldAccess.Compat.Quartermaster.Settings>Ajustes</RimWorldAccess.Compat.Quartermaster.Settings>
+  <RimWorldAccess.Compat.Quartermaster.Presets>Preajustes</RimWorldAccess.Compat.Quartermaster.Presets>
+  <RimWorldAccess.Compat.Quartermaster.SetSummary>Resumen del conjunto</RimWorldAccess.Compat.Quartermaster.SetSummary>
+  <RimWorldAccess.Compat.Quartermaster.MinCraftable>Mínimo fabricable</RimWorldAccess.Compat.Quartermaster.MinCraftable>
+  <RimWorldAccess.Compat.Quartermaster.MaxPieces>Máximo de piezas</RimWorldAccess.Compat.Quartermaster.MaxPieces>
+  <RimWorldAccess.Compat.Quartermaster.ScoreAt>Puntuar a {0}</RimWorldAccess.Compat.Quartermaster.ScoreAt>
+  <RimWorldAccess.Compat.Quartermaster.Blend>Equilibrio entre armadura y bonificaciones</RimWorldAccess.Compat.Quartermaster.Blend>
+  <RimWorldAccess.Compat.Quartermaster.BlendValue>armadura {0} %, bonificaciones {1} %</RimWorldAccess.Compat.Quartermaster.BlendValue>
+  <RimWorldAccess.Compat.Quartermaster.Refreshed>Lista actualizada</RimWorldAccess.Compat.Quartermaster.Refreshed>
+  <RimWorldAccess.Compat.Quartermaster.OutOfRange>{0}, fuera de alcance</RimWorldAccess.Compat.Quartermaster.OutOfRange>
+  <RimWorldAccess.Compat.Quartermaster.Craft>{0}, suficiente para {1}</RimWorldAccess.Compat.Quartermaster.Craft>
+  <RimWorldAccess.Compat.Quartermaster.CraftInSet>{0}, suficiente para {1} con todo el conjunto, {2} por separado</RimWorldAccess.Compat.Quartermaster.CraftInSet>
+  <RimWorldAccess.Compat.Quartermaster.ChooseMaterial>Elegir material</RimWorldAccess.Compat.Quartermaster.ChooseMaterial>
+  <RimWorldAccess.Compat.Quartermaster.HideItem>Ocultar objeto</RimWorldAccess.Compat.Quartermaster.HideItem>
+  <RimWorldAccess.Compat.Quartermaster.Ratings>Cortante {0}, contundente {1}, calor {2}</RimWorldAccess.Compat.Quartermaster.Ratings>
+  <RimWorldAccess.Compat.Quartermaster.PresetDetails>Detalles del preajuste</RimWorldAccess.Compat.Quartermaster.PresetDetails>
+  <RimWorldAccess.Compat.Quartermaster.BodySections>Partes del cuerpo</RimWorldAccess.Compat.Quartermaster.BodySections>
+  <RimWorldAccess.Compat.Quartermaster.Filters>Filtros</RimWorldAccess.Compat.Quartermaster.Filters>
+  <RimWorldAccess.Compat.Quartermaster.PinnedHere>{0} fijados</RimWorldAccess.Compat.Quartermaster.PinnedHere>
+  <RimWorldAccess.Compat.Quartermaster.Suggest>Sugerir: {0}</RimWorldAccess.Compat.Quartermaster.Suggest>
+  <RimWorldAccess.Compat.Quartermaster.Group>Agrupar: {0}</RimWorldAccess.Compat.Quartermaster.Group>
+  <RimWorldAccess.Compat.Quartermaster.Excluded>{0} excluido</RimWorldAccess.Compat.Quartermaster.Excluded>
+  <RimWorldAccess.Compat.Quartermaster.Restored>{0} restaurado</RimWorldAccess.Compat.Quartermaster.Restored>
   <!-- PromptEnhanceCompat / PromptEnhanceAnnouncementScope / PromptEnhanceColorPickerScope:
        PromptEnhance's "Colony Status" main tab (Overview, task list, day-by-day History
        reading, Custom Areas) and its color-picker swatch grid, speech mods campaign S14.

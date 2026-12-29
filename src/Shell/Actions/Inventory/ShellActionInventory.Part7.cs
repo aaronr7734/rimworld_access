@@ -494,6 +494,14 @@ namespace RimWorldAccess.Shell
                 new List<KeyChord> { KeyChord.Of(KeyCode.C, alt: true) })); // "Confirm".Translate()
             c.Register(InputAction.ForScreen("charEdDefEditor", "charEdDefEditor.saveModifications",
                 new List<KeyChord> { KeyChord.Of(KeyCode.S, alt: true) }));
+            c.Register(InputAction.ForScreen("quartermaster", "quartermaster.contextMenu",
+                new List<KeyChord> { KeyChord.Of(KeyCode.RightBracket) }));
+            c.Register(InputAction.ForScreen("quartermaster", "quartermaster.hideItem",
+                new List<KeyChord> { KeyChord.Of(KeyCode.Delete) }));
+            c.Register(InputAction.ForScreen("quartermaster", "quartermaster.jumpToNextSection",
+                new List<KeyChord> { KeyChord.Of(KeyCode.PageDown) }));
+            c.Register(InputAction.ForScreen("quartermaster", "quartermaster.jumpToPreviousSection",
+                new List<KeyChord> { KeyChord.Of(KeyCode.PageUp) }));
         }
     }
 }
