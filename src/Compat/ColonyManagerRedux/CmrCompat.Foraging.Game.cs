@@ -104,7 +104,7 @@ namespace RimWorldAccess
                 // The cache is a closed generic the mod never names publicly, so its accessor's
                 // return type is the only handle that survives a version change.
                 Type cacheType = cachedDesignatedCountGetter != null ? cachedDesignatedCountGetter.ReturnType : null;
-                cacheUpdateMethod = surface.Method(cacheType, "DoUpdateIfNeeded", new[] { typeof(bool) });
+                cacheUpdateMethod = surface.Method(cacheType, "DoUpdateIfNeeded", Type.EmptyTypes);
                 cacheValueGetter = Getter(surface.Property(cacheType, "Value"));
                 cacheIsFailedGetter = Getter(surface.Property(cacheType, "IsFailed"));
 
@@ -149,7 +149,7 @@ namespace RimWorldAccess
                 {
                     return "0";
                 }
-                Call(cacheUpdateMethod, cache, new object[] { false }, "DesignatedCount");
+                Call(cacheUpdateMethod, cache, new object[0], "DesignatedCount");
                 object value = Get(cacheValueGetter, cache, "DesignatedCount");
                 return Threshold.CountLabel(value is int count ? count : 0,
                     Get(cacheIsFailedGetter, cache, "DesignatedCount") is bool failed && failed);

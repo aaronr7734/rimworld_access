@@ -171,7 +171,7 @@ namespace RimWorldAccess
                 // publicly, so its accessor's return type is the only handle that survives a
                 // version change.
                 Type cacheType = chunksCachedValueGetter != null ? chunksCachedValueGetter.ReturnType : null;
-                cacheUpdateMethod = surface.Method(cacheType, "DoUpdateIfNeeded", new[] { typeof(bool) });
+                cacheUpdateMethod = surface.Method(cacheType, "DoUpdateIfNeeded", Type.EmptyTypes);
                 cacheForceUpdateMethod = surface.Method(cacheType, "ForceUpdate", new Type[0]);
                 cacheValueGetter = Getter(surface.Property(cacheType, "Value"));
                 cacheIsFailedGetter = Getter(surface.Property(cacheType, "IsFailed"));
@@ -583,7 +583,7 @@ namespace RimWorldAccess
                 {
                     return "0";
                 }
-                Call(cacheUpdateMethod, cache, new object[] { false }, member);
+                Call(cacheUpdateMethod, cache, new object[0], member);
                 object value = Get(cacheValueGetter, cache, member);
                 return Threshold.CountLabel(value is int count ? count : 0,
                     Get(cacheIsFailedGetter, cache, member) is bool failed && failed);

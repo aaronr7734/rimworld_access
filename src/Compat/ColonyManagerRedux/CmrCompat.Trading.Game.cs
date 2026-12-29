@@ -50,7 +50,7 @@ namespace RimWorldAccess
             private static readonly MethodInfo entriesTabForMethod;
             private static readonly FieldInfo countInputBuffersField;
             private static readonly FieldInfo reserveSilverInputField;
-            private static readonly MethodInfo overlapWarningMethod;
+            private static readonly MethodInfo entryWarningMethod;
             private static readonly MethodInfo conflictingCountMethod;
             private static readonly MethodInfo sameTargetNoteKeyMethod;
             private static readonly MethodInfo sameTargetTipMethod;
@@ -159,7 +159,7 @@ namespace RimWorldAccess
                     entriesForMethod = surface.Method(jobType, "EntriesFor", new[] { directionType });
                     newEntryMethod = surface.Method(jobType, "NewEntry",
                         new[] { typeof(ThingDef), typeof(ThingCategoryDef), directionType });
-                    overlapWarningMethod = surface.Method(tabType, "OverlapWarning",
+                    entryWarningMethod = surface.Method(tabType, "EntryWarning",
                         new[] { entryType, typeof(bool), typeof(bool) });
                     conflictingCountMethod = surface.Method(tabType, "ConflictingCount",
                         new[] { entryType, typeof(IEnumerable<>).MakeGenericType(entryType) });
@@ -368,7 +368,7 @@ namespace RimWorldAccess
                         string label = EntryLabel(entry);
                         bool overlap = AnyTupleHas(overlaps, entry);
                         bool categoryOverlap = AnyTupleHas(categoryOverlaps, entry);
-                        string warning = overlapWarningMethod.Invoke(null, new[] { entry, overlap, (object)categoryOverlap }) as string;
+                        string warning = entryWarningMethod.Invoke(null, new[] { entry, overlap, (object)categoryOverlap }) as string;
                         if (!string.IsNullOrEmpty(warning))
                         {
                             notes.Warnings.AddRange(warning.Split('\n'));
