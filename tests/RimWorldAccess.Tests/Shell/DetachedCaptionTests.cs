@@ -37,6 +37,24 @@ public class DetachedCaptionTests
         Assert.False(DetachedCaption.TrailsControl(Radio, Box(1534f, 224f, 373f, 22f)));
     }
 
+    // Rimbody's goal row: an 80 wide caption box running one pixel past the 14 wide checkbox.
+    private static readonly LineBox Check = Box(782f, 450f, 14f, 14f);
+
+    [Fact]
+    public void LeadsControl_AcceptsACaptionWhoseBoxRunsUnderTheControl()
+    {
+        Assert.True(DetachedCaption.LeadsControl(Check, Box(717f, 448f, 80f, 24f)));
+    }
+
+    [Theory]
+    [InlineData(717f, 448f, 264f)]
+    [InlineData(812f, 448f, 264f)]
+    [InlineData(717f, 422f, 80f)]
+    public void LeadsControl_RejectsAWholeRowBoxATrailingCaptionAndTheRowAbove(float x, float y, float width)
+    {
+        Assert.False(DetachedCaption.LeadsControl(Check, Box(x, y, width, 24f)));
+    }
+
     // Caption at 132, a reset button between at 167..196, the slider at 204.
     private static readonly LineBox Slider = Box(208f, 204f, 864f, 22f);
 

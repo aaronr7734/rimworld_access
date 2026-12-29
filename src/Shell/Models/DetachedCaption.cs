@@ -25,6 +25,17 @@ namespace RimWorldAccess.Shell
             return caption.OnLineOf(control) && gap >= -LineBox.EdgeSlack && gap <= TrailingGapMax;
         }
 
+        /// <summary>
+        /// The caption shares the control's line and starts left of it. Its box may run on under the
+        /// control, but not past it: a box that does is as likely the whole row's.
+        /// </summary>
+        public static bool LeadsControl(LineBox control, LineBox caption)
+        {
+            return control.Width > 0f && caption.Width > 0f
+                && control.OnLineOf(caption) && caption.OnLineOf(control)
+                && caption.X < control.X && caption.XMax <= control.XMax + LineBox.EdgeSlack;
+        }
+
         /// <summary>A small mark (an info or warning icon) drawn inside the control's box, on its line.</summary>
         public static bool InsideOnLine(LineBox control, LineBox mark)
         {

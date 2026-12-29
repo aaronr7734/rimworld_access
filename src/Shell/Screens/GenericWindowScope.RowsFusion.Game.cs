@@ -750,6 +750,17 @@ namespace RimWorldAccess.Shell
         {
             int lead = captionIndex - 1;
             CapturedWidget caption = captureRows[captionIndex];
+            // A checkbox that switches the slider on took the row's name; the number between them is the value.
+            int namer = ValueLabeledSlider.LabelIsValue(caption.PlainLabel, captureRows[sliderIndex].SliderValue)
+                ? SameLineCaptionedControl(consumed, fusion, captionIndex)
+                : -1;
+            if (namer >= 0)
+            {
+                consumed[captionIndex] = true;
+                fusion[sliderIndex].ValueTextIndex = captionIndex;
+                fusion[sliderIndex].NameFromIndex = namer;
+                return -1;
+            }
             if (lead <= headingBoundary || consumed[lead] || !CaptionTextCarriesValue(caption.PlainLabel))
             {
                 return captionIndex;
@@ -774,7 +785,7 @@ namespace RimWorldAccess.Shell
             CapturedWidget box = captureRows[boxIndex];
             int next = boxIndex + 1;
             if (next >= captureRows.Count || consumed[next] || !captureRows[next].Clip.Equals(box.Clip)
-                || (backwardIndex >= 0 && ValueLabeledSlider.CaptionsOnRow(captureRows[backwardIndex].Box(), box.Box())))
+                || (backwardIndex >= 0 && DetachedCaption.LeadsControl(box.Box(), captureRows[backwardIndex].Box())))
             {
                 return backwardIndex;
             }
