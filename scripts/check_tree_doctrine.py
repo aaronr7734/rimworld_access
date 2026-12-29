@@ -16,9 +16,9 @@ may declare the base class in a sibling file.
 
 TREE_EXEMPT lists classes that legitimately present Expanded WITHOUT owning a
 tree: they mirror expansion state that lives in a foreign object — a vanilla
-window's own flags, a mod's own selected-row state, or another window's
-captured rows — where forking the state into our own TreeModel would break
-visual parity, plus describe-helpers feeding a shared-tree host the per-class
+window's own location, or another window's captured rows. Fold state that lives
+in a mod's window is NOT such a case: `TreeRegionScope.MirrorTree` keeps the
+shared tree and the window in step. Also listed are describe-helpers feeding a shared-tree host the per-class
 union cannot see. Each entry carries the owning object as its reason; a new
 entry must name one.
 
@@ -43,6 +43,7 @@ TREE_HOST_MARKERS = (
     ": TreeRegionScope",
     ": FilterTreeScopeBase",
     ": InspectionScope",
+    ": QmScopeBase",
     "TreeModel<",
     "TreeNavigationHelper",
     "ITreeShape",
@@ -56,12 +57,6 @@ TOP_CLASS = re.compile(r"^\s{0,8}(?:\[[^\]]*\]\s*)*(?:public|internal|sealed|abs
 # Legitimate Expanded presenters: the expansion state lives in a FOREIGN object
 # they mirror, or they only describe rows for a shared-tree host.
 TREE_EXEMPT = {
-    "CmrDetailRow": "mirrors Colony Manager's own per-row expansion via live Func reads",
-    "CmrLogsDetails": "mirrors Colony Manager's own SelectedLog per tab; SetSelectedLog is the toggle",
-    "QmMainScope": "mirrors Quartermaster's own _buffCollapsed set, which its window draws from",
-    "QmExclusionScope": "mirrors Quartermaster's own _leftCollapsed and _rightCollapsed sets, which its window draws from",
-    "CmrManagerScope": "mirrors Colony Manager's own per-row expansion via live Func reads",
-    "CmrProductionDetails": "mirrors Colony Manager's own _collapsedWorkbenchGroups (Production Available list)",
     "DevDebugScope": "drill-down pager over vanilla's own DebugActionNode location; no our-side state",
     "FishingZoneMenuState": "describe helper for FishingZoneScope, a TreeRegionScope",
     "GenericWindowScope": "mirrors captured foreign windows' collapsible rows; no stable model exists",

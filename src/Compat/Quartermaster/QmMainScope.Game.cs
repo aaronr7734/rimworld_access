@@ -11,8 +11,8 @@ namespace RimWorldAccess.Shell
     /// <summary>
     /// Quartermaster's gear tab. Regions: the three views, the controls, the armor presets, the
     /// view's gear, the owned armor set, and the set's totals; what the current view does not draw
-    /// is not reachable. Armor and weapons are tables, the buffs a list of items grouped by stat
-    /// whose folding is the window's own. Enter presses the button in the status cell and opens the
+    /// is not reachable. Armor and weapons are tables, the buffs a tree of items under the stat they
+    /// raise. Enter presses the button in the status cell and opens the
     /// material picker from the material cell. Anywhere else, like the bracket key, it opens a menu
     /// of all the row offers, so a stray press never queues work. The toolbar is the window's own
     /// text buttons.
@@ -36,12 +36,14 @@ namespace RimWorldAccess.Shell
         private readonly List<QmControl> presets = new List<QmControl>();
         private readonly List<ScreenAction> actions = new List<ScreenAction>();
         private readonly SectionPrefixTracker sectionPrefix = new SectionPrefixTracker(trackSilentRows: true, speakFirstLanding: true);
+        private readonly TreePanel buffs;
         private View view;
         private object lastRecommendations;
         private bool landed;
 
         public QmMainScope(Window window) : base(window)
         {
+            buffs = CreatePanel();
             Claim(SharedMenuGrammar.Info, e => CursorGear()?.OpenInfoCard(), when: () => CursorGear() != null);
             Claim(ContextMenuActionId, e => OpenRowMenu(CursorGear()), when: () => CursorGear() != null);
             Claim(DeleteActionId, e => ConfirmHide(CursorGear()), when: () => CanHide(CursorGear()));
@@ -58,10 +60,10 @@ namespace RimWorldAccess.Shell
 
         protected override string ComposeOpenAnnouncement()
         {
-            return CompatText.JoinSentences(new List<string> { QmCompat.Text("ModTitle"), ViewLabel() });
+            return QmCompat.Text("ModTitle");
         }
 
-        /// <summary>The cursor opens on the gear, below the view the open announcement names.</summary>
+        /// <summary>The cursor opens on the view in use, or back on the item a Focus jump left from.</summary>
         public override void OnPush()
         {
             RefreshModel();
@@ -70,8 +72,8 @@ namespace RimWorldAccess.Shell
                 landed = true;
                 if (!LandOnReturn())
                 {
-                    Model.MoveToRegion(GearRegion);
-                    Model.CurrentRegion?.MoveTo(Model.CurrentTable != null && gear.Count > 0 ? 1 : 0);
+                    Model.MoveToRegion(ViewsRegion);
+                    Model.CurrentRegion?.MoveTo((int)view);
                 }
             }
             base.OnPush();
@@ -88,9 +90,9 @@ namespace RimWorldAccess.Shell
                 case ViewsRegion: return "RimWorldAccess.Compat.Quartermaster.Views".Translate();
                 case SettingsRegion: return "RimWorldAccess.Compat.Quartermaster.Settings".Translate();
                 case PresetsRegion: return "RimWorldAccess.Compat.Quartermaster.Presets".Translate();
-                case GearRegion: return ViewLabel();
-                case OnMapRegion: return QmCompat.Caption("OnTheMap");
-                default: return "RimWorldAccess.Compat.Quartermaster.SetSummary".Translate();
+                case GearRegion: return GearLabel();
+                case OnMapRegion: return "RimWorldAccess.Compat.Quartermaster.OwnedSet".Translate();
+                default: return "RimWorldAccess.Compat.Quartermaster.SetTotals".Translate();
             }
         }
 
@@ -107,7 +109,13 @@ namespace RimWorldAccess.Shell
 
         protected override string ContentRegionEntryDetail(int region)
         {
-            return region == SummaryRegion || (region == GearRegion && view != View.Buffs) ? EnterSection(sectionPrefix, region) : null;
+            if (region == GearRegion && view == View.Buffs)
+            {
+                int all = QmCompat.ListOf(Main.Get<object>(window, "groupedUtility")).Count;
+                int shown = buffs.Tree.Root.Children.Count;
+                return shown == all ? QmCompat.Text("BuffTypes", all) : QmCompat.Text("BuffTypesFiltered", shown, all);
+            }
+            return region == SummaryRegion || region == GearRegion ? EnterSection(sectionPrefix, region) : null;
         }
 
         protected override List<QmControl> Controls(int region)
@@ -141,6 +149,19 @@ namespace RimWorldAccess.Shell
             BuildSettings();
             BuildPresets();
             BuildSummary();
+            base.RefreshContent();
+        }
+
+        /// <summary>What the list holds: an outfit for the chosen preset, or every item of the view.</summary>
+        private string GearLabel()
+        {
+            if (view == View.Buffs)
+                return "RimWorldAccess.Compat.Quartermaster.GearByBonus".Translate();
+            if (view == View.Weapons || Flag("showUnavailable"))
+                return ViewLabel();
+            object preset = Main.Get<object>(window, "activePreset");
+            return "RimWorldAccess.Compat.Quartermaster.SuggestedSet".Translate(
+                preset != null ? QmCompat.Preset.Get<string>(preset, "Label") : QmCompat.Text("Standard"));
         }
 
         private string ViewLabel()
@@ -267,7 +288,7 @@ namespace RimWorldAccess.Shell
             Type set = off.GetType();
             object[] args = { category };
             Func<bool> shown = () => !(bool)set.GetMethod("Contains").Invoke(off, args);
-            // The set is the window's own filter; DrawWeaponTypeFilterRow adds and removes in place.
+            // MUTATION-C: mirrors DrawWeaponTypeFilterRow's add to and remove from _wTypeOff, inline in the draw.
             settings.Add(QmControl.Check(label, QmCompat.Text("Tip_WType" + suffix), shown,
                 () => set.GetMethod(shown() ? "Add" : "Remove").Invoke(off, args), RingLabel(label)));
         }
@@ -408,7 +429,7 @@ namespace RimWorldAccess.Shell
             object preset = Main.Get<object>(window, "activePreset");
             if (preset != null && label == CompatText.ModText("QM_EditPreset"))
                 return QmCompat.Text("Tip_EditPresetActive", QmCompat.Preset.Get<string>(preset, "Label"));
-            if (AnyCraftable && label == CraftAllLabel)
+            if (label == CraftAllLabel && AnyCraftable)
             {
                 return QmCompat.Text("Tip_CraftAll", QmCompat.Evaluator.Get<int>(null, "MinCraftCount"),
                     gear.Count(row => !row.Gear.Owned && row.Gear.Available));
@@ -458,8 +479,14 @@ namespace RimWorldAccess.Shell
 
         public override void OnFocus()
         {
-            lastRecommendations = Main.Get<object>(window, "allRecommendations");
+            NoteRecommendations();
             base.OnFocus();
+        }
+
+        /// <summary>Rebuilds a control here caused are its own answer, not a refresh to report.</summary>
+        private void NoteRecommendations()
+        {
+            lastRecommendations = Main.Get<object>(window, "allRecommendations");
         }
     }
 }

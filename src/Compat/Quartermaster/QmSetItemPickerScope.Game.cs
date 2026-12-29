@@ -22,7 +22,6 @@ namespace RimWorldAccess.Shell
         private readonly List<QmControl> sections = new List<QmControl>();
         private readonly List<QmControl> filters = new List<QmControl>();
         private readonly List<object> items = new List<object>();
-        private bool landed;
 
         public QmSetItemPickerScope(Window window) : base(window)
         {
@@ -41,17 +40,6 @@ namespace RimWorldAccess.Shell
         protected override string ComposeOpenAnnouncement()
         {
             return CompatText.JoinSentences(new List<string> { QmCompat.Text("Picker_TitleAll"), QmCompat.Text("Picker_Intro") });
-        }
-
-        public override void OnPush()
-        {
-            RefreshModel();
-            if (!landed)
-            {
-                landed = true;
-                Model.MoveToRegion(ItemsRegion);
-            }
-            base.OnPush();
         }
 
         protected override int ContentRegionCount => 3;

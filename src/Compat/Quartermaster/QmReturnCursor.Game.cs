@@ -1,3 +1,4 @@
+using RimWorld;
 using Verse;
 
 namespace RimWorldAccess
@@ -8,5 +9,6 @@ namespace RimWorldAccess
         public int Region;
         public int Column;
         public Thing Thing;
+        public StatDef Stat;
     }
 }

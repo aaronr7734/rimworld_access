@@ -15,15 +15,17 @@ namespace RimWorldAccess
         private readonly Window window;
         private readonly QmMembers members;
         private readonly string overload;
+        private readonly bool sharesSetMaterials;
 
         public readonly object Rec;
         public readonly bool IsWeapon;
 
-        public QmGear(Window window, object rec, bool weapon)
+        public QmGear(Window window, object rec, bool weapon, bool sharesSetMaterials)
         {
             this.window = window;
             Rec = rec;
             IsWeapon = weapon;
+            this.sharesSetMaterials = sharesSetMaterials;
             members = weapon ? QmCompat.Weapon : QmCompat.Armor;
             overload = weapon ? ".Weapon" : ".Armor";
         }
@@ -99,6 +101,33 @@ namespace RimWorldAccess
             }
         }
 
+        private int MaxAlone => QmCompat.Evaluator.Call<int>(null, "MaxCraftableCount", Def, Stuff, Find.CurrentMap);
+
+        /// <summary>How many the stockpiles cover beside the rest of the suggested set; negative outside it.</summary>
+        private int MaxInSet => sharesSetMaterials ? QmCompat.Main.Call<int>(window, "SetCraftableFor", Rec) : -1;
+
+        private int CraftCount => IsWeapon ? 1 : Math.Max(1, QmCompat.Evaluator.Get<int>(null, "MinCraftCount"));
+
+        /// <summary>
+        /// The button's second figure, where sharing materials with the rest of the set lowers the
+        /// first, and how many one press queues when that is more than one.
+        /// </summary>
+        public string StatusTip
+        {
+            get
+            {
+                if (Owned || !Available)
+                    return null;
+                int inSet = MaxInSet;
+                int alone = MaxAlone;
+                return CompatText.JoinSentences(new List<string>
+                {
+                    inSet >= 0 && inSet != alone ? "RimWorldAccess.Compat.Quartermaster.CraftAlone".Translate(alone).ToString() : null,
+                    CraftCount > 1 ? QmCompat.Text("Tip_CraftN", CraftCount) : null,
+                });
+            }
+        }
+
         /// <summary>The right-hand cell: Focus, Craft with how many the stockpiles cover, or what is missing.</summary>
         public string StatusText
         {
@@ -108,11 +137,8 @@ namespace RimWorldAccess
                     return QmCompat.Text("Focus");
                 if (!Available)
                     return QmCompat.Text("NeedsReason", QmCompat.Main.Call<string>(window, "BlockReasonForDisplay" + overload, Rec));
-                int alone = QmCompat.Evaluator.Call<int>(null, "MaxCraftableCount", Def, Stuff, Find.CurrentMap);
-                int inSet = IsWeapon ? -1 : QmCompat.Main.Call<int>(window, "SetCraftableFor", Rec);
-                return inSet >= 0
-                    ? "RimWorldAccess.Compat.Quartermaster.CraftInSet".Translate(QmCompat.Text("Craft"), inSet, alone).ToString()
-                    : "RimWorldAccess.Compat.Quartermaster.Craft".Translate(QmCompat.Text("Craft"), alone).ToString();
+                int inSet = MaxInSet;
+                return "RimWorldAccess.Compat.Quartermaster.Craft".Translate(QmCompat.Text("Craft"), inSet >= 0 ? inSet : MaxAlone);
             }
         }
 
@@ -155,7 +181,7 @@ namespace RimWorldAccess
         /// <summary>The row's Craft button; <c>DrawCraftButton</c> runs the same calls inline.</summary>
         public void Craft()
         {
-            int count = IsWeapon ? 1 : Math.Max(1, QmCompat.Evaluator.Get<int>(null, "MinCraftCount"));
+            int count = CraftCount;
             ThingDef stuff = Stuff;
             var bench = QmCompat.Evaluator.Call<Building_WorkTable>(null, "TryCraftBill", Get<RecipeDef>("Recipe"), Def, stuff, Find.CurrentMap, count);
             if (bench == null)

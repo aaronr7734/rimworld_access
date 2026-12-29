@@ -8,8 +8,9 @@ namespace RimWorldAccess.Shell
     /// <summary>
     /// Shared by the Quartermaster windows: regions made of <see cref="QmControl"/> rows, and lists
     /// the window virtualizes, whose rows are ringed and scrolled into view from the list's own rect.
+    /// A list the window folds into groups is a mirrored tree (<see cref="TreeRegionScope.MirrorTree"/>).
     /// </summary>
-    internal abstract class QmScopeBase : ScreenScope
+    internal abstract class QmScopeBase : TreeRegionScope
     {
         protected const string ContextMenuActionId = "quartermaster.contextMenu";
         protected const string DeleteActionId = "quartermaster.hideItem";
@@ -36,6 +37,50 @@ namespace RimWorldAccess.Shell
 
         protected override bool CaptureWidgetRects => true;
 
+        // ---- Trees: regions a subclass maps in PanelFor ----
+
+        protected override string TreeRegionLabel => "";
+
+        protected override TreePanel PanelFor(int region) => null;
+
+        protected override ElementDescription DescribeTreeNode(InspectionTreeItem item) => new ElementDescription();
+
+        protected override void ActivateTreeNode(InspectionTreeItem item)
+        {
+        }
+
+        protected override bool ShouldAutoExpandForSearch(InspectionTreeItem item) => item.AutoExpandForSearch;
+
+        protected override bool IsSectionBoundary(InspectionTreeItem item) => item.IsExpandable;
+
+        /// <summary>Where the window draws a tree row: under every group above it and the rows of those it has open.</summary>
+        protected static void TreeRowSpan(TreePanel panel, int row, float groupHeight, float rowHeight, out float top, out float height)
+        {
+            top = 0f;
+            height = 0f;
+            if (row < 0 || row >= panel.Tree.Count)
+                return;
+            InspectionTreeItem target = panel.Tree.Visible[row];
+            foreach (InspectionTreeItem group in panel.Tree.Root.Children)
+            {
+                if (group == target)
+                {
+                    height = groupHeight;
+                    return;
+                }
+                top += groupHeight;
+                bool open = group.IsExpandable && MirrorNodeOf(group).IsOpen();
+                if (target.Parent == group)
+                {
+                    top += group.Children.IndexOf(target) * rowHeight;
+                    height = open ? rowHeight : 0f;
+                    return;
+                }
+                if (open)
+                    top += group.Children.Count * rowHeight;
+            }
+        }
+
         /// <summary>The control rows of a region, or null when the region is a list the scope describes itself.</summary>
         protected abstract List<QmControl> Controls(int region);
 
@@ -50,18 +95,26 @@ namespace RimWorldAccess.Shell
 
         protected override int ContentItemCount(int region)
         {
-            return Controls(region)?.Count ?? 0;
+            return Controls(region)?.Count ?? base.ContentItemCount(region);
         }
 
         protected override ElementDescription DescribeContentItem(int region, int index)
         {
             List<QmControl> controls = Controls(region);
-            return controls != null && index < controls.Count ? controls[index].Description() : new ElementDescription();
+            if (controls == null)
+                return base.DescribeContentItem(region, index);
+            return index < controls.Count ? controls[index].Description() : new ElementDescription();
         }
 
         protected override void ActivateContentItem(int region, int index)
         {
-            QmControl control = Controls(region)[index];
+            List<QmControl> controls = Controls(region);
+            if (controls == null)
+            {
+                base.ActivateContentItem(region, index);
+                return;
+            }
+            QmControl control = controls[index];
             if (control.Activate == null)
             {
                 AnnounceCurrentItem();
@@ -75,12 +128,18 @@ namespace RimWorldAccess.Shell
         protected override bool CanAdjustContentItem(int region, int index)
         {
             List<QmControl> controls = Controls(region);
-            return controls != null && index < controls.Count && controls[index].Adjust != null;
+            return controls != null ? index < controls.Count && controls[index].Adjust != null : base.CanAdjustContentItem(region, index);
         }
 
         protected override void AdjustContentItem(int region, int index, int direction)
         {
-            Controls(region)[index].Adjust(direction);
+            List<QmControl> controls = Controls(region);
+            if (controls == null)
+            {
+                base.AdjustContentItem(region, index, direction);
+                return;
+            }
+            controls[index].Adjust(direction);
             RimWorld.SoundDefOf.DragSlider.PlayOneShotOnCamera();
             AnnounceState();
         }
@@ -121,12 +180,19 @@ namespace RimWorldAccess.Shell
 
         private bool InSectionedRegion()
         {
+            if (CursorInTreeRegion)
+                return true;
             int row = CursorRow();
             return Model.RegionIndex < ContentRegionCount && SectionOf(Model.RegionIndex, row < 0 ? 0 : row) != null;
         }
 
         private void JumpSection(int direction)
         {
+            if (CursorInTreeRegion)
+            {
+                PerformJumpToAdjacentSection(direction > 0);
+                return;
+            }
             int region = Model.RegionIndex;
             int count = ContentItemCount(region);
             int row = CursorRow();
@@ -155,12 +221,23 @@ namespace RimWorldAccess.Shell
 
         // ---- Focus ring and scrolling ----
 
+        /// <summary>Whatever covered the window may have sent its list back to the top.</summary>
+        public override void OnFocus()
+        {
+            scrolledRegion = -1;
+            base.OnFocus();
+        }
+
         /// <summary>Called as the window draws a virtualized list, before its scroll view opens.</summary>
         internal void RecordList(int region, Rect listRect)
         {
             listRects[region] = GuiSpace.ToScreen(listRect);
             if (region != Model.RegionIndex)
+            {
+                if (region == scrolledRegion)
+                    scrolledRegion = -1;
                 return;
+            }
             int row = CursorRow();
             if (row < 0 || (region == scrolledRegion && row == scrolledIndex))
                 return;
@@ -195,6 +272,8 @@ namespace RimWorldAccess.Shell
                 return row < controls.Count && controls[row].Ring != null ? controls[row].Ring() : default(Rect);
             if (!listRects.TryGetValue(region, out Rect list) || row >= ContentItemCount(region))
                 return default(Rect);
+            if (row < PrefixRowCountFor(region))
+                return list;
             RowSpan(region, row, out float top, out float height);
             float y = list.y + top - Scroll(region).y;
             return Rect.MinMaxRect(list.x, Mathf.Max(y, list.y), list.xMax - 16f, Mathf.Min(y + height, list.yMax));

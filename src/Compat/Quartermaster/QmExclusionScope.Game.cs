@@ -9,7 +9,7 @@ namespace RimWorldAccess.Shell
 {
     /// <summary>
     /// Quartermaster's exclusion manager: the Gear and Materials views, the filters, then the two
-    /// panels as grouped lists whose folding is the window's own. Enter excludes or restores an
+    /// panels as trees of groups. Enter excludes or restores an
     /// item; the bracket menu on a group acts on all of it behind the window's own confirmation.
     /// </summary>
     internal sealed class QmExclusionScope : QmScopeBase
@@ -28,18 +28,19 @@ namespace RimWorldAccess.Shell
             public object Items;
             public int Count;
             public object Candidate;
-            public float Top;
         }
 
         private readonly List<QmControl> views = new List<QmControl>();
         private readonly List<QmControl> filters = new List<QmControl>();
-        private readonly List<Entry> available = new List<Entry>();
-        private readonly List<Entry> excluded = new List<Entry>();
+        private readonly TreePanel available;
+        private readonly TreePanel excluded;
         private bool materials;
         private bool landed;
 
         public QmExclusionScope(Window window) : base(window)
         {
+            available = CreatePanel();
+            excluded = CreatePanel();
             Claim(SharedMenuGrammar.Info, e => OpenInfoCard(), when: () => CursorEntry()?.Candidate != null);
             Claim(ContextMenuActionId, e => OpenRowMenu(CursorEntry()), when: () => CursorEntry() != null);
         }
@@ -53,7 +54,7 @@ namespace RimWorldAccess.Shell
             return QmCompat.Text("Excl_Title");
         }
 
-        /// <summary>Opens on the available items with every group folded.</summary>
+        /// <summary>Opens on the view in use, with every group folded.</summary>
         public override void OnPush()
         {
             if (!landed)
@@ -65,7 +66,7 @@ namespace RimWorldAccess.Shell
             if (!landed)
             {
                 landed = true;
-                Model.MoveToRegion(AvailableRegion);
+                Model.MoveToRegion(ViewsRegion);
             }
             base.OnPush();
         }
@@ -79,10 +80,13 @@ namespace RimWorldAccess.Shell
             {
                 case ViewsRegion: return "RimWorldAccess.Compat.Quartermaster.Views".Translate();
                 case FiltersRegion: return "RimWorldAccess.Compat.Quartermaster.Filters".Translate();
-                case AvailableRegion: return QmCompat.Text("Excl_Available" + kind, available.Sum(e => e.Header != null ? e.Count : 0));
+                case AvailableRegion: return QmCompat.Text("Excl_Available" + kind, ShownCount);
                 default: return QmCompat.Text("Excl_Excluded" + kind, HiddenCount);
             }
         }
+
+        // Grouped by class or tag, an item is in several groups.
+        private int ShownCount => (Dialog.Get<object>(window, materials ? "_matLeftShown" : "_leftShown") as System.Collections.ICollection)?.Count ?? 0;
 
         private int HiddenCount => (materials ? QmCompat.HiddenMaterials : QmCompat.HiddenGear).Get<int>(null, "Count");
 
@@ -120,8 +124,9 @@ namespace RimWorldAccess.Shell
                     AddGrouping(grouping);
             }
 
-            BuildPanel(available, materials ? "_matLeftSections" : "_leftSections", "_leftCollapsed");
-            BuildPanel(excluded, materials ? "_matRightSections" : "_rightSections", "_rightCollapsed");
+            MirrorPanel(AvailableRegion, materials ? "_matLeftSections" : "_leftSections");
+            MirrorPanel(ExcludedRegion, materials ? "_matRightSections" : "_rightSections");
+            base.RefreshContent();
         }
 
         private void AddView(string name, Type type)
@@ -139,8 +144,7 @@ namespace RimWorldAccess.Shell
 
         private void AddSuggestion(string key, string detector)
         {
-            Type type = Nullable.GetUnderlyingType(Dialog.Type.GetField("_filter",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).FieldType);
+            Type type = Nullable.GetUnderlyingType(Dialog.FieldTypeOf("_filter"));
             object value = Enum.Parse(type, detector);
             string label = QmCompat.Text("Excl_" + key);
             Func<bool> on = () => value.Equals(Dialog.Get<object>(window, "_filter"));
@@ -186,73 +190,90 @@ namespace RimWorldAccess.Shell
             return Dialog.Get<HashSet<string>>(window, region == AvailableRegion ? "_leftCollapsed" : "_rightCollapsed");
         }
 
-        private void BuildPanel(List<Entry> entries, string sectionsField, string foldsField)
+        private void MirrorPanel(int region, string sectionsField)
         {
-            entries.Clear();
-            var folds = Dialog.Get<HashSet<string>>(window, foldsField);
-            float top = 0f;
-            foreach (object section in QmCompat.ListOf(Dialog.Get<object>(window, sectionsField)))
+            MirrorTree(PanelFor(region), region, QmCompat.ListOf(Dialog.Get<object>(window, sectionsField)).ConvertAll(delegate(object section)
             {
                 string header = QmCompat.Item<string>(section, 0);
                 object raw = QmCompat.Item<object>(section, 1);
                 List<object> items = QmCompat.ListOf(raw);
-                entries.Add(new Entry { Header = header, Items = raw, Count = items.Count, Top = top });
-                top += SectionHeight;
-                if (folds.Contains(header))
-                    continue;
-                foreach (object item in items)
+                return new TreeMirrorNode
                 {
-                    entries.Add(new Entry { Candidate = item, Top = top });
-                    top += RowHeight;
-                }
-            }
+                    Key = header,
+                    Label = header,
+                    Payload = new Entry { Header = header, Items = raw, Count = items.Count },
+                    Source = raw,
+                    SourceStamp = items.Count,
+                    BuildChildren = () => items.ConvertAll(item => new TreeMirrorNode
+                    {
+                        Key = CandidateMembers.Get<ThingDef>(item, "Def"),
+                        Label = CandidateMembers.Get<string>(item, "DisplayLabel"),
+                        Payload = new Entry { Candidate = item },
+                    }),
+                    IsOpen = () => !Folds(region).Contains(header),
+                    // MUTATION-C: mirrors the panels' section header click on _leftCollapsed and _rightCollapsed, inline in the draw.
+                    SetOpen = delegate(bool open)
+                    {
+                        if (open)
+                            Folds(region).Remove(header);
+                        else
+                            Folds(region).Add(header);
+                    },
+                };
+            }));
         }
 
-        private List<Entry> EntriesOf(int region)
+        protected override TreePanel PanelFor(int region)
         {
             return region == AvailableRegion ? available : region == ExcludedRegion ? excluded : null;
         }
 
+        private static Entry EntryOf(InspectionTreeItem item)
+        {
+            return MirrorNodeOf(item)?.Payload as Entry;
+        }
+
         private Entry CursorEntry()
         {
-            List<Entry> entries = EntriesOf(Model.RegionIndex);
-            int row = CursorRow();
-            return entries != null && row >= 0 && row < entries.Count ? entries[row] : null;
+            return EntryOf(CurrentTreeItem());
+        }
+
+        /// <summary>A line saying why, in place of an empty tree.</summary>
+        protected override int PrefixRowCountFor(int region)
+        {
+            TreePanel panel = PanelFor(region);
+            return panel != null && panel.Tree.Count == 0 ? 1 : 0;
+        }
+
+        protected override ElementDescription DescribePrefixRow(int region, int index)
+        {
+            string key = region == ExcludedRegion && HiddenCount == 0 ? "Excl_NothingExcluded" : materials ? "Excl_NoMaterials" : "Excl_NoItems";
+            return new ElementDescription { Label = QmCompat.Text(key), ReadOnly = true };
+        }
+
+        protected override void ActivatePrefixRow(int region, int index)
+        {
+            AnnounceCurrentItem();
         }
 
         private QmMembers CandidateMembers => materials ? QmCompat.Material : QmCompat.Candidate;
 
-        protected override int ContentItemCount(int region)
+        protected override ElementDescription DescribeTreeNode(InspectionTreeItem item)
         {
-            List<Entry> entries = EntriesOf(region);
-            return entries != null ? Mathf.Max(entries.Count, 1) : base.ContentItemCount(region);
-        }
-
-        protected override ElementDescription DescribeContentItem(int region, int index)
-        {
-            List<Entry> entries = EntriesOf(region);
-            if (entries == null)
-                return base.DescribeContentItem(region, index);
-            if (index >= entries.Count)
-            {
-                string key = region == ExcludedRegion && HiddenCount == 0 ? "Excl_NothingExcluded" : materials ? "Excl_NoMaterials" : "Excl_NoItems";
-                return new ElementDescription { Label = QmCompat.Text(key), ReadOnly = true };
-            }
-            Entry entry = entries[index];
+            Entry entry = EntryOf(item);
             if (entry.Header != null)
             {
                 return new ElementDescription
                 {
                     Label = entry.Header + " (" + entry.Count + ")",
                     Role = ElementRole.TreeItem,
-                    Expanded = !Folds(region).Contains(entry.Header),
+                    Expanded = item.IsExpanded,
                 };
             }
             QmMembers members = CandidateMembers;
             return new ElementDescription
             {
                 Label = members.Get<string>(entry.Candidate, "DisplayLabel"),
-                Level = 2,
                 KeepsAccept = true,
                 Extras = materials
                     ? StatDefOf.MarketValue.LabelCap.ToString() + ": " + members.Get<string>(entry.Candidate, "ValueLabel")
@@ -265,38 +286,14 @@ namespace RimWorldAccess.Shell
             };
         }
 
-        protected override string ContentRowSearchText(int region, int row)
-        {
-            List<Entry> entries = EntriesOf(region);
-            return entries != null && row < entries.Count
-                ? entries[row].Header ?? CandidateMembers.Get<string>(entries[row].Candidate, "DisplayLabel")
-                : base.ContentRowSearchText(region, row);
-        }
-
-        protected override string SectionOf(int region, int row)
-        {
-            List<Entry> entries = EntriesOf(region);
-            if (entries == null || row >= entries.Count)
-                return null;
-            return entries[entries.FindLastIndex(row, e => e.Header != null)].Header;
-        }
-
         // ---- Actions ----
 
-        protected override void ActivateContentItem(int region, int index)
+        protected override void ActivateTreeNode(InspectionTreeItem item)
         {
-            List<Entry> entries = EntriesOf(region);
-            if (entries == null)
-            {
-                base.ActivateContentItem(region, index);
-                return;
-            }
-            if (index >= entries.Count)
-                AnnounceCurrentItem();
-            else if (entries[index].Header != null)
-                SetFold(region, entries[index], !Folds(region).Contains(entries[index].Header));
+            if (item.IsExpandable)
+                PerformActivateExpandToggle(item);
             else
-                MoveAcross(region, entries[index]);
+                MoveAcross(Model.RegionIndex, EntryOf(item));
         }
 
         private void MoveAcross(int region, Entry entry)
@@ -320,39 +317,6 @@ namespace RimWorldAccess.Shell
             if (row >= 0)
                 TolkHelper.SpeakData(AnnouncementComposer.ComposeFocus(DescribeContentItem(Model.RegionIndex, row),
                     TranslatedShellVocabulary.Instance, TextDialogShared.StandardComposeOptions()), SpeechPriority.Low);
-        }
-
-        private void SetFold(int region, Entry header, bool fold)
-        {
-            // The set is the window's own; its header click adds and removes in place.
-            if (fold)
-                Folds(region).Add(header.Header);
-            else
-                Folds(region).Remove(header.Header);
-            AnnounceState();
-        }
-
-        protected override bool CanAdjustContentItem(int region, int index)
-        {
-            List<Entry> entries = EntriesOf(region);
-            return entries != null ? index < entries.Count : base.CanAdjustContentItem(region, index);
-        }
-
-        protected override void AdjustContentItem(int region, int index, int direction)
-        {
-            List<Entry> entries = EntriesOf(region);
-            if (entries == null)
-            {
-                base.AdjustContentItem(region, index, direction);
-                return;
-            }
-            Entry entry = entries[index];
-            if (entry.Header != null && Folds(region).Contains(entry.Header) == direction > 0)
-                SetFold(region, entry, direction < 0);
-            else if (entry.Header == null && direction < 0)
-                LandCursorAt(region, entries.FindLastIndex(index, e => e.Header != null));
-            else
-                MenuHelper.PlayEdgeTone();
         }
 
         private void OpenInfoCard()
@@ -393,8 +357,17 @@ namespace RimWorldAccess.Shell
             return rawLabel == CompatText.ModArgs("QM_Excl_ClearAll", HiddenCount) ? QmCompat.Text("Tip_ExclClearAll") : null;
         }
 
-        protected override IReadOnlyList<ScreenAction> DeclaredActions =>
-            new[] { new ScreenAction("CloseButton".Translate(), () => window.Close()) };
+        /// <summary>Close, which the window has no button for, and Clear all while it does nothing.</summary>
+        protected override IReadOnlyList<ScreenAction> DeclaredActions
+        {
+            get
+            {
+                var close = new ScreenAction("CloseButton".Translate(), () => window.Close());
+                return HiddenCount > 0
+                    ? new[] { close }
+                    : new[] { new ScreenAction(QmCompat.Text("Excl_ClearAll", 0), null, disabled: true), close };
+            }
+        }
 
         // ---- Geometry ----
 
@@ -405,10 +378,7 @@ namespace RimWorldAccess.Shell
 
         protected override void RowSpan(int region, int row, out float top, out float height)
         {
-            List<Entry> entries = EntriesOf(region);
-            bool real = row < entries.Count;
-            top = real ? entries[row].Top : 0f;
-            height = real && entries[row].Header != null ? SectionHeight : RowHeight;
+            TreeRowSpan(PanelFor(region), row, SectionHeight, RowHeight, out top, out height);
         }
 
         protected override Vector2 Scroll(int region)
@@ -416,7 +386,6 @@ namespace RimWorldAccess.Shell
             return Dialog.Get<Vector2>(window, region == AvailableRegion ? "_leftScroll" : "_rightScroll");
         }
 
-        // The panel scrolls through a by-ref parameter bound before this runs, so a new position shows from the next pass.
         protected override void SetScroll(int region, Vector2 value)
         {
             // MUTATION-C: mirrors Widgets.BeginScrollView's ref write to the panel's scroll field; view state only.

@@ -32,6 +32,11 @@ namespace RimWorldAccess
             return methods[name];
         }
 
+        public Type FieldTypeOf(string name)
+        {
+            return ((FieldInfo)members[name]).FieldType;
+        }
+
         public T Get<T>(object instance, string name)
         {
             return ReflectionSurface.ValueOf(members[name], instance) is T value ? value : default(T);

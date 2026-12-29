@@ -145,8 +145,8 @@ namespace RimWorldAccess.Shell
                 base.ActivateContentItem(region, index);
                 return;
             }
-            // The set is the window's own pick list; DrawStatRow adds and removes in place.
             var stat = QmCompat.Item<StatDef>(catalog[index], 1);
+            // MUTATION-C: mirrors DrawStatRow's add to and remove from _selected, inline in the draw.
             bool on = Selected.Add(stat);
             if (!on)
                 Selected.Remove(stat);

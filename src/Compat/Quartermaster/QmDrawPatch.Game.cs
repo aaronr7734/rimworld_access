@@ -15,6 +15,7 @@ namespace RimWorldAccess
             Prefix(harmony, QmCompat.Main, "DrawRows", nameof(Rows));
             Prefix(harmony, QmCompat.Main, "DrawBodyDiagram", nameof(Diagram));
             Prefix(harmony, QmCompat.Main, "DrawStatBonuses", nameof(Bonuses));
+            Prefix(harmony, QmCompat.Main, "DrawPresetSubTabs", nameof(PresetStrip));
             Prefix(harmony, QmCompat.Picker, "DrawList", nameof(PickerList));
             Prefix(harmony, QmCompat.Exclusions, "DrawCandidateList", nameof(ExclusionPanel));
             Prefix(harmony, QmCompat.Exclusions, "DrawMaterialList", nameof(ExclusionPanel));
@@ -40,6 +41,11 @@ namespace RimWorldAccess
         private static void Bonuses(Rect __0)
         {
             FocusStackLookup.TopmostOfType<QmMainScope>()?.RecordSummary(diagram: false, rect: __0);
+        }
+
+        private static void PresetStrip(Rect __0)
+        {
+            FocusStackLookup.TopmostOfType<QmMainScope>()?.RecordPresetStrip(__0);
         }
 
         private static void PickerList(Rect __0)

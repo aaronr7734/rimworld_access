@@ -23,10 +23,9 @@ namespace RimWorldAccess.Shell
             public string Section;
             public float Top;
 
-            /// <summary>Buffs view: the stat this row belongs to, its value here, and on a group header the group's size.</summary>
+            /// <summary>Buffs view: the stat this row belongs to and its value here; a group has no gear.</summary>
             public StatDef Stat;
             public float Value;
-            public int GroupSize;
         }
 
         private sealed class SummaryRow
@@ -35,14 +34,34 @@ namespace RimWorldAccess.Shell
             public string Value;
             public string Extras;
             public string Section;
-            public bool InDiagram;
+
+            /// <summary>The part's box, offset from the diagram's top center; empty outside the diagram.</summary>
+            public Rect Box;
+
+            /// <summary>A bonus's place in the three-column scroll list; the shortage warning has none.</summary>
+            public int Column = -1;
+            public float Top;
         }
+
+        // DrawBodyDiagram's own boxes; arms and hands have a second one on the other side.
+        private static readonly (string Part, Rect Box)[] DiagramParts =
+        {
+            ("Head", new Rect(-22f, 18f, 44f, 22f)),
+            ("Torso", new Rect(-24f, 44f, 48f, 30f)),
+            ("Arms", new Rect(-70f, 44f, 38f, 30f)),
+            ("Hands", new Rect(-70f, 78f, 38f, 20f)),
+            ("Legs", new Rect(-24f, 102f, 48f, 28f)),
+            ("Feet", new Rect(-22f, 134f, 44f, 20f)),
+        };
+
+        private const float StatRowHeight = 20f;
 
         private readonly List<GearRow> gear = new List<GearRow>();
         private readonly List<GearRow> onMap = new List<GearRow>();
         private readonly List<SummaryRow> summary = new List<SummaryRow>();
         private Rect diagramRect;
         private Rect bonusesRect;
+        private int scrolledPreset = -1;
 
         // ---- Building ----
 
@@ -70,30 +89,66 @@ namespace RimWorldAccess.Shell
                 return;
             }
             FoldGroupsOnce();
-            HashSet<string> folds = BuffFolds();
-            foreach (object group in QmCompat.ListOf(Main.Call(window, "FilteredBuffGroups")))
+            MirrorTree(buffs, GearRegion, QmCompat.ListOf(Main.Call(window, "FilteredBuffGroups")).ConvertAll(BuffGroup));
+        }
+
+        private TreeMirrorNode BuffGroup(object group)
+        {
+            var stat = QmCompat.Item<StatDef>(group, 0);
+            object raw = QmCompat.Item<object>(group, 1);
+            List<object> items = QmCompat.ListOf(raw);
+            return new TreeMirrorNode
             {
-                var stat = QmCompat.Item<StatDef>(group, 0);
-                List<object> items = QmCompat.ListOf(QmCompat.Item<object>(group, 1));
-                string label = stat.LabelCap;
-                gear.Add(new GearRow { Stat = stat, Section = label, Top = top, GroupSize = items.Count });
-                top += SectionHeight;
-                if (folds.Contains(stat.defName))
-                    continue;
-                foreach (object item in items)
+                Key = stat,
+                Label = stat.LabelCap,
+                Payload = new GearRow { Stat = stat, Section = stat.LabelCap + " (" + items.Count + ")" },
+                Source = raw,
+                SourceStamp = items.Count,
+                BuildChildren = () => items.ConvertAll(item => BuffItem(stat, item)),
+                IsOpen = () => !BuffFolds().Contains(stat.defName),
+                // MUTATION-C: mirrors DrawGroupedUtilityRows' header click on _buffCollapsed, inline in the draw.
+                SetOpen = delegate(bool open)
                 {
-                    object weapon = QmCompat.Buff.Get<object>(item, "Weapon");
-                    gear.Add(new GearRow
-                    {
-                        Gear = new QmGear(window, weapon ?? QmCompat.Buff.Get<object>(item, "Apparel"), weapon != null),
-                        Stat = stat,
-                        Section = label,
-                        Value = QmCompat.Buff.Get<float>(item, "Value"),
-                        Top = top,
-                    });
-                    top += RowHeight;
-                }
-            }
+                    if (open)
+                        BuffFolds().Remove(stat.defName);
+                    else
+                        BuffFolds().Add(stat.defName);
+                },
+            };
+        }
+
+        private TreeMirrorNode BuffItem(StatDef stat, object item)
+        {
+            object weapon = QmCompat.Buff.Get<object>(item, "Weapon");
+            var row = new GearRow
+            {
+                Gear = new QmGear(window, weapon ?? QmCompat.Buff.Get<object>(item, "Apparel"), weapon != null, sharesSetMaterials: false),
+                Stat = stat,
+                Value = QmCompat.Buff.Get<float>(item, "Value"),
+            };
+            // The records are remade on every rescan, so the item itself is the key.
+            return new TreeMirrorNode { Key = (row.Gear.Def, row.Gear.Existing, row.Gear.Stuff), Label = row.Gear.Def.LabelCap, Payload = row };
+        }
+
+        protected override TreePanel PanelFor(int region)
+        {
+            return region == GearRegion && view == View.Buffs ? buffs : null;
+        }
+
+        /// <summary>A line saying why, in place of an empty tree.</summary>
+        protected override int PrefixRowCountFor(int region)
+        {
+            return PanelFor(region) != null && buffs.Tree.Count == 0 ? 1 : 0;
+        }
+
+        protected override ElementDescription DescribePrefixRow(int region, int index)
+        {
+            return new ElementDescription { Label = EmptyMessage(), ReadOnly = true };
+        }
+
+        protected override void ActivatePrefixRow(int region, int index)
+        {
+            AnnounceCurrentItem();
         }
 
         private void AddSection(List<GearRow> rows, string section, object recs, bool weapons, float headerHeight, ref float top)
@@ -101,7 +156,7 @@ namespace RimWorldAccess.Shell
             top += headerHeight;
             foreach (object rec in QmCompat.ListOf(recs))
             {
-                rows.Add(new GearRow { Gear = new QmGear(window, rec, weapons), Section = section, Top = top });
+                rows.Add(new GearRow { Gear = new QmGear(window, rec, weapons, sharesSetMaterials: !weapons), Section = section, Top = top });
                 top += RowHeight;
             }
         }
@@ -116,6 +171,7 @@ namespace RimWorldAccess.Shell
             if (ReferenceEquals(foldedWindow, window) || !Main.Get<string>(window, "_buffSearch").NullOrEmpty())
                 return;
             foldedWindow = window;
+            // MUTATION-C: mirrors DrawGroupedUtilityRows' header click on _buffCollapsed, inline in the draw.
             foreach (object group in QmCompat.ListOf(Main.Get<object>(window, "groupedUtility")))
                 BuffFolds().Add(QmCompat.Item<StatDef>(group, 0).defName);
         }
@@ -127,6 +183,8 @@ namespace RimWorldAccess.Shell
 
         private GearRow CursorGearRow()
         {
+            if (CursorInTreeRegion)
+                return MirrorNodeOf(CurrentTreeItem())?.Payload as GearRow;
             List<GearRow> rows = RowsOf(Model.RegionIndex);
             int row = CursorRow();
             return rows != null && row >= 0 && row < rows.Count ? rows[row] : null;
@@ -143,7 +201,7 @@ namespace RimWorldAccess.Shell
         {
             switch (region)
             {
-                case GearRegion: return Mathf.Max(gear.Count, 1);
+                case GearRegion: return view == View.Buffs ? base.ContentItemCount(region) : Mathf.Max(gear.Count, 1);
                 case OnMapRegion: return onMap.Count;
                 case SummaryRegion: return summary.Count;
                 default: return base.ContentItemCount(region);
@@ -205,6 +263,8 @@ namespace RimWorldAccess.Shell
             QmGear item = RowsOf(region)[row].Gear;
             if (column == 0)
                 return item.Tooltip;
+            if (column == ContentColumnCount(region) - 1)
+                return item.StatusTip;
             return !item.IsWeapon && column == MaterialColumn ? item.MaterialTip : null;
         }
 
@@ -235,7 +295,7 @@ namespace RimWorldAccess.Shell
                 d.ReadOnly = true;
                 return d;
             }
-            List<GearRow> rows = RowsOf(region);
+            List<GearRow> rows = PanelFor(region) == null ? RowsOf(region) : null;
             if (rows == null)
                 return base.DescribeContentItem(region, index);
             if (index >= rows.Count)
@@ -244,46 +304,54 @@ namespace RimWorldAccess.Shell
                 d.ReadOnly = true;
                 return d;
             }
-            if (view == View.Buffs)
-                DescribeBuffRow(d, rows[index]);
-            else
-                d.Label = rows[index].Gear.Def.LabelCap;
+            d.Label = rows[index].Gear.Def.LabelCap;
             return d;
         }
 
-        private void DescribeBuffRow(ElementDescription d, GearRow row)
+        protected override ElementDescription DescribeTreeNode(InspectionTreeItem item)
         {
+            var d = new ElementDescription();
+            var row = (GearRow)MirrorNodeOf(item).Payload;
             if (row.Gear == null)
             {
-                d.Label = row.Section + " (" + row.GroupSize + ")";
+                d.Label = row.Section;
                 d.Role = ElementRole.TreeItem;
-                d.Expanded = !BuffFolds().Contains(row.Stat.defName);
-                return;
+                d.Expanded = item.IsExpanded;
+                return d;
             }
             d.Label = row.Gear.NameText(tagOwned: true);
             d.Value = row.Value.ToStringByStyle(row.Stat.toStringStyle, ToStringNumberSense.Offset);
-            d.Level = 2;
             d.KeepsAccept = true;
             d.Extras = CompatText.JoinSentences(new List<string>
             {
                 row.Gear.IsWeapon ? CompatText.Flatten(Main.Call<string>(null, "WeaponBuffStats", row.Gear.Rec)) : SlotText(row.Gear.Def),
                 row.Gear.MaterialText == "-" ? null : row.Gear.MaterialText,
                 row.Gear.StatusText,
+                row.Gear.StatusTip,
                 row.Gear.Tooltip,
             });
+            return d;
+        }
+
+        protected override void ActivateTreeNode(InspectionTreeItem item)
+        {
+            if (item.IsExpandable)
+                PerformActivateExpandToggle(item);
+            else
+                OpenRowMenu(((GearRow)MirrorNodeOf(item).Payload).Gear);
         }
 
         protected override string ContentRowSearchText(int region, int row)
         {
-            List<GearRow> rows = RowsOf(region);
+            List<GearRow> rows = PanelFor(region) == null ? RowsOf(region) : null;
             return rows != null && row >= 0 && row < rows.Count
-                ? rows[row].Gear?.Def.LabelCap.ToString() ?? rows[row].Section
+                ? rows[row].Gear.Def.LabelCap.ToString()
                 : base.ContentRowSearchText(region, row);
         }
 
         protected override string AnnouncePrefix(int region, int index)
         {
-            return region == SummaryRegion ? sectionPrefix.Cross(summary[index].Section) : null;
+            return region == SummaryRegion ? sectionPrefix.Cross(summary[index].Section) : base.AnnouncePrefix(region, index);
         }
 
         protected override string SectionOf(int region, int row)
@@ -415,45 +483,17 @@ namespace RimWorldAccess.Shell
 
         protected override void ActivateContentItem(int region, int index)
         {
-            if (region == GearRegion && index < gear.Count)
-            {
-                if (gear[index].Gear == null)
-                    SetFold(gear[index], !BuffFolds().Contains(gear[index].Stat.defName));
-                else
-                    OpenRowMenu(gear[index].Gear);
-                return;
-            }
-            if (Controls(region) != null)
+            if (Controls(region) != null || PanelFor(region) != null)
                 base.ActivateContentItem(region, index);
             else
                 AnnounceCurrentItem();
-        }
-
-        protected override bool CanAdjustContentItem(int region, int index)
-        {
-            return region == GearRegion ? view == View.Buffs && index < gear.Count : base.CanAdjustContentItem(region, index);
+            NoteRecommendations();
         }
 
         protected override void AdjustContentItem(int region, int index, int direction)
         {
-            if (region != GearRegion)
-            {
-                base.AdjustContentItem(region, index, direction);
-                return;
-            }
-            GearRow row = gear[index];
-            if (row.Gear == null)
-            {
-                if (BuffFolds().Contains(row.Stat.defName) == direction > 0)
-                    SetFold(row, direction < 0);
-                else
-                    MenuHelper.PlayEdgeTone();
-                return;
-            }
-            if (direction < 0)
-                LandCursorAt(GearRegion, gear.FindLastIndex(index, r => r.Gear == null));
-            else
-                MenuHelper.PlayEdgeTone();
+            base.AdjustContentItem(region, index, direction);
+            NoteRecommendations();
         }
 
         /// <summary>Craft queues the bill; Focus closes the tab on the item's cell, and Escape comes back to this row.</summary>
@@ -465,8 +505,20 @@ namespace RimWorldAccess.Shell
                 return;
             }
             Thing target = item.FocusTarget;
+            if (!CameraJumper.CanJump(target))
+            {
+                // The list is as old as its last scan: the item can be gone, or away with a caravan.
+                TolkHelper.Speak("RimWorldAccess.Compat.Quartermaster.NotOnMap".Loc(item.Def.LabelCap));
+                return;
+            }
+            if (target.MapHeld == null)
+            {
+                Find.MainTabsRoot.EscapeCurrentTab(playSound: false);
+                CameraJumper.TryJumpAndSelect(target);
+                return;
+            }
             MainButtonDef tab = ((MainTabWindow)window).def;
-            var cursor = new QmReturnCursor { Region = Model.RegionIndex, Column = Model.CurrentTable?.ColumnIndex ?? 0, Thing = item.Existing };
+            var cursor = new QmReturnCursor { Region = Model.RegionIndex, Column = Model.CurrentTable?.ColumnIndex ?? 0, Thing = item.Existing, Stat = CursorGearRow()?.Stat };
             CameraJumper.TryJumpAndSelect(target);
             ScreenReturn.Arm(ScreenReturn.Binding.Map, Name, cursor, () => MainTabWindowLink.EnsureTabOpen(tab.defName));
             Find.MainTabsRoot.EscapeCurrentTab(playSound: false);
@@ -479,21 +531,18 @@ namespace RimWorldAccess.Shell
             if (!ScreenReturn.TryTakeCursor(Name, out QmReturnCursor cursor))
                 return false;
             Model.MoveToRegion(cursor.Region);
-            int row = RowsOf(cursor.Region).FindIndex(r => r.Gear != null && r.Gear.Existing == cursor.Thing);
+            if (PanelFor(cursor.Region) != null)
+            {
+                int item = buffs.Tree.Visible.ToList().FindIndex(i =>
+                    MirrorNodeOf(i).Payload is GearRow line && line.Stat == cursor.Stat && line.Gear?.Existing == cursor.Thing);
+                Model.CurrentRegion?.MoveTo(Mathf.Max(item, 0));
+                return true;
+            }
+            int row = RowsOf(cursor.Region).FindIndex(r => r.Gear.Existing == cursor.Thing);
             TableModel table = Model.CurrentTable;
             Model.CurrentRegion?.MoveTo(Mathf.Max(row, 0) + (table != null ? 1 : 0));
             table?.MoveToColumn(cursor.Column);
             return true;
-        }
-
-        private void SetFold(GearRow header, bool fold)
-        {
-            // The set is the window's own; its header click adds and removes in place.
-            if (fold)
-                BuffFolds().Add(header.Stat.defName);
-            else
-                BuffFolds().Remove(header.Stat.defName);
-            AnnounceState();
         }
 
         private bool CanHide(QmGear item)
@@ -563,7 +612,7 @@ namespace RimWorldAccess.Shell
 
             string diagram = QmCompat.Caption("ArmorPerBodyPart");
             var totals = (System.Collections.IDictionary)Main.Call(null, "GetBodyPartArmorTotals", set);
-            foreach (string part in new[] { "Head", "Torso", "Arms", "Hands", "Legs", "Feet" })
+            foreach ((string part, Rect box) in DiagramParts)
             {
                 object figures = totals[part];
                 float sharp = QmCompat.Item<float>(figures, 0);
@@ -574,16 +623,19 @@ namespace RimWorldAccess.Shell
                         QmCompat.Item<float>(figures, 1).ToStringPercent("F0"), QmCompat.Item<float>(figures, 2).ToStringPercent("F0")),
                     Extras = sharp > 0f && sharp >= cap ? QmCompat.Text("AtCap", cap.ToStringPercent("F0")) : null,
                     Section = diagram,
-                    InDiagram = true,
+                    Box = box,
                 });
             }
 
             object groups = Main.Call(window, "BuildStatDisplayGroups");
             var combined = (Dictionary<StatDef, float>)Main.Call(window, "GetCombinedStats", set, groups);
+            var tops = new float[3];
             foreach (object group in QmCompat.ListOf(groups))
             {
-                string section = MemberOf(group, "Name") as string;
-                foreach (object entry in QmCompat.ListOf(MemberOf(group, "Stats")))
+                string section = QmCompat.StatGroup.Get<string>(group, "Name");
+                int column = Mathf.Clamp(QmCompat.StatGroup.Get<int>(group, "ColumnHint"), 0, 2);
+                float first = tops[column] += SectionHeight;
+                foreach (object entry in QmCompat.ListOf(QmCompat.StatGroup.Get<object>(group, "Stats")))
                 {
                     var stat = QmCompat.Item<StatDef>(entry, 0);
                     if (!combined.TryGetValue(stat, out float value) || Mathf.Abs(value) <= 0.0001f)
@@ -594,15 +646,14 @@ namespace RimWorldAccess.Shell
                         Value = value.ToStringByStyle(stat.toStringStyle, ToStringNumberSense.Offset),
                         Extras = CompatText.Flatten(stat.description),
                         Section = section,
+                        Column = column,
+                        Top = tops[column],
                     });
+                    tops[column] += StatRowHeight;
                 }
+                // A group with nothing to show still draws a dash.
+                tops[column] = Mathf.Max(tops[column], first + StatRowHeight);
             }
-        }
-
-        // StatDisplayGroup is a private nested class with public fields.
-        private static object MemberOf(object group, string field)
-        {
-            return group.GetType().GetField(field).GetValue(group);
         }
 
         // ---- Geometry ----
@@ -612,7 +663,37 @@ namespace RimWorldAccess.Shell
             if (diagram)
                 diagramRect = GuiSpace.ToScreen(rect);
             else
+            {
                 bonusesRect = GuiSpace.ToScreen(rect);
+                rect.yMin += StatRowHeight;
+                RecordList(SummaryRegion, rect);
+            }
+        }
+
+        /// <summary>Brings the focused preset button into the strip, which scrolls once custom presets overflow it.</summary>
+        internal void RecordPresetStrip(Rect rect)
+        {
+            int row = Model.RegionIndex == PresetsRegion ? CursorRow() : -1;
+            if (row == scrolledPreset)
+                return;
+            scrolledPreset = row;
+            if (row < 0 || row >= presets.Count || presets[row].Adjust != null)
+                return;
+            // MeasurePresetChipsWidth's metrics.
+            GameFont font = Text.Font;
+            Text.Font = GameFont.Tiny;
+            float left = 4f;
+            float width = 0f;
+            for (int i = 0; i <= row; i++)
+            {
+                left += i > 0 ? width + 6f : 0f;
+                width = Mathf.Max(Text.CalcSize(presets[i].Description().Label).x + 16f, i == 0 ? 68f : 80f);
+            }
+            Text.Font = font;
+            var scroll = Main.Get<Vector2>(window, "_presetRowScroll");
+            scroll.x = Mathf.Min(Mathf.Max(scroll.x, left + width - rect.width), left);
+            // MUTATION-C: mirrors Widgets.BeginScrollView's ref write to _presetRowScroll; view state only.
+            Main.Set(window, "_presetRowScroll", scroll);
         }
 
         /// <summary>Both gear regions share the window's one scroll list.</summary>
@@ -626,27 +707,51 @@ namespace RimWorldAccess.Shell
         {
             if (Model.RegionIndex != SummaryRegion)
                 return base.FocusedContentRect();
-            int row = CursorRow();
-            return row >= 0 && row < summary.Count && summary[row].InDiagram ? diagramRect : bonusesRect;
+            int index = CursorRow();
+            if (index < 0 || index >= summary.Count)
+                return default(Rect);
+            SummaryRow row = summary[index];
+            if (row.Box.width > 0f)
+                return new Rect(diagramRect.center.x + row.Box.x, diagramRect.y + row.Box.y, row.Box.width, row.Box.height);
+            if (row.Column < 0)
+                return new Rect(bonusesRect.x + 210f, bonusesRect.y, bonusesRect.width - 214f, 18f);
+            Rect line = base.FocusedContentRect();
+            float columnWidth = (line.width - 20f) / 3f;
+            return new Rect(line.x + row.Column * (columnWidth + 10f), line.y, columnWidth, line.height);
         }
 
         protected override void RowSpan(int region, int row, out float top, out float height)
         {
+            if (PanelFor(region) != null)
+            {
+                TreeRowSpan(buffs, row, SectionHeight, RowHeight, out top, out height);
+                return;
+            }
+            if (region == SummaryRegion)
+            {
+                top = summary[row].Top;
+                height = StatRowHeight;
+                return;
+            }
             List<GearRow> rows = RowsOf(region);
-            bool real = row < rows.Count;
-            top = real ? rows[row].Top : 0f;
-            height = real && rows[row].Gear == null ? SectionHeight : RowHeight;
+            top = row < rows.Count ? rows[row].Top : 0f;
+            height = RowHeight;
         }
 
         protected override Vector2 Scroll(int region)
         {
-            return Main.Get<Vector2>(window, "scrollPos");
+            return Main.Get<Vector2>(window, ScrollField(region));
         }
 
         protected override void SetScroll(int region, Vector2 value)
         {
-            // MUTATION-C: mirrors Widgets.BeginScrollView's ref write to scrollPos; view state only.
-            Main.Set(window, "scrollPos", value);
+            // MUTATION-C: mirrors Widgets.BeginScrollView's ref write to scrollPos or _summaryScroll; view state only.
+            Main.Set(window, ScrollField(region), value);
+        }
+
+        private static string ScrollField(int region)
+        {
+            return region == SummaryRegion ? "_summaryScroll" : "scrollPos";
         }
     }
 }

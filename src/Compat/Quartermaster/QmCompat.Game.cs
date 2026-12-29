@@ -27,6 +27,7 @@ namespace RimWorldAccess
         public static readonly QmMembers Weapon;
         public static readonly QmMembers Buff;
         public static readonly QmMembers Evaluator;
+        public static readonly QmMembers StatGroup;
         public static readonly QmMembers Group;
         public static readonly QmMembers Preset;
         public static readonly QmMembers Presets;
@@ -66,6 +67,7 @@ namespace RimWorldAccess
                 new[] { "ArmorCap", "MinCraftCount", "MaxPieces", "Groups" },
                 new[] { "MaxCraftableCount", "TryCraftBill", "BandReachable" });
             Group = new QmMembers(surface, ns + "StatGroup", new[] { "Label", "Enabled", "IsArmorGroup", "IsWeaponGroup" });
+            StatGroup = new QmMembers(surface, ns + "MainTabWindow_BestArmor+StatDisplayGroup", new[] { "Name", "ColumnHint", "Stats" });
             Preset = new QmMembers(surface, ns + "PresetCategory", new[] { "Label", "Slider", "NudistSafe", "NudistStrict" });
             Presets = new QmMembers(surface, ns + "CustomPresetManager", new[] { "Presets" });
             Wearer = new QmMembers(surface, ns + "WearerFilter", new[] { "Current", "HasChoices", "CurrentLabel" }, new[] { "BuildProfiles", "Fits" });
@@ -86,7 +88,7 @@ namespace RimWorldAccess
             {
                 "allRecommendations", "activePreset", "presetSet", "ownedArmorSet", "CurrentArmorSet",
                 "showTainted", "showCrafted", "includeSelectedPawnGear", "showUnavailable", "showBestPossible",
-                "groupedUtility", "scrollPos", "_armorCapInput", "_scannedMap",
+                "groupedUtility", "scrollPos", "_summaryScroll", "_presetRowScroll", "_armorCapInput", "_scannedMap",
                 "_rowSectionMap", "_rowSectionsCache", "_wSections", "_wSortCol", "_wSortDesc", "_wTypeOff",
                 "_buffSearch", "_buffCollapsed", "WeaponColumns",
             }, new[]
@@ -97,7 +99,7 @@ namespace RimWorldAccess
                 "EnsureWeaponRowLayout", "FormatWeaponCell", "OpenMaterialMenu", "OpenInfoCard", "SetCraftableFor",
                 "WeaponBuffStats", "BuildTooltip", "BuildWeaponTableTooltip", "GetBodyPartArmorTotals", "BuildStatDisplayGroups",
                 "GetCombinedStats", "SetShortfalls", "BandDistance",
-                "DrawRows", "DrawBodyDiagram", "DrawStatBonuses",
+                "DrawRows", "DrawBodyDiagram", "DrawStatBonuses", "DrawPresetSubTabs",
             });
             foreach (QmMembers rec in new[] { Armor, Weapon })
             {
@@ -113,7 +115,7 @@ namespace RimWorldAccess
             Exclusions = new QmMembers(surface, ns + "Dialog_ExclusionManager", new[]
             {
                 "_view", "_search", "_filter", "_grouping", "_leftScroll", "_rightScroll", "_leftCollapsed", "_rightCollapsed",
-                "_leftSections", "_rightSections", "_matLeftSections", "_matRightSections",
+                "_leftSections", "_rightSections", "_matLeftSections", "_matRightSections", "_leftShown", "_matLeftShown",
             }, new[] { "EnsureView", "ClearCollapse", "CollapseAll", "ApplyToCategory", "ApplyToMaterialCategory", "DrawCandidateList", "DrawMaterialList" });
 
             Ready = surface.Ready;

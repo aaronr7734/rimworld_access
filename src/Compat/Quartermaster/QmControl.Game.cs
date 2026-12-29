@@ -38,8 +38,10 @@ namespace RimWorldAccess
                 },
                 Activate = disabled ? (Action)null : () =>
                 {
+                    bool before = get();
                     toggle();
-                    (get() ? SoundDefOf.Checkbox_TurnedOn : SoundDefOf.Checkbox_TurnedOff).PlayOneShotOnCamera();
+                    if (get() != before) // a refusal plays its own
+                        (get() ? SoundDefOf.Checkbox_TurnedOn : SoundDefOf.Checkbox_TurnedOff).PlayOneShotOnCamera();
                 },
                 Ring = ring,
             };
