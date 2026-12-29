@@ -215,6 +215,12 @@ Corrigido: o Colchete Direito não abria os menus de clique direito que alguns m
 Você pode reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
 Pressione Esc, ou escolha Fechar, quando terminar. Obrigado por jogar, e aproveite!</RimWorldAccess.WhatsNew.Message.2_0_rc13>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc14>Esta atualização adiciona suporte ao Rimbody, para você decidir quais dos seus colonos precisam ir para a academia.\n
+Novidades.\n
+Adicionado suporte ao Rimbody. Defina as metas de músculo e de gordura corporal de um personagem com Show Body Info, na aba Perfil ou ao escolher os colonos iniciais.\n
+Você pode reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
+Pressione Esc, ou escolha Fechar, quando terminar. Obrigado por jogar, e aproveite!</RimWorldAccess.WhatsNew.Message.2_0_rc14>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>O RimWorld Access foi atualizado. Escolha Abrir changelog para ler o que mudou no site.</RimWorldAccess.WhatsNew.Message.Default>
 

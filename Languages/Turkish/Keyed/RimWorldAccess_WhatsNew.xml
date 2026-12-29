@@ -215,6 +215,12 @@ Sağ Köşeli Parantez'in, bazı modların gizmolara kendi yöntemleriyle ekledi
 Bunu istediğin zaman ana menüdeki veya duraklatma menüsündeki Yenilikler'den yeniden açabilirsin.\n
 İşin bittiğinde Escape'e bas veya Kapat'ı seç. Oynadığın için teşekkürler, iyi oyunlar!</RimWorldAccess.WhatsNew.Message.2_0_rc13>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc14>Bu güncelleme Rimbody desteği ekliyor; böylece hangi kolonistlerinin spor salonuna gitmesi gerektiğine sen karar verirsin.\n
+Yeni özellikler.\n
+Rimbody desteği eklendi. Bir kişinin kas ve vücut yağı hedeflerini, Biyografi sekmesindeki veya başlangıç kolonistlerini seçerken çıkan Show Body Info ile belirle.\n
+Bunu istediğin zaman ana menüdeki veya duraklatma menüsündeki Yenilikler'den yeniden açabilirsin.\n
+İşin bittiğinde Escape'e bas veya Kapat'ı seç. Oynadığın için teşekkürler, iyi oyunlar!</RimWorldAccess.WhatsNew.Message.2_0_rc14>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access güncellendi. Web sitesinde neyin değiştiğini okumak için 'Değişiklik günlüğünü aç' seçeneğini seç.</RimWorldAccess.WhatsNew.Message.Default>
 

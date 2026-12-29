@@ -214,6 +214,12 @@ Correction du Crochet droit, qui n'ouvrait pas les menus de clic droit que certa
 Vous pouvez rouvrir ce message à tout moment depuis Quoi de neuf dans le menu principal ou le menu pause.\n
 Appuyez sur Échap, ou choisissez Fermer, quand vous avez terminé. Merci d'y jouer, et bon jeu !</RimWorldAccess.WhatsNew.Message.2_0_rc13>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc14>Cette mise à jour ajoute la prise en charge de Rimbody : à vous de décider quels colons ont besoin d'aller à la salle de sport.\n
+Nouveautés.\n
+Ajout de la prise en charge de Rimbody. Fixez les objectifs de muscle et de graisse corporelle d'un personnage avec Show Body Info, dans son onglet Bio ou lors du choix des colons de départ.\n
+Vous pouvez rouvrir ce message à tout moment depuis Quoi de neuf dans le menu principal ou le menu pause.\n
+Appuyez sur Échap, ou choisissez Fermer, quand vous avez terminé. Merci d'y jouer, et bon jeu !</RimWorldAccess.WhatsNew.Message.2_0_rc14>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>RimWorld Access a été mis à jour. Choisissez Ouvrir le journal des modifications pour lire ce qui a changé sur le site web.</RimWorldAccess.WhatsNew.Message.Default>
 

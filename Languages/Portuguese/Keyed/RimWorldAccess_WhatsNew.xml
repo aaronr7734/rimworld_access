@@ -215,6 +215,12 @@ Corrigido o Parêntese Recto Direito, que não abria os menus de clique direito 
 Podes reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
 Pressiona Escape, ou escolhe Fechar, quando terminares. Obrigado por jogares, e diverte-te!</RimWorldAccess.WhatsNew.Message.2_0_rc13>
 
+  <RimWorldAccess.WhatsNew.Message.2_0_rc14>Esta actualização acrescenta suporte ao Rimbody, para decidires quais dos teus colonos precisam de ir ao ginásio.\n
+Novas funcionalidades.\n
+Adicionado suporte ao Rimbody. Define os objectivos de músculo e de gordura corporal de uma personagem com Show Body Info, no separador Personagem ou ao escolher os colonos iniciais.\n
+Podes reabrir isto a qualquer momento em Novidades, no menu principal ou no menu de pausa.\n
+Pressiona Escape, ou escolhe Fechar, quando terminares. Obrigado por jogares, e diverte-te!</RimWorldAccess.WhatsNew.Message.2_0_rc14>
+
   <!-- Fallback message when a version has no message of its own. -->
   <RimWorldAccess.WhatsNew.Message.Default>O RimWorld Access foi actualizado. Escolhe Abrir changelog para leres o que mudou no site.</RimWorldAccess.WhatsNew.Message.Default>
 
