@@ -45,6 +45,8 @@
     logic is extracted from game-coupled classes, add it to this list.
   -->
   <ItemGroup>
+    <Compile Include="..\..\src\ScreenReader\MarkupStripping.cs"
+             Link="UnderTest\MarkupStripping.cs" />
     <Compile Include="..\..\src\ScreenReader\SpeechSanitizer.cs"
              Link="UnderTest\SpeechSanitizer.cs" />
     <!-- The Prism AVX-512 kernel workaround's gate. Only the decision is pure;

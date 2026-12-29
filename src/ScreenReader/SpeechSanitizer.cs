@@ -22,8 +22,7 @@ namespace RimWorldAccess
         // unconditionally; its cleanThinkTagsDuringStreaming setting governs only the transient
         // stream, which the wait-for-settled rule keeps out of speech), and RimTalk core displays
         // whatever the model emitted -- both cases align by reading the displayed text as-is.
-        // TagRegex below still drops the <think>/</think> wrapper like any other markup.
-        private static readonly Regex TagRegex = new Regex(@"<[^>]+>", RegexOptions.Compiled);
+        // The tag strip still drops the <think>/</think> wrapper like any other markup.
         // A lone "<" or ">" sends macOS speech into SSML parsing, so one before a number is spelled out.
         private static readonly Regex ComparisonRegex = new Regex(@"(?<![<>])([<>]=?)\u200b?(?=[ \t]*[-+]?\d)", RegexOptions.Compiled);
         // Box-drawing runs used as section/stream-separator
@@ -123,7 +122,7 @@ namespace RimWorldAccess
 
         private static string StripTags(string text)
         {
-            return TagRegex.Replace(text, "");
+            return MarkupStripping.TagRegex.Replace(text, "");
         }
 
         /// <summary>

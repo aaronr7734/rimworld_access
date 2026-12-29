@@ -1,6 +1,5 @@
 using System;
 using System.Reflection;
-using System.Text.RegularExpressions;
 using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
@@ -449,13 +448,6 @@ namespace RimWorldAccess
             StatBreakdownState.Open(title, tooltip);
         }
 
-        private static readonly Regex RichTextTagRegex = new Regex(@"<[^>]+>", RegexOptions.Compiled);
-
-        private static string StripRichText(string text)
-        {
-            return string.IsNullOrEmpty(text) ? text : RichTextTagRegex.Replace(text, "");
-        }
-
         /// <summary>A tradeable's label with rich-text tags stripped; grouped pawns read with gender and life stage.</summary>
         public static string GetCleanLabel(Tradeable tradeable)
         {
@@ -469,7 +461,7 @@ namespace RimWorldAccess
                     return PawnLabelHelper.BuildGroupedPawnLabel(pawn, totalCount);
                 }
             }
-            return StripRichText(tradeable.Label ?? "");
+            return (tradeable.Label ?? "").StripTags();
         }
 
         /// <summary>A price-quality descriptor from the game's own PriceType, making its colouring audible; empty for a normal price.</summary>

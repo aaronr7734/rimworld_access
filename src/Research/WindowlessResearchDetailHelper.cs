@@ -574,12 +574,7 @@ namespace RimWorldAccess
             if (string.IsNullOrEmpty(description))
                 return "";
 
-            string cleanDesc = description;
-            if (cleanDesc.Contains("<"))
-            {
-                cleanDesc = System.Text.RegularExpressions.Regex.Replace(cleanDesc, "<[^>]+>", "");
-            }
-            cleanDesc = cleanDesc.Trim();
+            string cleanDesc = description.StripTags().Trim();
             cleanDesc = System.Text.RegularExpressions.Regex.Replace(cleanDesc, @"\s+", " ");
             return cleanDesc;
         }
