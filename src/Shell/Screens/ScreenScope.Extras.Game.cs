@@ -265,7 +265,7 @@ namespace RimWorldAccess.Shell
         private void RebuildExtrasRows()
         {
             extrasRows.Clear();
-            if (widgetSnapshot.Count == 0)
+            if (!IncludeCapturedExtrasRegion || widgetSnapshot.Count == 0)
             {
                 return;
             }

@@ -196,7 +196,7 @@ namespace RimWorldAccess.Shell
         /// <summary>A column tooltip that only repeats the column's name or the cell's own tooltip is dropped.</summary>
         private static bool ColumnTooltipAddsSomething(ElementDescription d)
         {
-            string tip = d.ColumnTooltip?.Trim();
+            string tip = d.ColumnTooltip?.Trim().TrimEnd('.');
             if (string.IsNullOrEmpty(tip))
                 return false;
             if (string.Equals(tip, d.ColumnName?.Trim(), System.StringComparison.OrdinalIgnoreCase))

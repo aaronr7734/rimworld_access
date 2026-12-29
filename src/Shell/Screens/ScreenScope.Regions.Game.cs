@@ -147,7 +147,7 @@ namespace RimWorldAccess.Shell
 
         private bool HasExtrasRegion()
         {
-            return WantsWidgetCapture && extrasRows.Count > 0;
+            return IncludeCapturedExtrasRegion && WantsWidgetCapture && extrasRows.Count > 0;
         }
 
         private int DeclaredActionCount()

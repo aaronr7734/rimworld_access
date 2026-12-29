@@ -42,6 +42,7 @@ namespace RimWorldAccess.Shell
             {
                 d.Label = CapturedButtonLabel(index, capturedButtons[index].Label);
                 d.Hotkey = CapturedButtonHotkey(index);
+                d.Extras = CapturedButtonTip(index, capturedButtons[index].Label);
             }
             else
             {
@@ -129,7 +130,10 @@ namespace RimWorldAccess.Shell
             {
                 ComposeOptions options = TextDialogShared.StandardComposeOptions();
                 ElementDescription cell = DescribeCell(Model.RegionIndex, table, axis);
-                return AnnouncementComposer.ComposeCell(cell, TranslatedShellVocabulary.Instance, options);
+                string composedCell = AnnouncementComposer.ComposeCell(cell, TranslatedShellVocabulary.Instance, options);
+                return axis == CellAxis.Column || table.Rows.Index == 0
+                    ? composedCell
+                    : AnnouncementComposer.JoinSentences(ContentRowPrefix(Model.RegionIndex, table.Rows.Index - 1), composedCell);
             }
             if (Model.CurrentRegionIsEmpty)
             {
@@ -291,9 +295,10 @@ namespace RimWorldAccess.Shell
             ElementDescription identity = DescribeContentItem(regionIndex, row) ?? new ElementDescription();
             d.Label = identity.Label;
             // A button-column cell keeps the cell grammar but adds its control role word.
-            if (info.CellRole != ElementRole.None)
+            ElementRole cellRole = ContentCellRole(regionIndex, row, column, info);
+            if (cellRole != ElementRole.None)
             {
-                d.Role = info.CellRole;
+                d.Role = cellRole;
             }
             d.Value = ContentCellText(regionIndex, row, column);
             d.Selected = ContentCellSelected(regionIndex, row, column);

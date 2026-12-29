@@ -476,6 +476,18 @@ namespace RimWorldAccess.Shell
             return null;
         }
 
+        /// <summary>A data cell's control role; the column's own by default. Override where one column mixes controls and plain values.</summary>
+        protected virtual ElementRole ContentCellRole(int region, int row, int column, TableColumnInfo info)
+        {
+            return info.CellRole;
+        }
+
+        /// <summary>Spoken before a table row's identity when the row changes, for a section the row crosses into; null adds nothing.</summary>
+        protected virtual string ContentRowPrefix(int region, int row)
+        {
+            return null;
+        }
+
         /// <summary>
         /// Enter on a data cell. True when the cell itself handled it (an interactive column);
         /// false falls back to the row's default action (<see cref="ActivateContentItem"/>).
@@ -610,6 +622,12 @@ namespace RimWorldAccess.Shell
             return rawLabel;
         }
 
+        /// <summary>A captured button's own hover text, already flattened, spoken after its label; null for none.</summary>
+        protected virtual string CapturedButtonTip(int captureIndex, string rawLabel)
+        {
+            return null;
+        }
+
         /// <summary>
         /// The window the pointer must be resting on for Alt+Shift+J to route from. Defaults to the
         /// scope's own window; a scope driving a real window it was never ATTACHED to names that
@@ -665,10 +683,19 @@ namespace RimWorldAccess.Shell
             get { return null; }
         }
 
+        /// <summary>
+        /// Capture the window's widgets for <see cref="FindCapturedWidgetRect"/> alone, with no extras
+        /// region: for a scope that models every control itself and only needs to ring them.
+        /// </summary>
+        protected virtual bool CaptureWidgetRects
+        {
+            get { return false; }
+        }
+
         /// <summary>Bracket gate: only a scope that opted in AND owns a real window arms the widget-capture pass.</summary>
         internal bool WantsWidgetCapture
         {
-            get { return IncludeCapturedExtrasRegion && OwnedWindow != null; }
+            get { return (IncludeCapturedExtrasRegion || CaptureWidgetRects) && OwnedWindow != null; }
         }
 
         /// <summary>Localized name of the captured-extras region.</summary>
